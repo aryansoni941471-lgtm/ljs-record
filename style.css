@@ -478,14 +478,21 @@ body {
 /* Content Layout (Form + Table Grid) */
 .main-content {
     display: grid;
-    grid-template-columns: 380px 1fr;
+    grid-template-columns: 360px minmax(0, 1fr);
     gap: 1.5rem;
     align-items: start;
+    width: 100%;
+    max-width: 100%;
+}
+
+.main-content > * {
+    min-width: 0;
+    max-width: 100%;
 }
 
 @media (max-width: 1024px) {
     .main-content {
-        grid-template-columns: 1fr;
+        grid-template-columns: 100%;
     }
 }
 
@@ -624,8 +631,21 @@ input[type="file"]:hover {
     max-height: 390px;
     overflow-y: auto;
     overflow-x: auto;
+    width: 100%;
+    max-width: 100%;
     border-radius: var(--radius-md);
     border: 1px solid var(--card-border);
+}
+
+#customerTable {
+    width: 100%;
+    min-width: 650px;
+}
+
+#customerTable th,
+#customerTable td {
+    white-space: nowrap;
+    padding: 0.65rem 0.85rem;
 }
 
 #customerTableContainer table th {
