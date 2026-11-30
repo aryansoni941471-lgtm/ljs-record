@@ -478,6 +478,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (navBillingBtnEl) navBillingBtnEl.classList.remove('active-tab');
     }
 
+    function scrollTabIntoView(btn) {
+        if (btn && typeof btn.scrollIntoView === 'function') {
+            btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }
+    }
+
     // Navigation Logic
     const navBillingBtn = document.getElementById('navBillingBtn');
     const billingView = document.getElementById('billingView');
@@ -486,6 +492,7 @@ document.addEventListener('DOMContentLoaded', () => {
             hideAllViews();
             billingView.style.display = 'block';
             navBillingBtn.classList.add('active-tab');
+            scrollTabIntoView(navBillingBtn);
             if (window.fetchBills) window.fetchBills();
         });
     }
@@ -494,6 +501,7 @@ document.addEventListener('DOMContentLoaded', () => {
             hideAllViews();
             dashboardView.style.display = 'block';
             navDashboardBtn.classList.add('active-tab');
+            scrollTabIntoView(navDashboardBtn);
         });
     }
 
@@ -502,6 +510,7 @@ document.addEventListener('DOMContentLoaded', () => {
             hideAllViews();
             rokadView.style.display = 'block';
             navRokadBtn.classList.add('active-tab');
+            scrollTabIntoView(navRokadBtn);
             fetchRokad(rokadDateInput.value);
         });
     }
@@ -511,6 +520,7 @@ document.addEventListener('DOMContentLoaded', () => {
             hideAllViews();
             if (analyticsView) analyticsView.style.display = 'block';
             if (navAnalyticsBtn) navAnalyticsBtn.classList.add('active-tab');
+            scrollTabIntoView(navAnalyticsBtn);
             fetchAnalytics(analyticsStartDate.value, analyticsEndDate.value);
         });
     }
@@ -522,6 +532,7 @@ document.addEventListener('DOMContentLoaded', () => {
             hideAllViews();
             khaataView.style.display = 'block';
             navKhaataBtn.classList.add('active-tab');
+            scrollTabIntoView(navKhaataBtn);
             
             const khaataCustomerSearch = document.getElementById('khaataCustomerSearch');
             if (khaataCustomerSearch) khaataCustomerSearch.focus();
@@ -2835,6 +2846,9 @@ _Thank you for choosing LJS Jewellers_`
         } else if (tabName === 'khaata') {
             const navKhaataBtnEl = document.getElementById('navKhaataBtn');
             if (navKhaataBtnEl) navKhaataBtnEl.click();
+        } else if (tabName === 'billing' || tabName === 'invoices' || tabName === 'bill') {
+            const navBillingBtnEl = document.getElementById('navBillingBtn');
+            if (navBillingBtnEl) navBillingBtnEl.click();
         } else if (navDashboardBtn) {
             navDashboardBtn.click();
         }
@@ -3908,4 +3922,32 @@ _Thank you for choosing LJS Jewellers_`
 
     // Load rates on initialization
     loadDailyRates();
+
+    // Auto-switch to tab if specified in URL Hash or Query Param (e.g. admin.html#billing or ?tab=billing)
+    const initialUrlHash = (window.location.hash || '').toLowerCase();
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialTab = (urlParams.get('tab') || initialUrlHash.replace('#', '')).toLowerCase();
+
+    if (initialTab === 'billing' || initialTab === 'invoices' || initialTab === 'bill') {
+        setTimeout(() => {
+            if (navBillingBtn) {
+                navBillingBtn.click();
+                if (typeof scrollTabIntoView === 'function') scrollTabIntoView(navBillingBtn);
+            }
+        }, 150);
+    } else if (initialTab === 'rokad') {
+        setTimeout(() => {
+            if (navRokadBtn) {
+                navRokadBtn.click();
+                if (typeof scrollTabIntoView === 'function') scrollTabIntoView(navRokadBtn);
+            }
+        }, 150);
+    } else if (initialTab === 'analytics') {
+        setTimeout(() => {
+            if (navAnalyticsBtn) {
+                navAnalyticsBtn.click();
+                if (typeof scrollTabIntoView === 'function') scrollTabIntoView(navAnalyticsBtn);
+            }
+        }, 150);
+    }
 });
