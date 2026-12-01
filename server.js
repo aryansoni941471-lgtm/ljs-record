@@ -383,35 +383,51 @@ app.post('/api/auth/verify', (req, res) => {
 // LIVE METAL RATES & HOMEPAGE TICKER ENDPOINT
 // ============================================
 
-// GET /api/rates - Public Metal Rates Endpoint for Website & Calculator
+// GET /api/rates - Public Metal Rates Endpoint for Website & Calculators
 app.get('/api/rates', (req, res) => {
-    db.all(`SELECT key, value FROM settings WHERE key IN ('gold_rate', 'silver_rate', 'rates_updated_at')`, [], (err, rows) => {
-        let goldRate = 7200; // default ₹7,200/g = ₹72,000/10g
-        let silverRate = 92;  // default ₹92/g = ₹92,000/1kg
-        let updatedAt = new Date().toISOString();
+    db.all(`SELECT key, value FROM settings WHERE key IN ('gold_rate', 'silver_rate', 'rates_updated_at', 'daily_rates_json')`, [], (err, rows) => {
+        let goldRate = 7200; // fallback ₹7,200/g
+        let silverRate = 92;  // fallback ₹92/g
+        let updatedAt = currentDailyRates.updated_at || new Date().toISOString();
+        let persistedDaily = null;
 
         if (!err && rows && rows.length > 0) {
             rows.forEach(r => {
                 if (r.key === 'gold_rate' && parseFloat(r.value)) goldRate = parseFloat(r.value);
                 if (r.key === 'silver_rate' && parseFloat(r.value)) silverRate = parseFloat(r.value);
                 if (r.key === 'rates_updated_at' && r.value) updatedAt = r.value;
+                if (r.key === 'daily_rates_json' && r.value) {
+                    try { persistedDaily = JSON.parse(r.value); } catch (e) {}
+                }
             });
         }
 
-        const gold24k = goldRate;
-        const gold22k = Math.round(goldRate * 0.916);
-        const gold18k = Math.round(goldRate * 0.750);
+        const effectiveDaily = Object.assign({}, currentDailyRates, persistedDaily || {});
+        // Keep in-memory synced if DB has persisted daily rates
+        if (persistedDaily) {
+            currentDailyRates = Object.assign(currentDailyRates, persistedDaily);
+        }
+
+        // Derive per-gram rates cleanly (daily_rates stores per 10g for gold, per 1kg / 10g for silver)
+        const gold24k = effectiveDaily.gold_24k ? Math.round(effectiveDaily.gold_24k / 10) : goldRate;
+        const gold22k = effectiveDaily.gold_22k ? Math.round(effectiveDaily.gold_22k / 10) : Math.round(gold24k * 0.916);
+        const gold20k = effectiveDaily.gold_20k ? Math.round(effectiveDaily.gold_20k / 10) : Math.round(gold24k * 0.833);
+        const gold18k = effectiveDaily.gold_18k ? Math.round(effectiveDaily.gold_18k / 10) : Math.round(gold24k * 0.750);
+        const silver10g = effectiveDaily.silver_10g || (effectiveDaily.silver_1kg ? Math.round(effectiveDaily.silver_1kg / 100) : Math.round(silverRate * 10));
+        const silver1g = Math.round(silver10g / 10) || silverRate;
 
         res.json({
             success: true,
             gold_rate: goldRate,
-            silver_rate: silverRate,
+            silver_rate: silver1g,
             gold_rate_24k: gold24k,
             gold_rate_22k: gold22k,
+            gold_rate_20k: gold20k,
             gold_rate_18k: gold18k,
-            silver_rate_10g: Math.round(silverRate * 10),
-            silver_rate_kg: Math.round(silverRate * 1000),
-            updated_at: updatedAt
+            silver_rate_10g: silver10g,
+            silver_rate_kg: effectiveDaily.silver_1kg || Math.round(silver10g * 100),
+            daily_rates: effectiveDaily,
+            updated_at: effectiveDaily.updated_at || updatedAt
         });
     });
 });
@@ -1091,29 +1107,40 @@ async function sendDailyRatesEmailToCustomer(customer, rates) {
 
 async function broadcastDailyRatesToAllCustomers() {
     return new Promise((resolve) => {
-        db.all('SELECT * FROM customers ORDER BY id DESC', [], async (err, customers) => {
-            if (err || !customers) {
-                console.error('[Rates Broadcast] Error fetching customers:', err);
-                return resolve({ success: false, sentCount: 0, error: 'Database fetch error' });
-            }
-
-            const validRecipients = customers.filter(c => c.email && c.email.includes('@') && c.email !== 'N/A');
-            console.log(`[Rates Broadcast] Found ${validRecipients.length} customers with valid email addresses.`);
-
-            let sentCount = 0;
-            for (const cust of validRecipients) {
-                try {
-                    const sent = await sendDailyRatesEmailToCustomer(cust, currentDailyRates);
-                    if (sent) sentCount++;
-                    // 150ms gentle throttle between dispatches
-                    await new Promise(r => setTimeout(r, 150));
-                } catch (e) {
-                    console.error(`[Rates Broadcast] Failed for ${cust.email}:`, e.message);
+        // Refresh daily rates from DB settings first (important for Vercel cold starts)
+        db.all(`SELECT key, value FROM settings WHERE key IN ('daily_rates_json')`, [], (sErr, sRows) => {
+            if (!sErr && sRows && sRows.length > 0) {
+                const row = sRows.find(r => r.key === 'daily_rates_json' && r.value);
+                if (row) {
+                    try {
+                        currentDailyRates = Object.assign(currentDailyRates, JSON.parse(row.value));
+                    } catch (e) {}
                 }
             }
+            db.all('SELECT * FROM customers ORDER BY id DESC', [], async (err, customers) => {
+                if (err || !customers) {
+                    console.error('[Rates Broadcast] Error fetching customers:', err);
+                    return resolve({ success: false, sentCount: 0, error: 'Database fetch error' });
+                }
 
-            console.log(`[Rates Broadcast Complete] Successfully sent to ${sentCount}/${validRecipients.length} customers.`);
-            resolve({ success: true, sentCount, totalEligible: validRecipients.length });
+                const validRecipients = customers.filter(c => c.email && c.email.includes('@') && c.email !== 'N/A');
+                console.log(`[Rates Broadcast] Found ${validRecipients.length} customers with valid email addresses.`);
+
+                let sentCount = 0;
+                for (const cust of validRecipients) {
+                    try {
+                        const sent = await sendDailyRatesEmailToCustomer(cust, currentDailyRates);
+                        if (sent) sentCount++;
+                        // 150ms gentle throttle between dispatches
+                        await new Promise(r => setTimeout(r, 150));
+                    } catch (e) {
+                        console.error(`[Rates Broadcast] Failed for ${cust.email}:`, e.message);
+                    }
+                }
+
+                console.log(`[Rates Broadcast Complete] Successfully sent to ${sentCount}/${validRecipients.length} customers.`);
+                resolve({ success: true, sentCount, totalEligible: validRecipients.length });
+            });
         });
     });
 }
@@ -1132,9 +1159,19 @@ if (!process.env.VERCEL) {
 
 // GET Current Daily Rates
 app.get('/api/daily-rates', (req, res) => {
-    res.json({
-        success: true,
-        rates: currentDailyRates
+    db.all(`SELECT key, value FROM settings WHERE key IN ('daily_rates_json')`, [], (err, rows) => {
+        if (!err && rows && rows.length > 0) {
+            const row = rows.find(r => r.key === 'daily_rates_json' && r.value);
+            if (row) {
+                try {
+                    currentDailyRates = Object.assign(currentDailyRates, JSON.parse(row.value));
+                } catch (e) {}
+            }
+        }
+        res.json({
+            success: true,
+            rates: currentDailyRates
+        });
     });
 });
 
@@ -1158,7 +1195,13 @@ app.post('/api/daily-rates', (req, res) => {
     currentDailyRates.updated_at = new Date().toISOString();
 
     saveDailyRatesToFile(currentDailyRates);
-    console.log('[Rates Updated]:', currentDailyRates);
+    const jsonVal = JSON.stringify(currentDailyRates);
+    db.run(
+        `INSERT INTO settings (key, value) VALUES ('daily_rates_json', ?) ON CONFLICT(key) DO UPDATE SET value = ?`,
+        [jsonVal, jsonVal],
+        () => {}
+    );
+    console.log('[Rates Updated & Persisted]:', currentDailyRates);
 
     res.json({
         success: true,

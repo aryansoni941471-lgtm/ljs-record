@@ -1248,6 +1248,469 @@
                 font-size: 0.8rem;
             }
         }
+
+        /* ========================================================
+           SHAADI JEWELLERY ESTIMATE CALCULATOR (LIGHT IVORY & GOLD)
+           ======================================================== */
+        .calc-mode-switcher {
+            display: inline-flex;
+            background: #ffffff;
+            border: 1.5px solid rgba(212, 175, 55, 0.45);
+            border-radius: var(--radius-pill);
+            padding: 0.35rem;
+            gap: 0.35rem;
+            box-shadow: 0 4px 16px rgba(180, 83, 9, 0.08);
+            margin: 1.25rem auto 0.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .calc-mode-btn {
+            padding: 0.7rem 1.4rem;
+            border: none;
+            border-radius: var(--radius-pill);
+            background: transparent;
+            color: #475569;
+            font-family: var(--font-sans);
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+        .calc-mode-btn:hover {
+            background: #fffbeb;
+            color: #92400e;
+        }
+        .calc-mode-btn.active {
+            background: var(--gold-gradient);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(180, 83, 9, 0.3);
+        }
+
+        .shaadi-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 0.95fr;
+            gap: 1.75rem;
+            align-items: start;
+            margin-top: 1.5rem;
+        }
+        .shaadi-panel-card {
+            background: #ffffff;
+            border: 1.5px solid #eadfcd;
+            border-radius: var(--radius-lg);
+            padding: 1.65rem;
+            box-shadow: var(--shadow-card);
+        }
+        .shaadi-controls-box {
+            background: linear-gradient(180deg, #fffdf7 0%, #faf6eb 100%);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            border-radius: var(--radius-md);
+            padding: 1.1rem;
+            margin-bottom: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+        }
+        .mode-toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+        .mode-label-title {
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .segmented-pill-group {
+            display: inline-flex;
+            background: #ffffff;
+            border: 1px solid #d6c8ad;
+            border-radius: var(--radius-pill);
+            padding: 3px;
+            gap: 3px;
+        }
+        .seg-pill {
+            padding: 0.38rem 0.85rem;
+            border: none;
+            border-radius: var(--radius-pill);
+            background: transparent;
+            color: #475569;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+        .seg-pill.active {
+            background: #0f172a;
+            color: #fef3c7;
+        }
+
+        .shaadi-rate-board {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 0.55rem;
+        }
+        .shaadi-rate-cell {
+            background: #ffffff;
+            border: 1px solid #e6dcc5;
+            border-radius: 9px;
+            padding: 0.45rem 0.55rem;
+        }
+        .shaadi-rate-cell label {
+            display: block;
+            font-size: 0.68rem;
+            font-weight: 800;
+            color: #92400e;
+            margin-bottom: 3px;
+            text-transform: uppercase;
+        }
+        .shaadi-rate-cell input {
+            width: 100%;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 0.32rem 0.4rem;
+            font-size: 0.86rem;
+            font-weight: 800;
+            color: #0f172a;
+            background: #f8fafc;
+            outline: none;
+        }
+        .shaadi-rate-cell input:not([readonly]) {
+            background: #ffffff;
+            border-color: var(--gold-accent);
+        }
+
+        .manual-making-global {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            background: #ffffff;
+            padding: 0.6rem 0.75rem;
+            border-radius: 10px;
+            border: 1px solid #e6dcc5;
+        }
+        .manual-making-global input,
+        .manual-making-global select {
+            padding: 0.38rem 0.55rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-weight: 700;
+            font-size: 0.84rem;
+            color: #0f172a;
+            background: #fff;
+        }
+
+        .shaadi-presets-wrap {
+            margin-bottom: 1.15rem;
+        }
+        .shaadi-presets-title {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: #78350f;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 0.5rem;
+        }
+        .shaadi-presets-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+        }
+        .preset-chip-btn {
+            padding: 0.42rem 0.8rem;
+            background: #fffdf8;
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            border-radius: var(--radius-pill);
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #78350f;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        .preset-chip-btn:hover {
+            background: var(--gold-gradient);
+            color: #ffffff;
+            border-color: transparent;
+            transform: translateY(-1px);
+        }
+
+        .shaadi-items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+        .shaadi-item-row {
+            background: #fffdf9;
+            border: 1px solid #eadfcd;
+            border-left: 4px solid var(--gold-accent);
+            border-radius: 12px;
+            padding: 0.85rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+        .shaadi-row-top {
+            display: grid;
+            grid-template-columns: 1.5fr 1.1fr auto;
+            gap: 0.55rem;
+            align-items: center;
+        }
+        .shaadi-row-bottom {
+            display: grid;
+            grid-template-columns: 1fr 0.75fr 1.1fr 1.25fr 1.05fr;
+            gap: 0.55rem;
+            align-items: end;
+        }
+        .shaadi-field label {
+            display: block;
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            margin-bottom: 2px;
+        }
+        .shaadi-field input,
+        .shaadi-field select {
+            width: 100%;
+            padding: 0.45rem 0.55rem;
+            border: 1px solid #d6c8ad;
+            border-radius: 7px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: #0f172a;
+            background: #ffffff;
+            font-family: var(--font-sans);
+            outline: none;
+        }
+        .shaadi-field input:focus,
+        .shaadi-field select:focus {
+            border-color: var(--gold-primary);
+            box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.2);
+        }
+        .shaadi-field input[readonly] {
+            background: #f8f5ec;
+            color: #475569;
+        }
+        .shaadi-making-group {
+            display: flex;
+            gap: 4px;
+        }
+        .shaadi-making-group input {
+            flex: 1;
+            min-width: 0;
+        }
+        .shaadi-making-group select {
+            width: 62px;
+            padding: 0.45rem 0.25rem;
+            flex-shrink: 0;
+        }
+        .shaadi-row-subtotal {
+            text-align: right;
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 8px;
+            padding: 0.4rem 0.6rem;
+        }
+        .shaadi-row-subtotal small {
+            display: block;
+            font-size: 0.65rem;
+            color: #92400e;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .shaadi-row-subtotal strong {
+            font-size: 0.95rem;
+            color: #0f172a;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
+        .btn-remove-item {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid #fecaca;
+            background: #fef2f2;
+            color: #dc2626;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-remove-item:hover {
+            background: #fee2e2;
+        }
+
+        .shaadi-extras-bar {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-top: 1.15rem;
+            padding-top: 1rem;
+            border-top: 1px dashed #e2d5b8;
+        }
+        .gst-exchange-toggles {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.85rem;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .toggle-check-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: #0f172a;
+            cursor: pointer;
+            background: #fffdf7;
+            border: 1px solid #e6dcc5;
+            padding: 0.45rem 0.85rem;
+            border-radius: var(--radius-pill);
+        }
+        .toggle-check-label input {
+            width: 17px;
+            height: 17px;
+            accent-color: var(--gold-primary);
+            cursor: pointer;
+        }
+        .old-gold-box {
+            display: none;
+            background: #fefce8;
+            border: 1px solid #fde047;
+            border-radius: 10px;
+            padding: 0.85rem;
+            gap: 0.65rem;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .old-gold-box.open {
+            display: grid;
+        }
+
+        .shaadi-summary-card {
+            background: linear-gradient(160deg, #ffffff 0%, #fffaf0 100%);
+            border: 1.5px solid rgba(212, 175, 55, 0.55);
+            border-radius: var(--radius-lg);
+            padding: 1.65rem;
+            box-shadow: var(--shadow-card);
+            position: sticky;
+            top: 90px;
+        }
+        .shaadi-weight-badges {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.65rem;
+            margin: 1rem 0;
+        }
+        .weight-stat-pill {
+            background: #fffdf7;
+            border: 1px solid #eadfcd;
+            border-radius: 10px;
+            padding: 0.6rem 0.75rem;
+            text-align: center;
+        }
+        .weight-stat-pill span {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+        }
+        .weight-stat-pill strong {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #92400e;
+        }
+        .shaadi-mini-items {
+            max-height: 185px;
+            overflow-y: auto;
+            border: 1px solid #efe7d6;
+            border-radius: 10px;
+            background: #ffffff;
+            padding: 0.5rem 0.75rem;
+            margin-bottom: 1rem;
+            font-size: 0.8rem;
+        }
+        .shaadi-mini-line {
+            display: flex;
+            justify-content: space-between;
+            gap: 0.5rem;
+            padding: 0.35rem 0;
+            border-bottom: 1px dashed #f1ece0;
+        }
+        .shaadi-mini-line:last-child {
+            border-bottom: none;
+        }
+
+        @media (max-width: 960px) {
+            .shaadi-grid {
+                grid-template-columns: 1fr;
+            }
+            .shaadi-summary-card {
+                position: static;
+            }
+        }
+        @media (max-width: 680px) {
+            .shaadi-panel-card, .shaadi-summary-card {
+                padding: 1.1rem;
+            }
+            .shaadi-rate-board {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .shaadi-rate-board .shaadi-rate-cell:last-child {
+                grid-column: 1 / -1;
+            }
+            .shaadi-row-top {
+                grid-template-columns: 1fr auto;
+            }
+            .shaadi-row-top .shaadi-purity-field {
+                grid-column: 1 / -1;
+            }
+            .shaadi-row-bottom {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .shaadi-row-bottom .shaadi-subtotal-cell {
+                grid-column: 1 / -1;
+            }
+            .old-gold-box.open {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Print Slip (Hidden on Screen, Prints Clean Estimate) */
+        #shaadiPrintArea {
+            display: none;
+        }
+        @media print {
+            body * {
+                visibility: hidden !important;
+            }
+            #shaadiPrintArea, #shaadiPrintArea * {
+                visibility: visible !important;
+            }
+            #shaadiPrintArea {
+                display: block !important;
+                position: absolute !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                padding: 20px !important;
+                background: #ffffff !important;
+                color: #0f172a !important;
+            }
+        }
     </style>
 </head>
 <body>
@@ -1271,9 +1734,9 @@
             <!-- Navigation Links -->
             <ul class="nav-links">
                 <li><a href="#rates-strip">Live Rates</a></li>
-                <li><a href="#calculator-section">Loan Calculator</a></li>
+                <li><a href="#calculator-section">Shaadi &amp; Loan Calculators</a></li>
                 <li><a href="#features">Features</a></li>
-                <li><a href="#address-section">Location & Contact</a></li>
+                <li><a href="#address-section">Location &amp; Contact</a></li>
                 <li><a href="portal.html">Passbook Portal</a></li>
             </ul>
 
@@ -1314,7 +1777,16 @@
                     <div class="rate-pill-icon">✨</div>
                     <div class="rate-pill-info">
                         <span class="rate-pill-label">22K 916 Hallmark</span>
-                        <span class="rate-pill-value" id="liveGold22k">₹6,595 <small>/g (₹65,952 /10g)</small></span>
+                        <span class="rate-pill-value" id="liveGold22k">₹7,200 <small>/g (₹72,000 /10g)</small></span>
+                    </div>
+                </div>
+
+                <!-- 20K Traditional Gold -->
+                <div class="rate-pill">
+                    <div class="rate-pill-icon">🔱</div>
+                    <div class="rate-pill-info">
+                        <span class="rate-pill-label">20K Traditional</span>
+                        <span class="rate-pill-value" id="liveGold20k">₹6,550 <small>/g (₹65,500 /10g)</small></span>
                     </div>
                 </div>
 
@@ -1411,15 +1883,216 @@
         </div>
     </header>
 
-    <!-- 3.5. Gold Loan & Pawn Calculator Section -->
+    <!-- 3.5. Shaadi Jewellery Estimate & Gold Loan Calculators Section -->
     <section class="section calculator-section" id="calculator-section">
         <div class="container">
             <div class="section-header">
                 <span class="section-tag">📊 Instant Estimation</span>
-                <h2 class="section-title">Gold & Silver <span>Loan Calculator</span></h2>
-                <p class="section-desc">Estimate instant cash loan disbursement and monthly interest for your pledged gold or silver jewellery based on today's live market rates.</p>
+                <h2 class="section-title" id="calcMainHeading">Shaadi Jewellery <span>Estimate Calculator</span></h2>
+                <p class="section-desc" id="calcMainSubdesc">Add all wedding &amp; festive jewellery items with weight — get an instant estimate with current live or manual rates, making charges, and 3% GST.</p>
+
+                <!-- Switcher Tabs -->
+                <div class="calc-mode-switcher">
+                    <button type="button" class="calc-mode-btn active" id="btnSwitchShaadiCalc" onclick="window.switchMainCalculator('shaadi')">
+                        <span>💍</span> Shaadi / Purchase Estimator
+                    </button>
+                    <button type="button" class="calc-mode-btn" id="btnSwitchLoanCalc" onclick="window.switchMainCalculator('loan')">
+                        <span>⚖️</span> Gold Loan (Girvi) Calculator
+                    </button>
+                </div>
             </div>
 
+            <!-- TAB 1: SHAADI & PURCHASE JEWELLERY ESTIMATE CALCULATOR -->
+            <div id="shaadiCalcPanel">
+                <div class="shaadi-grid">
+                    <!-- Left: Controls + Presets + Items List -->
+                    <div class="shaadi-panel-card">
+                        <!-- Rate & Making Mode Controls -->
+                        <div class="shaadi-controls-box">
+                            <!-- Rate Mode Switch -->
+                            <div class="mode-toggle-row">
+                                <span class="mode-label-title">
+                                    <span>🪙</span> Rate Source (Gold &amp; Silver):
+                                </span>
+                                <div class="segmented-pill-group">
+                                    <button type="button" class="seg-pill active" id="btnRateModeAuto" onclick="window.setShaadiRateMode('auto')">⚡ Current LJS Rate (Auto)</button>
+                                    <button type="button" class="seg-pill" id="btnRateModeManual" onclick="window.setShaadiRateMode('manual')">✏️ Manual Rate Entry</button>
+                                </div>
+                            </div>
+
+                            <!-- 5-Purity Rate Board (per 10g) -->
+                            <div class="shaadi-rate-board">
+                                <div class="shaadi-rate-cell">
+                                    <label for="srRate24k">24K (10g)</label>
+                                    <input type="number" id="srRate24k" readonly oninput="window.handleManualRateBoardInput('24k', this.value)">
+                                </div>
+                                <div class="shaadi-rate-cell">
+                                    <label for="srRate22k">22K (10g)</label>
+                                    <input type="number" id="srRate22k" readonly oninput="window.handleManualRateBoardInput('22k', this.value)">
+                                </div>
+                                <div class="shaadi-rate-cell">
+                                    <label for="srRate20k">20K (10g)</label>
+                                    <input type="number" id="srRate20k" readonly oninput="window.handleManualRateBoardInput('20k', this.value)">
+                                </div>
+                                <div class="shaadi-rate-cell">
+                                    <label for="srRate18k">18K (10g)</label>
+                                    <input type="number" id="srRate18k" readonly oninput="window.handleManualRateBoardInput('18k', this.value)">
+                                </div>
+                                <div class="shaadi-rate-cell">
+                                    <label for="srRateSilver">Silver (10g)</label>
+                                    <input type="number" id="srRateSilver" readonly oninput="window.handleManualRateBoardInput('silver', this.value)">
+                                </div>
+                            </div>
+
+                            <!-- Making Charge Mode Switch -->
+                            <div class="mode-toggle-row" style="padding-top: 0.45rem; border-top: 1px dashed #e2d5b8;">
+                                <span class="mode-label-title">
+                                    <span>🔨</span> Making Charge Mode:
+                                </span>
+                                <div class="segmented-pill-group">
+                                    <button type="button" class="seg-pill active" id="btnMakingModeAuto" onclick="window.setShaadiMakingMode('auto')">⚡ Auto Standard</button>
+                                    <button type="button" class="seg-pill" id="btnMakingModeManual" onclick="window.setShaadiMakingMode('manual')">✏️ Manual Making</button>
+                                </div>
+                            </div>
+
+                            <!-- Global Manual Making Bar (shown in Manual Making mode) -->
+                            <div id="globalManualMakingBar" class="manual-making-global" style="display: none;">
+                                <span style="font-size: 0.78rem; font-weight: 800; color: #78350f;">Apply Making to All:</span>
+                                <input type="number" id="globalMakingVal" value="10" min="0" step="0.5" style="width: 78px;">
+                                <select id="globalMakingUnit">
+                                    <option value="pct">% Percent</option>
+                                    <option value="pg">₹ / Gram</option>
+                                </select>
+                                <button type="button" onclick="window.applyGlobalManualMaking()" class="preset-chip-btn" style="background: #0f172a; color: #fef3c7; border-color: #0f172a;">
+                                    ✓ Apply All
+                                </button>
+                                <span style="font-size: 0.74rem; color: #64748b;">(You can also edit each item below)</span>
+                            </div>
+                        </div>
+
+                        <!-- Quick Shaadi Presets -->
+                        <div class="shaadi-presets-wrap">
+                            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem;">
+                                <span class="shaadi-presets-title" style="margin: 0;">✨ Quick Add Shaadi Items:</span>
+                                <button type="button" onclick="window.clearAllShaadiItems()" style="background: transparent; border: none; color: #b91c1c; font-size: 0.76rem; font-weight: 700; cursor: pointer; text-decoration: underline;">
+                                    🗑️ Clear List
+                                </button>
+                            </div>
+                            <div class="shaadi-presets-bar">
+                                <button type="button" class="preset-chip-btn" onclick="window.addShaadiItem('Bridal Haar / Necklace', '22k', 25, 1)">📿 Haar (25g)</button>
+                                <button type="button" class="preset-chip-btn" onclick="window.addShaadiItem('Mangalsutra', '22k', 12, 1)">🖤 Mangalsutra (12g)</button>
+                                <button type="button" class="preset-chip-btn" onclick="window.addShaadiItem('Jhumka / Earrings', '22k', 10, 1)">👂 Jhumka (10g)</button>
+                                <button type="button" class="preset-chip-btn" onclick="window.addShaadiItem('Gold Choodiyan / Bangles', '22k', 30, 1)">⭕ Bangles (30g)</button>
+                                <button type="button" class="preset-chip-btn" onclick="window.addShaadiItem('Gold Ring (Angoothi)', '22k', 5, 2)">💍 2 Rings (5g ea)</button>
+                                <button type="button" class="preset-chip-btn" onclick="window.addShaadiItem('Gents Gold Chain', '22k', 15, 1)">⛓️ Chain (15g)</button>
+                                <button type="button" class="preset-chip-btn" onclick="window.addShaadiItem('Nath / Maang Tikka', '20k', 8, 1)">👑 Nath / Tikka (8g, 20K)</button>
+                                <button type="button" class="preset-chip-btn" onclick="window.addShaadiItem('Silver Payal & Bichhiya', 'silver', 150, 1)">🥈 Payal (150g Silver)</button>
+                                <button type="button" class="preset-chip-btn" onclick="window.addShaadiItem('', '22k', 10, 1)" style="background: #0f172a; color: #fef3c7; border-color: #0f172a;">➕ Custom Item</button>
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Item Rows -->
+                        <div id="shaadiItemsList" class="shaadi-items-list"></div>
+
+                        <!-- GST & Old Gold Exchange Extras -->
+                        <div class="shaadi-extras-bar">
+                            <div class="gst-exchange-toggles">
+                                <label class="toggle-check-label">
+                                    <input type="checkbox" id="shaadiIncludeGst" checked onchange="window.recalculateShaadiEstimate()">
+                                    <span>🏛️ Include 3% GST Tax</span>
+                                </label>
+                                <label class="toggle-check-label">
+                                    <input type="checkbox" id="shaadiHasOldGold" onchange="window.toggleOldGoldBox()">
+                                    <span>♻️ Purana Sona Badlein (Old Gold Exchange)</span>
+                                </label>
+                            </div>
+
+                            <div id="oldGoldExchangeBox" class="old-gold-box">
+                                <div class="shaadi-field">
+                                    <label for="oldGoldWt">Old Gold Wt (g)</label>
+                                    <input type="number" id="oldGoldWt" value="0" min="0" step="0.1" oninput="window.recalculateShaadiEstimate()">
+                                </div>
+                                <div class="shaadi-field">
+                                    <label for="oldGoldRate">Exchange Rate (₹/g)</label>
+                                    <input type="number" id="oldGoldRate" value="6500" min="0" step="10" oninput="this.dataset.touched='1'; window.recalculateShaadiEstimate()">
+                                </div>
+                                <div class="shaadi-field">
+                                    <label for="oldGoldExtra">Or Direct Value (₹)</label>
+                                    <input type="number" id="oldGoldExtra" value="0" min="0" step="100" oninput="window.recalculateShaadiEstimate()">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Live Wedding Estimate Summary Card -->
+                    <div class="shaadi-summary-card">
+                        <div class="calc-results-header">
+                            <span class="results-badge" id="shaadiSummaryBadge">Live LJS Rate Estimate</span>
+                            <h3 style="font-family: var(--font-serif); color: #0f172a; font-size: 1.35rem; margin-top: 0.4rem;">
+                                💍 Total Shaadi Estimate
+                            </h3>
+                        </div>
+
+                        <div class="shaadi-weight-badges">
+                            <div class="weight-stat-pill">
+                                <span>Total Gold Weight</span>
+                                <strong id="shTotalGoldWt">0.00g</strong>
+                            </div>
+                            <div class="weight-stat-pill">
+                                <span>Total Silver Weight</span>
+                                <strong id="shTotalSilverWt">0.00g</strong>
+                            </div>
+                        </div>
+
+                        <!-- Mini Item Breakdown -->
+                        <div id="shaadiMiniItems" class="shaadi-mini-items"></div>
+
+                        <div class="results-breakdown" style="margin: 0.8rem 0 1.2rem; gap: 0.65rem;">
+                            <div class="result-row">
+                                <span class="result-row-label">Metal Value (Gold &amp; Silver):</span>
+                                <span class="result-row-val" id="shMetalTotal">₹0</span>
+                            </div>
+                            <div class="result-row">
+                                <span class="result-row-label">Total Making Charges:</span>
+                                <span class="result-row-val" id="shMakingTotal">₹0</span>
+                            </div>
+                            <div class="result-row">
+                                <span class="result-row-label">Taxable Subtotal:</span>
+                                <span class="result-row-val" id="shSubtotal">₹0</span>
+                            </div>
+                            <div class="result-row" id="shGstRow">
+                                <span class="result-row-label">Jewellery GST (3%):</span>
+                                <span class="result-row-val" id="shGstAmount" style="color: #047857;">₹0</span>
+                            </div>
+                            <div class="result-row" id="shExchangeRow" style="display: none;">
+                                <span class="result-row-label" style="color: #b45309;">Less Old Gold Exchange:</span>
+                                <span class="result-row-val" id="shExchangeAmount" style="color: #dc2626;">- ₹0</span>
+                            </div>
+
+                            <div class="result-highlight-box" style="padding: 1.15rem;">
+                                <div class="result-highlight-title" id="shGrandTitle">Estimated Grand Total</div>
+                                <div class="result-highlight-amount" id="shGrandTotal">₹0</div>
+                                <div class="result-highlight-sub" id="shItemCountSub">0 Jewellery Items • Ready for Booking</div>
+                            </div>
+                        </div>
+
+                        <div class="calc-actions">
+                            <a id="shaadiWhatsAppBtn" href="#" target="_blank" class="btn btn-gold calc-btn-wa">
+                                <span>📲 Send Complete Estimate on WhatsApp</span>
+                            </a>
+                            <button type="button" onclick="window.printShaadiEstimate()" class="btn btn-outline-gold" style="width: 100%; justify-content: center;">
+                                <span>🖨️ Print / Save PDF Estimate Slip</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Printable Shaadi Slip Area (Print Only) -->
+            <div id="shaadiPrintArea"></div>
+
+            <!-- TAB 2: GOLD LOAN CALCULATOR PANEL (Existing Calculator Preserved 100%) -->
+            <div id="loanCalcPanel" style="display: none;">
             <div class="calculator-grid">
                 <!-- Left Box: Customer Inputs -->
                 <div class="calc-card-inputs">
@@ -1535,6 +2208,7 @@
                     </p>
                 </div>
             </div>
+            </div> <!-- End #loanCalcPanel -->
         </div>
     </section>
 
@@ -1765,10 +2439,12 @@
 
         // Default Rates (auto-updated from API)
         let liveRates = {
-            gold_rate_24k: 7200,
-            gold_rate_22k: 6595,
-            gold_rate_18k: 5400,
-            silver_rate: 92
+            gold_rate_24k: 7850,
+            gold_rate_22k: 7200,
+            gold_rate_20k: 6550,
+            gold_rate_18k: 5900,
+            silver_rate: 92,
+            silver_rate_10g: 920
         };
 
         let calcState = {
@@ -1787,24 +2463,29 @@
                 if (res.ok) {
                     const data = await res.json();
                     if (data && data.success) {
+                        const g24 = data.gold_rate_24k || 7850;
                         liveRates = {
-                            gold_rate_24k: data.gold_rate_24k || 7200,
-                            gold_rate_22k: data.gold_rate_22k || Math.round((data.gold_rate_24k || 7200) * 0.916),
-                            gold_rate_18k: data.gold_rate_18k || Math.round((data.gold_rate_24k || 7200) * 0.750),
-                            silver_rate: data.silver_rate || 92
+                            gold_rate_24k: g24,
+                            gold_rate_22k: data.gold_rate_22k || Math.round(g24 * 0.916),
+                            gold_rate_20k: data.gold_rate_20k || Math.round(g24 * 0.833),
+                            gold_rate_18k: data.gold_rate_18k || Math.round(g24 * 0.750),
+                            silver_rate: data.silver_rate || 92,
+                            silver_rate_10g: data.silver_rate_10g || ((data.silver_rate || 92) * 10)
                         };
 
                         // Update Ticker UI
                         const g24El = document.getElementById('liveGold24k');
                         const g22El = document.getElementById('liveGold22k');
+                        const g20El = document.getElementById('liveGold20k');
                         const g18El = document.getElementById('liveGold18k');
                         const silEl = document.getElementById('liveSilver');
                         const updateEl = document.getElementById('ratesLastUpdated');
 
                         if (g24El) g24El.innerHTML = `${formatInr(liveRates.gold_rate_24k)} <small>/g (${formatInr(liveRates.gold_rate_24k * 10)} /10g)</small>`;
                         if (g22El) g22El.innerHTML = `${formatInr(liveRates.gold_rate_22k)} <small>/g (${formatInr(liveRates.gold_rate_22k * 10)} /10g)</small>`;
+                        if (g20El) g20El.innerHTML = `${formatInr(liveRates.gold_rate_20k)} <small>/g (${formatInr(liveRates.gold_rate_20k * 10)} /10g)</small>`;
                         if (g18El) g18El.innerHTML = `${formatInr(liveRates.gold_rate_18k)} <small>/g (${formatInr(liveRates.gold_rate_18k * 10)} /10g)</small>`;
-                        if (silEl) silEl.innerHTML = `${formatInr(liveRates.silver_rate)} <small>/g (${formatInr(liveRates.silver_rate * 10)} /10g)</small>`;
+                        if (silEl) silEl.innerHTML = `${formatInr(liveRates.silver_rate)} <small>/g (${formatInr(liveRates.silver_rate_10g)} /10g)</small>`;
                         
                         if (updateEl && data.updated_at) {
                             try {
@@ -1819,6 +2500,7 @@
                 console.warn('Could not load live rates, using fallback rates:', err);
             } finally {
                 recalculateLoan();
+                if (typeof syncShaadiBoardFromLive === 'function') syncShaadiBoardFromLive();
             }
         }
 
@@ -1956,8 +2638,548 @@
             }
         }
 
+        // ============================================
+        // SHAADI JEWELLERY ESTIMATE CALCULATOR ENGINE
+        // ============================================
+        let shaadiRateMode = 'auto';   // 'auto' | 'manual'
+        let shaadiMakingMode = 'auto'; // 'auto' | 'manual'
+        let shaadiItems = [];
+        let shaadiNextId = 1;
+
+        let shaadiManualRatesPer10g = {
+            '24k': 78500,
+            '22k': 72000,
+            '20k': 65500,
+            '18k': 59000,
+            'silver': 920
+        };
+
+        const DEFAULT_AUTO_MAKING = {
+            '24k': { val: 5, unit: 'pct' },
+            '22k': { val: 10, unit: 'pct' },
+            '20k': { val: 10, unit: 'pct' },
+            '18k': { val: 12, unit: 'pct' },
+            'silver': { val: 12, unit: 'pct' }
+        };
+
+        const PURITY_LABELS = {
+            '22k': '22K Gold (916)',
+            '20k': '20K Gold (833)',
+            '18k': '18K Gold (750)',
+            '24k': '24K Pure Gold',
+            'silver': 'Silver (Chandi)'
+        };
+
+        function escHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        window.switchMainCalculator = function(mode) {
+            const shaadiPanel = document.getElementById('shaadiCalcPanel');
+            const loanPanel = document.getElementById('loanCalcPanel');
+            const btnShaadi = document.getElementById('btnSwitchShaadiCalc');
+            const btnLoan = document.getElementById('btnSwitchLoanCalc');
+            const heading = document.getElementById('calcMainHeading');
+            const subdesc = document.getElementById('calcMainSubdesc');
+
+            if (mode === 'loan') {
+                if (shaadiPanel) shaadiPanel.style.display = 'none';
+                if (loanPanel) loanPanel.style.display = 'block';
+                if (btnShaadi) btnShaadi.classList.remove('active');
+                if (btnLoan) btnLoan.classList.add('active');
+                if (heading) heading.innerHTML = 'Gold &amp; Silver <span>Loan Calculator</span>';
+                if (subdesc) subdesc.textContent = "Estimate instant cash loan disbursement and monthly interest for your pledged gold or silver jewellery based on today's live market rates.";
+                recalculateLoan();
+            } else {
+                if (shaadiPanel) shaadiPanel.style.display = 'block';
+                if (loanPanel) loanPanel.style.display = 'none';
+                if (btnShaadi) btnShaadi.classList.add('active');
+                if (btnLoan) btnLoan.classList.remove('active');
+                if (heading) heading.innerHTML = 'Shaadi Jewellery <span>Estimate Calculator</span>';
+                if (subdesc) subdesc.textContent = "Add all wedding & festive jewellery items with weight — get an instant estimate with current live or manual rates, making charges, and 3% GST.";
+                recalculateShaadiEstimate();
+            }
+        };
+
+        function getActivePerGramRate(purityKey) {
+            if (shaadiRateMode === 'manual') {
+                const per10 = parseFloat(shaadiManualRatesPer10g[purityKey]) || 0;
+                return per10 / 10;
+            }
+            if (purityKey === '24k') return liveRates.gold_rate_24k || 7850;
+            if (purityKey === '20k') return liveRates.gold_rate_20k || 6550;
+            if (purityKey === '18k') return liveRates.gold_rate_18k || 5900;
+            if (purityKey === 'silver') return liveRates.silver_rate || 92;
+            return liveRates.gold_rate_22k || 7200;
+        }
+
+        function syncShaadiBoardFromLive() {
+            shaadiManualRatesPer10g = {
+                '24k': Math.round((liveRates.gold_rate_24k || 7850) * 10),
+                '22k': Math.round((liveRates.gold_rate_22k || 7200) * 10),
+                '20k': Math.round((liveRates.gold_rate_20k || 6550) * 10),
+                '18k': Math.round((liveRates.gold_rate_18k || 5900) * 10),
+                'silver': Math.round(liveRates.silver_rate_10g || ((liveRates.silver_rate || 92) * 10))
+            };
+            if (shaadiRateMode === 'auto') {
+                updateRateBoardInputs(true);
+                shaadiItems.forEach(item => {
+                    item.customRatePerGram = null;
+                });
+                const oldRateInput = document.getElementById('oldGoldRate');
+                if (oldRateInput && (!oldRateInput.dataset.touched)) {
+                    oldRateInput.value = Math.round((liveRates.gold_rate_22k || 7200) * 0.92);
+                }
+                renderShaadiItems();
+            }
+        }
+
+        function updateRateBoardInputs(isReadOnly) {
+            const map = [
+                ['srRate24k', '24k'],
+                ['srRate22k', '22k'],
+                ['srRate20k', '20k'],
+                ['srRate18k', '18k'],
+                ['srRateSilver', 'silver']
+            ];
+            map.forEach(([id, key]) => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.readOnly = isReadOnly;
+                    el.value = shaadiManualRatesPer10g[key];
+                }
+            });
+        }
+
+        window.setShaadiRateMode = function(mode) {
+            shaadiRateMode = mode;
+            const bAuto = document.getElementById('btnRateModeAuto');
+            const bManual = document.getElementById('btnRateModeManual');
+            if (bAuto) bAuto.classList.toggle('active', mode === 'auto');
+            if (bManual) bManual.classList.toggle('active', mode === 'manual');
+
+            if (mode === 'auto') {
+                syncShaadiBoardFromLive();
+            } else {
+                updateRateBoardInputs(false);
+                // Populate per-item custom rate from current active rate so user can fine-tune
+                shaadiItems.forEach(item => {
+                    if (item.customRatePerGram === null || item.customRatePerGram === undefined) {
+                        item.customRatePerGram = Math.round(getActivePerGramRate(item.purity));
+                    }
+                });
+                renderShaadiItems();
+            }
+        };
+
+        window.handleManualRateBoardInput = function(key, val) {
+            const num = parseFloat(val);
+            shaadiManualRatesPer10g[key] = isNaN(num) || num < 0 ? 0 : num;
+            // Sync items of that purity unless user specifically overrode them
+            shaadiItems.forEach(item => {
+                if (item.purity === key && !item.perItemRateLocked) {
+                    item.customRatePerGram = Math.round((shaadiManualRatesPer10g[key] || 0) / 10);
+                }
+            });
+            renderShaadiItems();
+        };
+
+        window.setShaadiMakingMode = function(mode) {
+            shaadiMakingMode = mode;
+            const bAuto = document.getElementById('btnMakingModeAuto');
+            const bManual = document.getElementById('btnMakingModeManual');
+            const gBar = document.getElementById('globalManualMakingBar');
+            if (bAuto) bAuto.classList.toggle('active', mode === 'auto');
+            if (bManual) bManual.classList.toggle('active', mode === 'manual');
+            if (gBar) gBar.style.display = mode === 'manual' ? 'flex' : 'none';
+
+            if (mode === 'auto') {
+                shaadiItems.forEach(item => {
+                    const def = DEFAULT_AUTO_MAKING[item.purity] || DEFAULT_AUTO_MAKING['22k'];
+                    item.makingVal = def.val;
+                    item.makingUnit = def.unit;
+                });
+            }
+            renderShaadiItems();
+        };
+
+        window.applyGlobalManualMaking = function() {
+            const val = parseFloat(document.getElementById('globalMakingVal')?.value) || 0;
+            const unit = document.getElementById('globalMakingUnit')?.value || 'pct';
+            shaadiItems.forEach(item => {
+                item.makingVal = val;
+                item.makingUnit = unit;
+            });
+            renderShaadiItems();
+        };
+
+        window.addShaadiItem = function(name, purity, weight, qty) {
+            const pKey = purity || '22k';
+            const defMaking = DEFAULT_AUTO_MAKING[pKey] || DEFAULT_AUTO_MAKING['22k'];
+            let mVal = defMaking.val;
+            let mUnit = defMaking.unit;
+            if (shaadiMakingMode === 'manual') {
+                const parsedGm = parseFloat(document.getElementById('globalMakingVal')?.value);
+                mVal = isNaN(parsedGm) ? defMaking.val : parsedGm;
+                mUnit = document.getElementById('globalMakingUnit')?.value || defMaking.unit;
+            }
+            shaadiItems.push({
+                id: shaadiNextId++,
+                name: name || '',
+                purity: pKey,
+                weight: parseFloat(weight) || 10,
+                qty: parseInt(qty, 10) || 1,
+                customRatePerGram: shaadiRateMode === 'manual' ? Math.round(getActivePerGramRate(pKey)) : null,
+                perItemRateLocked: false,
+                makingVal: mVal,
+                makingUnit: mUnit
+            });
+            renderShaadiItems();
+        };
+
+        window.removeShaadiItem = function(id) {
+            shaadiItems = shaadiItems.filter(it => it.id !== id);
+            renderShaadiItems();
+        };
+
+        window.clearAllShaadiItems = function() {
+            shaadiItems = [];
+            renderShaadiItems();
+        };
+
+        window.updateShaadiField = function(id, field, value) {
+            const item = shaadiItems.find(it => it.id === id);
+            if (!item) return;
+
+            if (field === 'name') item.name = value;
+            else if (field === 'purity') {
+                item.purity = value;
+                if (shaadiRateMode === 'manual' && !item.perItemRateLocked) {
+                    item.customRatePerGram = Math.round(getActivePerGramRate(value));
+                }
+                if (shaadiMakingMode === 'auto') {
+                    const def = DEFAULT_AUTO_MAKING[value] || DEFAULT_AUTO_MAKING['22k'];
+                    item.makingVal = def.val;
+                    item.makingUnit = def.unit;
+                }
+                renderShaadiItems();
+                return;
+            }
+            else if (field === 'weight') item.weight = Math.max(0, parseFloat(value) || 0);
+            else if (field === 'qty') item.qty = Math.max(1, parseInt(value, 10) || 1);
+            else if (field === 'rate') {
+                item.customRatePerGram = Math.max(0, parseFloat(value) || 0);
+                item.perItemRateLocked = true;
+            }
+            else if (field === 'makingVal') item.makingVal = Math.max(0, parseFloat(value) || 0);
+            else if (field === 'makingUnit') item.makingUnit = value;
+
+            // Recalculate totals + update single row subtotal without losing input focus
+            const calc = computeItemEstimate(item);
+            const subEl = document.getElementById(`shRowSub_${id}`);
+            if (subEl) subEl.textContent = formatInr(calc.lineTotal);
+            recalculateShaadiEstimate();
+        };
+
+        window.toggleOldGoldBox = function() {
+            const checked = document.getElementById('shaadiHasOldGold')?.checked;
+            const box = document.getElementById('oldGoldExchangeBox');
+            if (box) box.classList.toggle('open', !!checked);
+            recalculateShaadiEstimate();
+        };
+
+        function computeItemEstimate(item) {
+            const totalWt = (parseFloat(item.weight) || 0) * (parseInt(item.qty, 10) || 1);
+            const ratePg = (shaadiRateMode === 'manual' && item.customRatePerGram !== null && item.customRatePerGram !== undefined)
+                ? (parseFloat(item.customRatePerGram) || 0)
+                : getActivePerGramRate(item.purity);
+            const metalCost = totalWt * ratePg;
+            const mVal = parseFloat(item.makingVal) || 0;
+            const makingCost = item.makingUnit === 'pg'
+                ? (totalWt * mVal)
+                : (metalCost * (mVal / 100));
+            return {
+                totalWt,
+                ratePg,
+                metalCost,
+                makingCost,
+                lineTotal: metalCost + makingCost
+            };
+        }
+
+        function renderShaadiItems() {
+            const container = document.getElementById('shaadiItemsList');
+            if (!container) return;
+
+            if (shaadiItems.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align:center; padding:1.75rem 1rem; border:1.5px dashed #d6c8ad; border-radius:12px; color:#64748b; background:#fffdf9;">
+                        <p style="font-weight:700; color:#78350f; margin-bottom:0.35rem;">Abhi koi jewellery add nahi ki gayi hai</p>
+                        <p style="font-size:0.84rem;">Upar diye gaye quick buttons (Haar, Mangalsutra, Bangles...) dabakar shaadi ke items jodein.</p>
+                    </div>`;
+                recalculateShaadiEstimate();
+                return;
+            }
+
+            const isManualRate = shaadiRateMode === 'manual';
+            const isManualMaking = shaadiMakingMode === 'manual';
+
+            container.innerHTML = shaadiItems.map((item, idx) => {
+                const calc = computeItemEstimate(item);
+                const rateVal = Math.round(calc.ratePg);
+                return `
+                <div class="shaadi-item-row">
+                    <div class="shaadi-row-top">
+                        <div class="shaadi-field">
+                            <label>Item #${idx + 1} Name</label>
+                            <input type="text" value="${escHtml(item.name)}" placeholder="e.g. Bridal Haar, Ring..."
+                                oninput="window.updateShaadiField(${item.id}, 'name', this.value)">
+                        </div>
+                        <div class="shaadi-field shaadi-purity-field">
+                            <label>Purity / Metal</label>
+                            <select onchange="window.updateShaadiField(${item.id}, 'purity', this.value)">
+                                ${Object.entries(PURITY_LABELS).map(([k, lbl]) =>
+                                    `<option value="${k}" ${item.purity === k ? 'selected' : ''}>${lbl}</option>`
+                                ).join('')}
+                            </select>
+                        </div>
+                        <div style="padding-top: 14px;">
+                            <button type="button" class="btn-remove-item" title="Remove Item" onclick="window.removeShaadiItem(${item.id})">✕</button>
+                        </div>
+                    </div>
+
+                    <div class="shaadi-row-bottom">
+                        <div class="shaadi-field">
+                            <label>Weight (g)</label>
+                            <input type="number" value="${item.weight}" min="0" step="0.1"
+                                oninput="window.updateShaadiField(${item.id}, 'weight', this.value)">
+                        </div>
+                        <div class="shaadi-field">
+                            <label>Qty</label>
+                            <input type="number" value="${item.qty}" min="1" step="1"
+                                oninput="window.updateShaadiField(${item.id}, 'qty', this.value)">
+                        </div>
+                        <div class="shaadi-field">
+                            <label>Rate (₹/g) ${isManualRate ? '✏️' : '⚡'}</label>
+                            <input type="number" value="${rateVal}" min="0" ${isManualRate ? '' : 'readonly'}
+                                oninput="window.updateShaadiField(${item.id}, 'rate', this.value)">
+                        </div>
+                        <div class="shaadi-field">
+                            <label>Making ${isManualMaking ? '✏️' : '⚡Auto'}</label>
+                            <div class="shaadi-making-group">
+                                <input type="number" value="${item.makingVal}" min="0" step="0.5" ${isManualMaking ? '' : 'readonly'}
+                                    oninput="window.updateShaadiField(${item.id}, 'makingVal', this.value)">
+                                <select ${isManualMaking ? '' : 'disabled'} onchange="window.updateShaadiField(${item.id}, 'makingUnit', this.value)">
+                                    <option value="pct" ${item.makingUnit === 'pct' ? 'selected' : ''}>%</option>
+                                    <option value="pg" ${item.makingUnit === 'pg' ? 'selected' : ''}>₹/g</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="shaadi-row-subtotal shaadi-subtotal-cell">
+                            <small>Item Est.</small>
+                            <strong id="shRowSub_${item.id}">${formatInr(calc.lineTotal)}</strong>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+
+            recalculateShaadiEstimate();
+        }
+
+        window.recalculateShaadiEstimate = function() {
+            let goldWt = 0;
+            let silverWt = 0;
+            let totalPcs = 0;
+            let metalTotal = 0;
+            let makingTotal = 0;
+            let miniLines = [];
+            let waLines = [];
+
+            shaadiItems.forEach((item, i) => {
+                const c = computeItemEstimate(item);
+                const labelName = (item.name || '').trim() || `Item ${i + 1}`;
+                const pName = PURITY_LABELS[item.purity] || item.purity;
+                totalPcs += (parseInt(item.qty, 10) || 1);
+                if (item.purity === 'silver') silverWt += c.totalWt;
+                else goldWt += c.totalWt;
+                metalTotal += c.metalCost;
+                makingTotal += c.makingCost;
+
+                miniLines.push(`
+                    <div class="shaadi-mini-line">
+                        <span><strong>${escHtml(labelName)}</strong> <small style="color:#64748b;">(${c.totalWt.toFixed(1)}g ${item.purity.toUpperCase()})</small></span>
+                        <strong>${formatInr(c.lineTotal)}</strong>
+                    </div>`);
+                waLines.push(`${i + 1}. ${labelName} (${pName}, ${c.totalWt.toFixed(1)}g @ ${formatInr(c.ratePg)}/g, Making ${item.makingVal}${item.makingUnit === 'pg' ? '₹/g' : '%'}) = ${formatInr(c.lineTotal)}`);
+            });
+
+            const taxableSubtotal = metalTotal + makingTotal;
+            const includeGst = document.getElementById('shaadiIncludeGst')?.checked ?? true;
+            const gstAmt = includeGst ? Math.round(taxableSubtotal * 0.03) : 0;
+
+            const hasOldGold = document.getElementById('shaadiHasOldGold')?.checked;
+            let oldGoldDeduct = 0;
+            if (hasOldGold) {
+                const ogWt = parseFloat(document.getElementById('oldGoldWt')?.value) || 0;
+                const ogRate = parseFloat(document.getElementById('oldGoldRate')?.value) || 0;
+                const ogDirect = parseFloat(document.getElementById('oldGoldExtra')?.value) || 0;
+                oldGoldDeduct = Math.round((ogWt * ogRate) + ogDirect);
+            }
+
+            const grossWithGst = Math.round(taxableSubtotal + gstAmt);
+            const finalPayable = Math.max(0, grossWithGst - oldGoldDeduct);
+
+            // Update Summary DOM
+            const badge = document.getElementById('shaadiSummaryBadge');
+            if (badge) {
+                badge.textContent = `${shaadiRateMode === 'manual' ? 'Manual Rate' : 'Live LJS Rate'} • ${shaadiMakingMode === 'manual' ? 'Manual Making' : 'Auto Making'}`;
+            }
+            const gWtEl = document.getElementById('shTotalGoldWt');
+            const sWtEl = document.getElementById('shTotalSilverWt');
+            if (gWtEl) gWtEl.textContent = `${goldWt.toFixed(2)}g (${(goldWt / 10).toFixed(2)} Tola)`;
+            if (sWtEl) sWtEl.textContent = `${silverWt.toFixed(2)}g`;
+
+            const miniEl = document.getElementById('shaadiMiniItems');
+            if (miniEl) {
+                miniEl.innerHTML = miniLines.length
+                    ? miniLines.join('')
+                    : '<div style="text-align:center; color:#94a3b8; padding:0.5rem;">No items added</div>';
+            }
+
+            const setVal = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+            setVal('shMetalTotal', formatInr(metalTotal));
+            setVal('shMakingTotal', formatInr(makingTotal));
+            setVal('shSubtotal', formatInr(taxableSubtotal));
+            setVal('shGstAmount', includeGst ? formatInr(gstAmt) : '₹0 (Excluded)');
+            const gstRow = document.getElementById('shGstRow');
+            if (gstRow) gstRow.style.opacity = includeGst ? '1' : '0.55';
+
+            const exRow = document.getElementById('shExchangeRow');
+            if (exRow) exRow.style.display = oldGoldDeduct > 0 ? 'flex' : 'none';
+            setVal('shExchangeAmount', `- ${formatInr(oldGoldDeduct)}`);
+
+            setVal('shGrandTitle', oldGoldDeduct > 0 ? 'Net Shaadi Payable (After Exchange)' : 'Estimated Grand Total');
+            setVal('shGrandTotal', formatInr(finalPayable));
+            setVal('shItemCountSub', `${shaadiItems.length} Item(s) • ${totalPcs} Piece(s) • ${includeGst ? '3% GST Included' : 'Without GST'}`);
+
+            // Update WhatsApp Share Link
+            const waBtn = document.getElementById('shaadiWhatsAppBtn');
+            if (waBtn) {
+                const msg = [
+                    `👑 *LJS JEWELLERS - SHAADI ESTIMATE*`,
+                    `📅 Date: ${new Date().toLocaleDateString('en-IN')}`,
+                    `Rate Mode: ${shaadiRateMode === 'manual' ? 'Manual Custom' : 'Current LJS Live'}`,
+                    ``,
+                    `*Items List:*`,
+                    ...(waLines.length ? waLines : ['No items selected']),
+                    ``,
+                    `🟡 Total Gold: ${goldWt.toFixed(2)}g | ⚪ Silver: ${silverWt.toFixed(2)}g`,
+                    `💰 Metal Value: ${formatInr(metalTotal)}`,
+                    `🔨 Making Charges: ${formatInr(makingTotal)}`,
+                    includeGst ? `🏛️ GST (3%): ${formatInr(gstAmt)}` : `🏛️ GST: Not Included`,
+                    oldGoldDeduct > 0 ? `♻️ Less Old Gold Exchange: -${formatInr(oldGoldDeduct)}` : null,
+                    `✨ *GRAND ESTIMATE: ${formatInr(finalPayable)}*`,
+                    ``,
+                    `Kripya is shaadi estimate par apna best offer aur booking details batayein.`
+                ].filter(Boolean).join('\n');
+                waBtn.href = `https://wa.me/${SHOP_WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+            }
+        };
+
+        window.printShaadiEstimate = function() {
+            if (shaadiItems.length === 0) {
+                alert('Please add at least one jewellery item before printing.');
+                return;
+            }
+            const printEl = document.getElementById('shaadiPrintArea');
+            if (!printEl) return;
+
+            let goldWt = 0, silverWt = 0, metalTotal = 0, makingTotal = 0;
+            const rowsHtml = shaadiItems.map((item, idx) => {
+                const c = computeItemEstimate(item);
+                if (item.purity === 'silver') silverWt += c.totalWt; else goldWt += c.totalWt;
+                metalTotal += c.metalCost;
+                makingTotal += c.makingCost;
+                return `
+                    <tr>
+                        <td style="padding:8px; border:1px solid #cbd5e1;">${idx + 1}</td>
+                        <td style="padding:8px; border:1px solid #cbd5e1;"><strong>${escHtml(item.name || 'Jewellery Item')}</strong></td>
+                        <td style="padding:8px; border:1px solid #cbd5e1;">${PURITY_LABELS[item.purity] || item.purity}</td>
+                        <td style="padding:8px; border:1px solid #cbd5e1; text-align:right;">${item.weight}g × ${item.qty} = <strong>${c.totalWt.toFixed(2)}g</strong></td>
+                        <td style="padding:8px; border:1px solid #cbd5e1; text-align:right;">${formatInr(c.ratePg)}/g</td>
+                        <td style="padding:8px; border:1px solid #cbd5e1; text-align:right;">${formatInr(c.makingCost)} <small>(${item.makingVal}${item.makingUnit === 'pg' ? '₹/g' : '%'})</small></td>
+                        <td style="padding:8px; border:1px solid #cbd5e1; text-align:right;"><strong>${formatInr(c.lineTotal)}</strong></td>
+                    </tr>`;
+            }).join('');
+
+            const includeGst = document.getElementById('shaadiIncludeGst')?.checked ?? true;
+            const taxable = metalTotal + makingTotal;
+            const gstAmt = includeGst ? Math.round(taxable * 0.03) : 0;
+            const hasOldGold = document.getElementById('shaadiHasOldGold')?.checked;
+            let oldGoldDeduct = 0;
+            if (hasOldGold) {
+                const ogWt = parseFloat(document.getElementById('oldGoldWt')?.value) || 0;
+                const ogRate = parseFloat(document.getElementById('oldGoldRate')?.value) || 0;
+                const ogDirect = parseFloat(document.getElementById('oldGoldExtra')?.value) || 0;
+                oldGoldDeduct = Math.round((ogWt * ogRate) + ogDirect);
+            }
+            const netTotal = Math.max(0, Math.round(taxable + gstAmt - oldGoldDeduct));
+
+            printEl.innerHTML = `
+                <div style="font-family:'Plus Jakarta Sans',sans-serif; max-width:800px; margin:0 auto; border:2px solid #d4af37; padding:24px; border-radius:12px;">
+                    <div style="text-align:center; border-bottom:2px solid #d4af37; padding-bottom:14px; margin-bottom:16px;">
+                        <h1 style="font-family:'Cinzel',serif; margin:0; font-size:24px; color:#0f172a;">LAXMI NARAYAN JEWELLERS (LJS)</h1>
+                        <p style="margin:4px 0 0; font-size:12px; color:#92400e; font-weight:700;">Near PNB (Main Market), Kumher, Deeg (Rajasthan) • Ph: +91 9414902181</p>
+                        <div style="margin-top:8px; font-size:15px; font-weight:800; color:#0f172a;">💍 SHAADI JEWELLERY ESTIMATE QUOTATION</div>
+                        <div style="font-size:11px; color:#64748b;">Date: ${new Date().toLocaleDateString('en-IN')} | Rates: ${shaadiRateMode === 'manual' ? 'Custom Manual Rates' : 'Current Live Rates'}</div>
+                    </div>
+                    <table style="width:100%; border-collapse:collapse; font-size:12px; margin-bottom:16px;">
+                        <thead>
+                            <tr style="background:#faf5e8;">
+                                <th style="padding:8px; border:1px solid #cbd5e1; text-align:left;">#</th>
+                                <th style="padding:8px; border:1px solid #cbd5e1; text-align:left;">Item Description</th>
+                                <th style="padding:8px; border:1px solid #cbd5e1; text-align:left;">Purity</th>
+                                <th style="padding:8px; border:1px solid #cbd5e1; text-align:right;">Total Weight</th>
+                                <th style="padding:8px; border:1px solid #cbd5e1; text-align:right;">Rate</th>
+                                <th style="padding:8px; border:1px solid #cbd5e1; text-align:right;">Making</th>
+                                <th style="padding:8px; border:1px solid #cbd5e1; text-align:right;">Total (₹)</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:20px; border-top:1px dashed #cbd5e1; padding-top:12px;">
+                        <div style="font-size:12px; color:#475569;">
+                            <div><strong>Total Gold Weight:</strong> ${goldWt.toFixed(2)}g (${(goldWt / 10).toFixed(2)} Tola)</div>
+                            <div><strong>Total Silver Weight:</strong> ${silverWt.toFixed(2)}g</div>
+                            <p style="margin-top:8px; font-size:11px; color:#64748b;">* This is an approximate estimate. Final invoice billed on exact net weight at delivery.</p>
+                        </div>
+                        <div style="min-width:240px; font-size:13px;">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Metal Total:</span><strong>${formatInr(metalTotal)}</strong></div>
+                            <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Making Charges:</span><strong>${formatInr(makingTotal)}</strong></div>
+                            <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>GST (3%):</span><strong>${includeGst ? formatInr(gstAmt) : 'Excluded'}</strong></div>
+                            ${oldGoldDeduct > 0 ? `<div style="display:flex; justify-content:space-between; margin-bottom:4px; color:#dc2626;"><span>Less Old Gold:</span><strong>-${formatInr(oldGoldDeduct)}</strong></div>` : ''}
+                            <div style="display:flex; justify-content:space-between; margin-top:8px; padding-top:8px; border-top:2px solid #d4af37; font-size:16px; color:#92400e;">
+                                <strong>ESTIMATED TOTAL:</strong><strong>${formatInr(netTotal)}</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            window.print();
+        };
+
         // Initialize on load
         document.addEventListener('DOMContentLoaded', () => {
+            // Seed 2 common wedding starter items
+            shaadiItems = [
+                { id: shaadiNextId++, name: 'Bridal Haar / Necklace', purity: '22k', weight: 25, qty: 1, customRatePerGram: null, perItemRateLocked: false, makingVal: 10, makingUnit: 'pct' },
+                { id: shaadiNextId++, name: 'Mangalsutra', purity: '22k', weight: 12, qty: 1, customRatePerGram: null, perItemRateLocked: false, makingVal: 10, makingUnit: 'pct' }
+            ];
+            updateRateBoardInputs(true);
+            renderShaadiItems();
             fetchLiveRates();
         });
     </script>
