@@ -2023,15 +2023,15 @@ _Thank you for choosing LJS Jewellers_`
 
                 return `
                 <tr>
-                    <td>${photoHtml}</td>
-                    <td><span class="customer-name-link" data-id="${c.id}" data-name="${escapeHtml(c.name)}" style="color:var(--accent-blue); font-weight:700; cursor:pointer;">${escapeHtml(c.name)}</span></td>
-                    <td>${scoreBadge}</td>
-                    <td><strong>${escapeHtml(c.phone)}</strong></td>
-                    <td><span class="badge" style="background:#f3f4f6; color:#374151; font-weight:700; font-family:sans-serif; font-size:0.8rem;">🔒 Encrypted</span></td>
-                    <td>${escapeHtml(c.email || 'N/A')}</td>
-                    <td>${formatDate(c.dob)}</td>
-                    <td>
-                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                    <td data-label="Photo">${photoHtml}</td>
+                    <td data-label="Name"><span class="customer-name-link" data-id="${c.id}" data-name="${escapeHtml(c.name)}" style="color:var(--accent-blue); font-weight:700; cursor:pointer;">${escapeHtml(c.name)}</span></td>
+                    <td data-label="Trust Score">${scoreBadge}</td>
+                    <td data-label="Phone"><strong>${escapeHtml(c.phone)}</strong></td>
+                    <td data-label="Login PIN"><span class="badge" style="background:#f3f4f6; color:#374151; font-weight:700; font-family:sans-serif; font-size:0.8rem;">🔒 Encrypted</span></td>
+                    <td data-label="Email">${escapeHtml(c.email || 'N/A')}</td>
+                    <td data-label="D.O.B">${formatDate(c.dob)}</td>
+                    <td data-label="Actions">
+                        <div class="customer-row-actions" style="display: flex; gap: 0.5rem; align-items: center;">
                             <button class="btn-action view-khaata-btn" data-id="${c.id}" style="background: var(--accent-blue); color: white; border: none; font-weight: 700; padding: 0.45rem 0.9rem; border-radius: var(--radius-sm); cursor: pointer; display: flex; align-items: center; gap: 0.35rem;">📖 Open Khaata</button>
                             <button class="btn-action btn-action-delete delete-btn" data-id="${c.id}" style="padding: 0.45rem 0.65rem; border-radius: var(--radius-sm);" title="Delete Customer">🗑️</button>
                         </div>

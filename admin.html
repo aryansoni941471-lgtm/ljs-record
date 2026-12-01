@@ -91,8 +91,8 @@
                 </div>
             </div>
 
-            <!-- Live Metal Rates Ticker -->
-            <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+            <!-- Live Metal Rates Ticker & Controls -->
+            <div class="header-controls">
                 <div class="metal-rates-bar">
                     <div class="rate-item">
                         <span class="rate-label">⚡ Gold Rate:</span>
@@ -111,23 +111,25 @@
                     </div>
                 </div>
 
-                <button id="commonQrBtn" style="padding: 0.6rem 1.1rem; background: var(--gold-gradient); color: var(--navy-header); font-family: var(--font-body); font-weight: 800; font-size: 0.85rem; border: none; border-radius: var(--radius-pill); cursor: pointer; display: flex; align-items: center; gap: 0.4rem; box-shadow: var(--shadow-gold);">
-                    🎴 Common Counter QR
-                </button>
+                <div class="header-action-pills">
+                    <button id="commonQrBtn" class="hdr-pill-qr">
+                        🎴 Common Counter QR
+                    </button>
 
-                <!-- Role Mode Switcher Badge -->
-                <div id="roleSwitcherWrap" style="display: flex; align-items: center; gap: 0.5rem; background: rgba(255,255,255,0.15); padding: 0.35rem 0.85rem; border-radius: var(--radius-pill); border: 1px solid rgba(255,255,255,0.2);">
-                    <span id="roleIndicator" style="font-weight: 800; font-size: 0.85rem; color: #fff;">👑 Mode: Admin Owner</span>
-                    <button id="switchRoleBtn" style="padding: 0.3rem 0.75rem; font-size: 0.78rem; font-weight: 800; border: none; border-radius: var(--radius-pill); cursor: pointer; background: var(--gold-gradient); color: var(--navy-header);">Switch to Staff</button>
+                    <!-- Role Mode Switcher Badge -->
+                    <div id="roleSwitcherWrap" class="hdr-role-switcher">
+                        <span id="roleIndicator" class="hdr-role-label">👑 Mode: Admin Owner</span>
+                        <button id="switchRoleBtn" class="hdr-role-btn">Switch to Staff</button>
+                    </div>
+
+                    <a href="/" class="hdr-pill-web">
+                        🏠 Website
+                    </a>
+
+                    <button id="adminLogoutBtn" onclick="window.handleAdminLogout()" class="hdr-pill-logout">
+                        🚪 Logout
+                    </button>
                 </div>
-
-                <a href="/" style="padding: 0.5rem 1rem; background: rgba(212, 175, 55, 0.15); color: #fef08a; border: 1px solid rgba(212, 175, 55, 0.4); text-decoration: none; font-family: var(--font-body); font-weight: 800; font-size: 0.8rem; border-radius: var(--radius-pill); display: flex; align-items: center; gap: 0.4rem;">
-                    🏠 Website
-                </a>
-
-                <button id="adminLogoutBtn" onclick="window.handleAdminLogout()" style="padding: 0.5rem 1rem; background: rgba(244, 63, 94, 0.2); color: #fecdd3; border: 1px solid rgba(244, 63, 94, 0.4); font-family: var(--font-body); font-weight: 800; font-size: 0.8rem; border-radius: var(--radius-pill); cursor: pointer; display: flex; align-items: center; gap: 0.4rem;">
-                    🚪 Logout
-                </button>
             </div>
         </div>
     </header>
@@ -215,35 +217,35 @@
                 </div>
 
                 <!-- Rates Input Grid -->
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.85rem; margin-bottom: 1rem;">
-                    <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 10px 12px;">
+                <div class="daily-rates-grid">
+                    <div class="rate-box-card" style="background: #fffbeb; border: 1px solid #fde68a;">
                         <label for="inputRate24k" style="font-size: 0.75rem; font-weight: 800; color: #92400e; display: block; margin-bottom: 4px;">🟡 24K Pure (10g)</label>
                         <input type="number" id="inputRate24k" class="form-input" style="font-weight: 800; font-size: 1rem; padding: 6px 10px;" placeholder="₹ 78,500">
                     </div>
-                    <div style="background: #fefce8; border: 1px solid #fef08a; border-radius: 10px; padding: 10px 12px;">
+                    <div class="rate-box-card" style="background: #fefce8; border: 1px solid #fef08a;">
                         <label for="inputRate22k" style="font-size: 0.75rem; font-weight: 800; color: #854d0e; display: block; margin-bottom: 4px;">🟡 22K 916 (10g)</label>
                         <input type="number" id="inputRate22k" class="form-input" style="font-weight: 800; font-size: 1rem; padding: 6px 10px;" placeholder="₹ 72,000">
                     </div>
-                    <div style="background: #fdfcf0; border: 1px solid #fef9c3; border-radius: 10px; padding: 10px 12px;">
+                    <div class="rate-box-card" style="background: #fdfcf0; border: 1px solid #fef9c3;">
                         <label for="inputRate20k" style="font-size: 0.75rem; font-weight: 800; color: #713f12; display: block; margin-bottom: 4px;">🟡 20K Gold (10g)</label>
                         <input type="number" id="inputRate20k" class="form-input" style="font-weight: 800; font-size: 1rem; padding: 6px 10px;" placeholder="₹ 65,500">
                     </div>
-                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px;">
+                    <div class="rate-box-card" style="background: #f8fafc; border: 1px solid #e2e8f0;">
                         <label for="inputRate18k" style="font-size: 0.75rem; font-weight: 800; color: #334155; display: block; margin-bottom: 4px;">🟡 18K Gold (10g)</label>
                         <input type="number" id="inputRate18k" class="form-input" style="font-weight: 800; font-size: 1rem; padding: 6px 10px;" placeholder="₹ 59,000">
                     </div>
-                    <div style="background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px;">
+                    <div class="rate-box-card rate-box-silver" style="background: #f1f5f9; border: 1px solid #cbd5e1;">
                         <label for="inputRateSilver" style="font-size: 0.75rem; font-weight: 800; color: #1e293b; display: block; margin-bottom: 4px;">⚪ Silver (1 kg)</label>
                         <input type="number" id="inputRateSilver" class="form-input" style="font-weight: 800; font-size: 1rem; padding: 6px 10px;" placeholder="₹ 92,000">
                     </div>
                 </div>
 
                 <!-- Action Bar -->
-                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; padding-top: 0.5rem; border-top: 1px dashed #e2e8f0;">
-                    <button type="button" id="btnSaveDailyRates" class="btn" style="background: var(--navy-header); color: #fff; padding: 8px 18px; font-size: 0.85rem; font-weight: 700; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px;">
+                <div class="daily-rates-actions">
+                    <button type="button" id="btnSaveDailyRates" class="btn" style="background: var(--navy-header); color: #fff; padding: 9px 18px; font-size: 0.85rem; font-weight: 700; border-radius: 10px; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
                         💾 Save Today's Rates
                     </button>
-                    <button type="button" id="btnBroadcastRates" class="btn" style="background: linear-gradient(135deg, #d4af37, #b8972e); color: #0f172a; padding: 8px 18px; font-size: 0.85rem; font-weight: 800; border-radius: 8px; box-shadow: 0 4px 12px rgba(212,175,55,0.3); display: inline-flex; align-items: center; gap: 6px;">
+                    <button type="button" id="btnBroadcastRates" class="btn" style="background: linear-gradient(135deg, #d4af37, #b8972e); color: #0f172a; padding: 9px 18px; font-size: 0.85rem; font-weight: 800; border-radius: 10px; border: none; cursor: pointer; box-shadow: 0 4px 12px rgba(212,175,55,0.3); display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
                         📢 Send Morning Rates Email to All Customers
                     </button>
                 </div>
