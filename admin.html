@@ -91,25 +91,15 @@
                 </div>
             </div>
 
-            <!-- Live Metal Rates Ticker & Controls -->
+            <!-- Live Metal Rates Pill & Controls -->
             <div class="header-controls">
-                <div class="metal-rates-bar">
-                    <div class="rate-item">
-                        <span class="rate-label">⚡ Gold Rate:</span>
-                        <div class="rate-input-wrap">
-                            <input type="number" id="dashGoldRate" placeholder="e.g. 6000">
-                            <button id="saveGoldRateBtn" class="btn-rate-save">Save</button>
-                        </div>
-                    </div>
-                    <div class="rate-divider"></div>
-                    <div class="rate-item">
-                        <span class="rate-label">🪙 Silver Rate:</span>
-                        <div class="rate-input-wrap">
-                            <input type="number" id="dashSilverRate" placeholder="e.g. 80">
-                            <button id="saveSilverRateBtn" class="btn-rate-save">Save</button>
-                        </div>
-                    </div>
-                </div>
+                <button type="button" id="headerLiveRatePill" class="live-rate-pill-btn" title="Click to edit Daily Gold & Silver Rates">
+                    <span class="live-pill-dot"></span>
+                    <span class="live-pill-item">🟡 22K: <strong id="hdrRate22kDisplay">₹72,000</strong></span>
+                    <span class="live-pill-sep">|</span>
+                    <span class="live-pill-item">⚪ Silver: <strong id="hdrRateSilverDisplay">₹920</strong></span>
+                    <span class="live-pill-edit">✏️</span>
+                </button>
 
                 <div class="header-action-pills">
                     <button id="commonQrBtn" class="hdr-pill-qr">
@@ -248,6 +238,27 @@
                     <button type="button" id="btnBroadcastRates" class="btn" style="background: linear-gradient(135deg, #d4af37, #b8972e); color: #0f172a; padding: 9px 18px; font-size: 0.85rem; font-weight: 800; border-radius: 10px; border: none; cursor: pointer; box-shadow: 0 4px 12px rgba(212,175,55,0.3); display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
                         📢 Send Morning Rates Email to All Customers
                     </button>
+                </div>
+
+                <!-- Compact Counter Per-Gram Rate Strip (Pawn Risk & Billing Auto-Fill) -->
+                <div class="counter-gram-strip">
+                    <span class="counter-gram-title">⚡ Counter Rate /g <small>(Pawn Check &amp; Billing)</small>:</span>
+                    <div class="counter-gram-inputs">
+                        <div class="rate-item">
+                            <span class="rate-label">Gold/g:</span>
+                            <div class="rate-input-wrap">
+                                <input type="number" id="dashGoldRate" placeholder="e.g. 7200">
+                                <button type="button" id="saveGoldRateBtn" class="btn-rate-save">Save</button>
+                            </div>
+                        </div>
+                        <div class="rate-item">
+                            <span class="rate-label">Silver/g:</span>
+                            <div class="rate-input-wrap">
+                                <input type="number" id="dashSilverRate" placeholder="e.g. 92">
+                                <button type="button" id="saveSilverRateBtn" class="btn-rate-save">Save</button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -1821,6 +1832,30 @@
             </div>
         </div>
     </div>
+
+    <!-- Mobile App-Style Fixed Bottom Navigation Bar (< 900px) -->
+    <nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="Mobile Bottom Navigation">
+        <button type="button" class="mobile-nav-item active" data-tab="dashboard">
+            <span class="mnav-icon">🏠</span>
+            <span class="mnav-label">Home</span>
+        </button>
+        <button type="button" class="mobile-nav-item" data-tab="khaata">
+            <span class="mnav-icon">📖</span>
+            <span class="mnav-label">Khaata</span>
+        </button>
+        <button type="button" class="mobile-nav-item" data-tab="billing">
+            <span class="mnav-icon">🧾</span>
+            <span class="mnav-label">Billing</span>
+        </button>
+        <button type="button" class="mobile-nav-item" data-tab="rokad">
+            <span class="mnav-icon">📔</span>
+            <span class="mnav-label">Rokad</span>
+        </button>
+        <button type="button" class="mobile-nav-item" data-tab="recovery">
+            <span class="mnav-icon">⏳</span>
+            <span class="mnav-label">Recovery</span>
+        </button>
+    </nav>
 
     <!-- Chart.js, QRCode.js and script.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>

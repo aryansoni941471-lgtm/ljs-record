@@ -478,6 +478,14 @@ document.addEventListener('DOMContentLoaded', () => {
         if (navBillingBtnEl) navBillingBtnEl.classList.remove('active-tab');
     }
 
+    function setMobileBottomNavActive(tabKey) {
+        const mobileNav = document.getElementById('mobileBottomNav');
+        if (!mobileNav) return;
+        mobileNav.querySelectorAll('.mobile-nav-item').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-tab') === tabKey);
+        });
+    }
+
     function scrollTabIntoView(btn) {
         if (btn && typeof btn.scrollIntoView === 'function') {
             btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
@@ -492,6 +500,7 @@ document.addEventListener('DOMContentLoaded', () => {
             hideAllViews();
             billingView.style.display = 'block';
             navBillingBtn.classList.add('active-tab');
+            setMobileBottomNavActive('billing');
             scrollTabIntoView(navBillingBtn);
             if (window.fetchBills) window.fetchBills();
         });
@@ -501,6 +510,7 @@ document.addEventListener('DOMContentLoaded', () => {
             hideAllViews();
             dashboardView.style.display = 'block';
             navDashboardBtn.classList.add('active-tab');
+            setMobileBottomNavActive('dashboard');
             scrollTabIntoView(navDashboardBtn);
         });
     }
@@ -510,6 +520,7 @@ document.addEventListener('DOMContentLoaded', () => {
             hideAllViews();
             rokadView.style.display = 'block';
             navRokadBtn.classList.add('active-tab');
+            setMobileBottomNavActive('rokad');
             scrollTabIntoView(navRokadBtn);
             fetchRokad(rokadDateInput.value);
         });
@@ -520,6 +531,7 @@ document.addEventListener('DOMContentLoaded', () => {
             hideAllViews();
             if (analyticsView) analyticsView.style.display = 'block';
             if (navAnalyticsBtn) navAnalyticsBtn.classList.add('active-tab');
+            setMobileBottomNavActive('analytics');
             scrollTabIntoView(navAnalyticsBtn);
             fetchAnalytics(analyticsStartDate.value, analyticsEndDate.value);
         });
@@ -532,10 +544,23 @@ document.addEventListener('DOMContentLoaded', () => {
             hideAllViews();
             khaataView.style.display = 'block';
             navKhaataBtn.classList.add('active-tab');
+            setMobileBottomNavActive('khaata');
             scrollTabIntoView(navKhaataBtn);
             
             const khaataCustomerSearch = document.getElementById('khaataCustomerSearch');
             if (khaataCustomerSearch) khaataCustomerSearch.focus();
+        });
+    }
+
+    // Wire Mobile Bottom Navigation Bar clicks
+    const mobileBottomNavEl = document.getElementById('mobileBottomNav');
+    if (mobileBottomNavEl) {
+        mobileBottomNavEl.querySelectorAll('.mobile-nav-item').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tab = btn.getAttribute('data-tab');
+                window.switchAppTab(tab);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
         });
     }
 
@@ -1208,7 +1233,11 @@ document.addEventListener('DOMContentLoaded', () => {
         // Switch to full-page Khaata View
         hideAllViews();
         if (khaataView) khaataView.style.display = 'block';
-        if (navKhaataBtn) navKhaataBtn.classList.add('active-tab');
+        if (navKhaataBtn) {
+            navKhaataBtn.classList.add('active-tab');
+            scrollTabIntoView(navKhaataBtn);
+        }
+        setMobileBottomNavActive('khaata');
 
         // Show Khaata Content Area
         const noCustState = document.getElementById('khaataNoCustomerState');
@@ -2308,6 +2337,8 @@ _Thank you for choosing LJS Jewellers_`
             hideAllViews();
             recoveryView.style.display = 'block';
             navRecoveryBtn.classList.add('active-tab');
+            setMobileBottomNavActive('recovery');
+            scrollTabIntoView(navRecoveryBtn);
         });
     }
 
@@ -3802,6 +3833,37 @@ _Thank you for choosing LJS Jewellers_`
     const badgeRatesUpdated = document.getElementById('ratesLastUpdatedBadge');
     const btnSaveRates = document.getElementById('btnSaveDailyRates');
     const btnBroadcastRates = document.getElementById('btnBroadcastRates');
+    const headerLiveRatePill = document.getElementById('headerLiveRatePill');
+    const hdrRate22kDisplay = document.getElementById('hdrRate22kDisplay');
+    const hdrRateSilverDisplay = document.getElementById('hdrRateSilverDisplay');
+
+    function syncHeaderRatePill(r) {
+        if (!r) return;
+        const g22 = parseFloat(r.gold_22k) || 0;
+        const s10g = parseFloat(r.silver_10g) || (r.silver_1kg ? Math.round(parseFloat(r.silver_1kg) / 100) : 0);
+        if (hdrRate22kDisplay && g22 > 0) {
+            hdrRate22kDisplay.textContent = '₹' + Math.round(g22).toLocaleString('en-IN');
+        }
+        if (hdrRateSilverDisplay && s10g > 0) {
+            hdrRateSilverDisplay.textContent = '₹' + Math.round(s10g).toLocaleString('en-IN');
+        }
+    }
+
+    if (headerLiveRatePill) {
+        headerLiveRatePill.addEventListener('click', () => {
+            if (navDashboardBtn) navDashboardBtn.click();
+            const card = document.getElementById('dailyRatesCard');
+            if (card) {
+                card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                card.classList.remove('rate-card-flash');
+                void card.offsetWidth;
+                card.classList.add('rate-card-flash');
+            }
+            setTimeout(() => {
+                if (input22k) input22k.focus();
+            }, 350);
+        });
+    }
 
     async function loadDailyRates() {
         if (!input24k) return;
@@ -3816,6 +3878,7 @@ _Thank you for choosing LJS Jewellers_`
                 if (input20k) input20k.value = r.gold_20k || '';
                 if (input18k) input18k.value = r.gold_18k || '';
                 if (inputSilver) inputSilver.value = r.silver_1kg || '';
+                syncHeaderRatePill(r);
 
                 if (badgeRatesUpdated && r.updated_at) {
                     const d = new Date(r.updated_at);
@@ -3848,6 +3911,7 @@ _Thank you for choosing LJS Jewellers_`
                 });
                 const data = await res.json();
                 if (res.ok && data.success) {
+                    syncHeaderRatePill(data.rates || payload);
                     alert('✅ Today\'s Gold & Silver rates saved successfully!');
                     if (badgeRatesUpdated) {
                         badgeRatesUpdated.textContent = `🕒 Updated: Just now`;
