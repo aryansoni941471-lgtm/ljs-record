@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- PWA Web App Manifest & Mobile Meta Tags -->
     <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#0f172a">
+    <meta name="theme-color" content="#fcf7eb">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1828,7 +1828,7 @@
                         <div class="invoice-brand-subtitle">Pawn Brokers & Certified Jewellers</div>
                         <div class="invoice-store-address">
                             📍 Near PNB (Main Market), Kumher, Deeg (Rajasthan) - 321201<br>
-                            📞 Helpline: +91 94149 02181 | 🌐 24x7 Digital Portal: ljsrecord.com<br>
+                            📞 Helpline: +91 92169 53892 / +91 94147 13892 | 🌐 Portal: laxminarayanjwellers.vercel.app<br>
                             <span id="custInvoiceStoreGstin"><strong>GSTIN:</strong> 08AABCL1234F1Z5</span>
                         </div>
                     </div>
@@ -2504,9 +2504,9 @@ ${isGst ? `🏛️ *GST (3%):* ₹${Math.round(bill.total_gst || 0).toLocaleStri
 Payment Mode: ${bill.payment_mode || 'Cash'}
 ━━━━━━━━━━━━━━━━━━
 📍 *LJS Jewellers, Kumher (Rajasthan)*
-📞 Helpline: +91 94149 02181
+📞 Helpline: +91 92169 53892 / +91 94147 13892
 🌐 *View & Download Invoice 24/7 on your Passbook Portal:*
-https://ljsrecord.com/portal.html`;
+https://laxminarayanjwellers.vercel.app/portal`;
 
             const cleanPhone = (bill.customer_phone || '').replace(/[^0-9]/g, '');
             const phoneParam = (cleanPhone.length >= 10) ? ('91' + cleanPhone.slice(-10)) : '';

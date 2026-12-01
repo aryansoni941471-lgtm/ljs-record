@@ -1271,10 +1271,11 @@ tbody tr:hover {
 
 .net-flow-widget {
     margin-top: 1.5rem;
-    padding: 1.5rem;
-    background: linear-gradient(135deg, var(--navy-header) 0%, #1e293b 100%);
+    padding: 1.4rem;
+    background: linear-gradient(135deg, #fffdf7 0%, #faf2dc 100%);
+    border: 1.5px solid rgba(212, 175, 55, 0.55);
     border-radius: var(--radius-lg);
-    color: #ffffff;
+    color: var(--navy-header);
     text-align: center;
     box-shadow: var(--shadow-md);
 }

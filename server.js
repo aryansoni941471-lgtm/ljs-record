@@ -661,7 +661,7 @@ async function sendPaymentApprovalEmail({
               </div>
 
               <div style="text-align: center; margin-top: 24px;">
-                <a href="http://localhost:3001/portal.html" style="display: inline-block; background: linear-gradient(135deg, #0f172a, #1e293b); color: #d4af37; text-decoration: none; padding: 10px 24px; border-radius: 8px; font-weight: bold; font-size: 13px; border: 1px solid #d4af37;">
+                <a href="https://laxminarayanjwellers.vercel.app/portal" style="display: inline-block; background: linear-gradient(135deg, #0f172a, #1e293b); color: #d4af37; text-decoration: none; padding: 10px 24px; border-radius: 8px; font-weight: bold; font-size: 13px; border: 1px solid #d4af37;">
                   View Online Passbook &rarr;
                 </a>
               </div>
@@ -839,7 +839,7 @@ async function sendCustomerWelcomeEmail({
                 Aap is PIN ke dwara apne customer portal par login karke apni passbook, active loan, interest breakdown, aur online payment kar sakte hain.
               </p>
               <div style="text-align: center; margin-top: 24px;">
-                <a href="http://localhost:3001/portal.html" style="display: inline-block; background: linear-gradient(135deg, #0f172a, #1e293b); color: #d4af37; text-decoration: none; padding: 10px 24px; border-radius: 8px; font-weight: bold; font-size: 13px; border: 1px solid #d4af37;">
+                <a href="https://laxminarayanjwellers.vercel.app/portal" style="display: inline-block; background: linear-gradient(135deg, #0f172a, #1e293b); color: #d4af37; text-decoration: none; padding: 10px 24px; border-radius: 8px; font-weight: bold; font-size: 13px; border: 1px solid #d4af37;">
                   Login to Customer Portal &rarr;
                 </a>
               </div>
@@ -1083,8 +1083,8 @@ async function sendDailyRatesEmailToCustomer(customer, rates) {
             <!-- Footer -->
             <div style="background:#f8fafc; border-top:1px solid #e2e8f0; padding:16px 20px; text-align:center;">
               <p style="margin:0 0 4px; font-size:12px; font-weight:700; color:#334155;">Laxmi Narayan Jewellers (LJS)</p>
-              <p style="margin:0; font-size:11px; color:#94a3b8;">Main Market • Call / WhatsApp: +91 9414713892</p>
-              <p style="margin:6px 0 0; font-size:10px; color:#cbd5e1;">&copy; ${new Date().getFullYear()} LJS Jewellers. All rights reserved.</p>
+              <p style="margin:0; font-size:11px; color:#64748b;">Near PNB (Main Market), Kumher, Deeg • Call / WhatsApp: +91 92169 53892 / +91 94147 13892</p>
+              <p style="margin:6px 0 0; font-size:10px; color:#94a3b8;">&copy; ${new Date().getFullYear()} LJS Jewellers. All rights reserved.</p>
             </div>
 
           </div>

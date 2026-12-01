@@ -3796,7 +3796,7 @@ _Thank you for choosing LJS Jewellers_`
 
         let itemsText = items.map(it => `• ${it.item_name} (${it.purity}): Net Wt ${it.net_weight}g = ${formatINR(it.item_total)}`).join('\n');
 
-        const message = `*LJS JEWELLERS - ${isGst ? 'TAX INVOICE' : 'PURCHASE BILL'}* 👑\nNear PNB (Main Market), Kumher (Deeg)\n\n*Bill No:* ${bill.bill_no}\n*Date:* ${bill.bill_date}\n*Customer:* ${bill.customer_name}\n\n*Items Purchased:*\n${itemsText}\n\n*Subtotal:* ${formatINR(bill.taxable_amount)}\n${isGst ? `*GST (3%):* ${formatINR(bill.total_gst)}\n` : ''}*Grand Total:* ${formatINR(bill.grand_total)}\n*Payment Mode:* ${bill.payment_mode || 'Cash'} (${bill.payment_status || 'Paid'})\n\nView and download your digital passbook & bills anytime 24/7 on customer portal:\nhttps://ljsrecord.com/portal.html\n\n_Thank you for choosing LJS Jewellers!_`;
+        const message = `*LJS JEWELLERS - ${isGst ? 'TAX INVOICE' : 'PURCHASE BILL'}* 👑\nNear PNB (Main Market), Kumher (Deeg)\n📞 Helpline: +91 92169 53892 / +91 94147 13892\n\n*Bill No:* ${bill.bill_no}\n*Date:* ${bill.bill_date}\n*Customer:* ${bill.customer_name}\n\n*Items Purchased:*\n${itemsText}\n\n*Subtotal:* ${formatINR(bill.taxable_amount)}\n${isGst ? `*GST (3%):* ${formatINR(bill.total_gst)}\n` : ''}*Grand Total:* ${formatINR(bill.grand_total)}\n*Payment Mode:* ${bill.payment_mode || 'Cash'} (${bill.payment_status || 'Paid'})\n\nView and download your digital passbook & bills anytime 24/7 on customer portal:\nhttps://laxminarayanjwellers.vercel.app/portal\n\n_Thank you for choosing LJS Jewellers!_`;
 
         const waUrl = `https://wa.me/91${phone}?text=${encodeURIComponent(message)}`;
         window.open(waUrl, '_blank');

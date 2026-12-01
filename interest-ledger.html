@@ -14,14 +14,16 @@
         }
 
         .ledger-header {
-            background: var(--navy-header);
-            color: #fff;
-            padding: 1.5rem 2rem;
+            background: linear-gradient(180deg, #ffffff 0%, #fcf7eb 100%);
+            color: var(--navy-header);
+            padding: 1.25rem 2rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: var(--shadow-md);
-            border-bottom: 2px solid var(--gold-primary);
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            box-shadow: var(--shadow-sm);
+            border-bottom: 2.5px solid var(--gold-primary);
         }
 
         .ledger-brand {
@@ -33,14 +35,17 @@
         .ledger-brand h1 {
             font-family: var(--font-heading);
             font-size: 1.5rem;
-            color: var(--gold-primary);
+            background: linear-gradient(135deg, #0f172a 25%, #92400e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
             letter-spacing: 1px;
             margin: 0;
         }
 
         .ledger-brand p {
             font-size: 0.82rem;
-            color: var(--text-muted);
+            color: var(--text-secondary);
+            font-weight: 600;
             margin: 0;
         }
 

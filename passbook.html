@@ -9,18 +9,18 @@
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-main: #f8fafc;
+            --bg-main: #fbf8f1;
             --surface-card: #ffffff;
             --navy-header: #0f172a;
             --gold-primary: #d4af37;
             --gold-gradient: linear-gradient(135deg, #d4af37 0%, #f59e0b 100%);
             --text-primary: #0f172a;
             --text-secondary: #475569;
-            --text-muted: #94a3b8;
+            --text-muted: #64748b;
             --success: #10b981;
             --error: #ef4444;
             --warning: #f59e0b;
-            --card-border: #e2e8f0;
+            --card-border: #eadfcd;
             --radius-md: 12px;
             --radius-lg: 16px;
             --radius-pill: 9999px;
@@ -32,6 +32,7 @@
 
         body {
             background-color: var(--bg-main);
+            background-image: radial-gradient(circle at 12% 8%, rgba(212, 175, 55, 0.08) 0%, transparent 40%);
             color: var(--text-primary);
             font-family: var(--font-body);
             min-height: 100vh;
@@ -39,19 +40,19 @@
         }
 
         .header {
-            background: var(--navy-header);
-            color: #ffffff;
-            padding: 1.5rem 1rem;
+            background: linear-gradient(180deg, #ffffff 0%, #fcf7eb 100%);
+            color: var(--navy-header);
+            padding: 1.35rem 1rem;
             text-align: center;
-            border-bottom: 3px solid var(--gold-primary);
-            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.15);
+            border-bottom: 2.5px solid var(--gold-primary);
+            box-shadow: 0 4px 20px rgba(180, 134, 24, 0.1);
         }
 
         .header h1 {
             font-family: var(--font-heading);
             font-size: 1.75rem;
             letter-spacing: 0.05em;
-            background: linear-gradient(135deg, #ffffff 30%, var(--gold-primary) 100%);
+            background: linear-gradient(135deg, #0f172a 25%, #92400e 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
@@ -61,6 +62,7 @@
             font-size: 0.8rem;
             text-transform: uppercase;
             letter-spacing: 0.08em;
+            font-weight: 700;
             margin-top: 0.25rem;
         }
 

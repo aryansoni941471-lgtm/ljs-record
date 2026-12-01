@@ -7,7 +7,7 @@
     <title>LJS Jewellers - Customer Records & Pawn Management</title>
     <!-- PWA Web App Manifest & Mobile Meta Tags -->
     <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#0f172a">
+    <meta name="theme-color" content="#fcf7eb">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -543,19 +543,19 @@
         <!-- CUSTOMER KHAATA & PAWNS FULL PAGE VIEW -->
         <div id="khaataView" style="display: none;">
             <!-- Top Search & Customer Selector Banner -->
-            <div class="card" style="margin-bottom: 1.5rem; background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: white; border: none; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.3);">
+            <div class="card" style="margin-bottom: 1.5rem; background: linear-gradient(180deg, #ffffff 0%, #fcf7eb 100%); color: var(--navy-header); border: 1.5px solid #eadfcd; border-top: 4px solid var(--gold-primary); box-shadow: var(--shadow-md);">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
                     <div>
-                        <h2 style="color: #f8fafc; font-family: var(--font-heading); margin: 0; font-size: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <h2 style="color: var(--navy-header); font-family: var(--font-heading); margin: 0; font-size: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
                             <span>📖</span> Customer Khaata & Gehna Ledger
                         </h2>
-                        <p style="color: #94a3b8; font-size: 0.88rem; margin-top: 0.25rem;">Select or search customer account to manage pawns & transactions</p>
+                        <p style="color: var(--text-secondary); font-size: 0.88rem; margin-top: 0.25rem;">Select or search customer account to manage pawns & transactions</p>
                     </div>
 
                     <!-- Customer Search & Switch Pad -->
                     <div style="position: relative; width: 340px; max-width: 100%;">
-                        <input type="text" id="khaataCustomerSearch" placeholder="🔍 Search customer name or phone..." style="width: 100%; padding: 0.65rem 1rem; font-size: 0.9rem; border-radius: var(--radius-pill); border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.1); color: white;">
-                        <div id="khaataCustomerDropdown" style="display: none; position: absolute; top: 110%; left: 0; right: 0; background: white; color: var(--text-main); border-radius: var(--radius-md); box-shadow: 0 10px 30px rgba(0,0,0,0.25); max-height: 250px; overflow-y: auto; z-index: 100; border: 1px solid var(--gray-border);">
+                        <input type="text" id="khaataCustomerSearch" placeholder="🔍 Search customer name or phone..." style="width: 100%; padding: 0.65rem 1rem; font-size: 0.9rem; border-radius: var(--radius-pill); border: 1.5px solid #d6c8ad; background: #ffffff; color: var(--navy-header);">
+                        <div id="khaataCustomerDropdown" style="display: none; position: absolute; top: 110%; left: 0; right: 0; background: white; color: var(--text-primary); border-radius: var(--radius-md); box-shadow: 0 10px 30px rgba(133,98,22,0.18); max-height: 250px; overflow-y: auto; z-index: 100; border: 1px solid #eadfcd;">
                             <!-- Populated via JS -->
                         </div>
                     </div>
@@ -649,20 +649,20 @@
 
         <!-- RECOVERY TIME HUB VIEW -->
         <div id="recoveryView" style="display: none;">
-            <div class="card" style="margin-bottom: 1.5rem; background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%); color: white; border: none; box-shadow: 0 10px 25px -5px rgba(49, 46, 129, 0.4);">
+            <div class="card" style="margin-bottom: 1.5rem; background: linear-gradient(180deg, #ffffff 0%, #fcf7eb 100%); color: var(--navy-header); border: 1.5px solid #eadfcd; border-top: 4px solid var(--gold-primary); box-shadow: var(--shadow-md);">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem;">
                     <div>
-                        <h2 style="color: #f8fafc; font-family: var(--font-heading); margin: 0; font-size: 1.6rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <h2 style="color: var(--navy-header); font-family: var(--font-heading); margin: 0; font-size: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
                             <span>⏳</span> Recovery Time Hub (Oldest Accounts Target Engine)
                         </h2>
-                        <p style="color: #c7d2fe; font-size: 0.9rem; margin-top: 0.35rem;">Enter your recovery target amount to automatically calculate & queue the oldest overdue pawns required to reach your target!</p>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.35rem;">Enter your recovery target amount to automatically calculate & queue the oldest overdue pawns required to reach your target!</p>
                     </div>
 
                     <!-- Target Recovery Input & Action Pad -->
                     <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
                         <div style="position: relative;">
-                            <span style="position: absolute; left: 0.8rem; top: 50%; transform: translateY(-50%); color: var(--navy-header); font-weight: 800; font-size: 1.1rem;">₹</span>
-                            <input type="number" id="recoveryTargetInput" placeholder="Target Recovery (e.g. 100000)" style="padding: 0.65rem 1rem 0.65rem 2.2rem; font-size: 0.95rem; font-weight: 800; border-radius: var(--radius-pill); border: 2px solid #818cf8; width: 240px; background: white; color: black;">
+                            <span style="position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); color: #92400e; font-weight: 800; font-size: 1.05rem;">₹</span>
+                            <input type="number" id="recoveryTargetInput" placeholder="Target Recovery (e.g. 100000)" style="padding: 0.65rem 1rem 0.65rem 2.2rem; font-size: 0.95rem; font-weight: 800; border-radius: var(--radius-pill); border: 1.5px solid var(--gold-primary); width: 240px; background: white; color: var(--navy-header);">
                         </div>
                         <button id="calculateRecoveryBtn" class="btn-primary" style="background: var(--gold-gradient); color: var(--navy-header); font-weight: 800; padding: 0.7rem 1.3rem; border: none; border-radius: var(--radius-pill); box-shadow: var(--shadow-gold); cursor: pointer;">
                             🎯 Calculate Recovery Queue
@@ -729,16 +729,16 @@
         <!-- 6. BILLING & INVOICING VIEW (GST & NORMAL RETAIL) -->
         <div id="billingView" style="display: none;">
             <!-- Top Banner Card -->
-            <div class="card" style="margin-bottom: 1.5rem; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; border: 1.5px solid rgba(212, 175, 55, 0.4); box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.4);">
+            <div class="card" style="margin-bottom: 1.5rem; background: linear-gradient(180deg, #ffffff 0%, #fcf7eb 100%); color: var(--navy-header); border: 1.5px solid #eadfcd; border-top: 4px solid var(--gold-primary); box-shadow: var(--shadow-md);">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem;">
                     <div>
-                        <div style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.25rem 0.75rem; border-radius: var(--radius-pill); background: rgba(212, 175, 55, 0.2); border: 1px solid rgba(212, 175, 55, 0.4); color: #fef08a; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; margin-bottom: 0.5rem;">
+                        <div style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.25rem 0.75rem; border-radius: var(--radius-pill); background: #fffbeb; border: 1px solid rgba(212, 175, 55, 0.5); color: #92400e; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; margin-bottom: 0.5rem;">
                             ✨ Retail & Tax Invoicing
                         </div>
-                        <h2 style="color: #ffffff; font-family: var(--font-heading); margin: 0; font-size: 1.6rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <h2 style="color: var(--navy-header); font-family: var(--font-heading); margin: 0; font-size: 1.6rem; display: flex; align-items: center; gap: 0.5rem;">
                             <span>🧾</span> Jewellery Billing Desk
                         </h2>
-                        <p style="color: #cbd5e1; font-size: 0.88rem; margin-top: 0.35rem; max-width: 650px;">
+                        <p style="color: var(--text-secondary); font-size: 0.88rem; margin-top: 0.35rem; max-width: 650px;">
                             Generate professional <strong>GST Tax Invoices</strong> (3% Jewellery GST) and <strong>Normal Retail Bills</strong> for customers. Bills sync automatically to the Customer Passbook Portal!
                         </p>
                     </div>
@@ -1599,7 +1599,7 @@
                         <div class="invoice-brand-subtitle">Pawn Brokers & Certified Jewellers</div>
                         <div class="invoice-store-address">
                             📍 Near PNB (Main Market), Kumher, Deeg (Rajasthan) - 321201<br>
-                            📞 Helpline: +91 94149 02181 | 🌐 24x7 Digital Portal: ljsrecord.com<br>
+                            📞 Helpline: +91 92169 53892 / +91 94147 13892 | 🌐 Portal: laxminarayanjwellers.vercel.app<br>
                             <span id="invoiceStoreGstin"><strong>GSTIN:</strong> 08AABCL1234F1Z5</span>
                         </div>
                     </div>
