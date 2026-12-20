@@ -64,11 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const overdueEmptyState = document.getElementById('overdueEmptyState');
     const customerSearch = document.getElementById('customerSearch');
     
-    // Risk & Rates
-    const dashGoldRate = document.getElementById('dashGoldRate');
-    const saveGoldRateBtn = document.getElementById('saveGoldRateBtn');
-    const dashSilverRate = document.getElementById('dashSilverRate');
-    const saveSilverRateBtn = document.getElementById('saveSilverRateBtn');
+    // Risk & Rates (Unified into Top Header Pill + Modal)
     const highRiskList = document.getElementById('highRiskList');
     const highRiskCount = document.getElementById('highRiskCount');
     const highRiskEmptyState = document.getElementById('highRiskEmptyState');
@@ -1022,41 +1018,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (commonQrModal && event.target === commonQrModal) commonQrModal.style.display = 'none';
         const quickKhaataModal = document.getElementById('quickKhaataModal');
         if (quickKhaataModal && event.target === quickKhaataModal) quickKhaataModal.style.display = 'none';
+        const dailyRatesModalEl = document.getElementById('dailyRatesModal');
+        if (dailyRatesModalEl && event.target === dailyRatesModalEl) dailyRatesModalEl.style.display = 'none';
     };
-
-    // Save Gold Rate
-    saveGoldRateBtn.addEventListener('click', async () => {
-        const rate = dashGoldRate.value;
-        if (!rate) return;
-        try {
-            await fetch(`${API_URL}/settings/rate`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ key: 'gold_rate', rate })
-            });
-            alert('Gold rate saved!');
-            fetchDashboard();
-        } catch (e) {
-            console.error('Error saving gold rate', e);
-        }
-    });
-
-    // Save Silver Rate
-    saveSilverRateBtn.addEventListener('click', async () => {
-        const rate = dashSilverRate.value;
-        if (!rate) return;
-        try {
-            await fetch(`${API_URL}/settings/rate`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ key: 'silver_rate', rate })
-            });
-            alert('Silver rate saved!');
-            fetchDashboard();
-        } catch (e) {
-            console.error('Error saving silver rate', e);
-        }
-    });
 
     const pawnIsUdhari = document.getElementById('pawnIsUdhari');
     const pawnItemDetailsGroup = document.getElementById('pawnItemDetailsGroup');
@@ -1940,17 +1904,9 @@ _Thank you for choosing LJS Jewellers_`
             const response = await fetch(`${API_URL}/reports/dashboard`);
             const data = await response.json();
             
-            // Set Gold Rate
-            window.currentGoldRate = data.goldRate || 0;
-            if (data.goldRate) {
-                dashGoldRate.value = data.goldRate;
-            }
-            
-            // Set Silver Rate
-            window.currentSilverRate = data.silverRate || 0;
-            if (data.silverRate) {
-                dashSilverRate.value = data.silverRate;
-            }
+            // Set synced per-gram rates for pawn valuation & billing defaults
+            window.currentGoldRate = data.goldRate || window.currentGoldRate || 7200;
+            window.currentSilverRate = data.silverRate || window.currentSilverRate || 92;
             
             dashTotalPrincipal.innerText = '₹' + (data.totalActivePrincipal || 0).toLocaleString('en-IN');
             dashTotalInterest.innerText = '₹' + (data.totalInterestCollected || 0).toLocaleString('en-IN');
@@ -3357,9 +3313,9 @@ _Thank you for choosing LJS Jewellers_`
         billItemRowCounter++;
         const rowId = `billItemRow_${billItemRowCounter}`;
 
-        // Get default rates from dashboard rate inputs if available
-        const defaultGoldRate = document.getElementById('dashGoldRate')?.value || 7200;
-        const defaultSilverRate = document.getElementById('dashSilverRate')?.value || 92;
+        // Get default rates from synced Daily Rates (per-gram)
+        const defaultGoldRate = window.currentGoldRate || 7200;
+        const defaultSilverRate = window.currentSilverRate || 92;
 
         const row = document.createElement('div');
         row.className = 'item-entry-row';
@@ -3428,8 +3384,8 @@ _Thank you for choosing LJS Jewellers_`
         const puritySelect = row.querySelector('.item-purity');
         const rateInput = row.querySelector('.item-rate');
 
-        const defaultGoldRate = document.getElementById('dashGoldRate')?.value || 7200;
-        const defaultSilverRate = document.getElementById('dashSilverRate')?.value || 92;
+        const defaultGoldRate = window.currentGoldRate || 7200;
+        const defaultSilverRate = window.currentSilverRate || 92;
 
         if (metal === 'Silver') {
             if (puritySelect) puritySelect.value = '92.5 Silver';
@@ -3823,50 +3779,92 @@ _Thank you for choosing LJS Jewellers_`
     };
 
     // ============================================
-    // 🪙 DAILY BULLION RATES (24K, 22K, 20K, 18K, Silver)
+    // 🪙 UNIFIED TOP DAILY BULLION RATES & 10 AM EMAIL
     // ============================================
+    const dailyRatesModal = document.getElementById('dailyRatesModal');
+    const closeDailyRatesModal = document.getElementById('closeDailyRatesModal');
     const input24k = document.getElementById('inputRate24k');
     const input22k = document.getElementById('inputRate22k');
     const input20k = document.getElementById('inputRate20k');
     const input18k = document.getElementById('inputRate18k');
     const inputSilver = document.getElementById('inputRateSilver');
     const badgeRatesUpdated = document.getElementById('ratesLastUpdatedBadge');
+    const derivedCounterRatesNote = document.getElementById('derivedCounterRatesNote');
     const btnSaveRates = document.getElementById('btnSaveDailyRates');
     const btnBroadcastRates = document.getElementById('btnBroadcastRates');
     const headerLiveRatePill = document.getElementById('headerLiveRatePill');
+    const hdrRate24kDisplay = document.getElementById('hdrRate24kDisplay');
     const hdrRate22kDisplay = document.getElementById('hdrRate22kDisplay');
+    const hdrRate20kDisplay = document.getElementById('hdrRate20kDisplay');
+    const hdrRate18kDisplay = document.getElementById('hdrRate18kDisplay');
     const hdrRateSilverDisplay = document.getElementById('hdrRateSilverDisplay');
+    const hdrRateUpdatedDisplay = document.getElementById('hdrRateUpdatedDisplay');
+
+    function updateDerivedRatesPreview(g22Per10, g24Per10, silverPerKg) {
+        const goldPg = Math.round(((parseFloat(g22Per10) || parseFloat(g24Per10) || 0)) / 10);
+        const silverPg = Math.round((parseFloat(silverPerKg) || 0) / 1000);
+        if (goldPg > 0) window.currentGoldRate = goldPg;
+        if (silverPg > 0) window.currentSilverRate = silverPg;
+        if (derivedCounterRatesNote) {
+            const firstSpan = derivedCounterRatesNote.querySelector('span');
+            if (firstSpan) {
+                firstSpan.textContent = `⚡ Auto Counter / Billing Rate: Gold ₹${goldPg.toLocaleString('en-IN')}/g • Silver ₹${silverPg.toLocaleString('en-IN')}/g`;
+            }
+        }
+    }
 
     function syncHeaderRatePill(r) {
         if (!r) return;
+        const g24 = parseFloat(r.gold_24k) || 0;
         const g22 = parseFloat(r.gold_22k) || 0;
-        const s10g = parseFloat(r.silver_10g) || (r.silver_1kg ? Math.round(parseFloat(r.silver_1kg) / 100) : 0);
-        if (hdrRate22kDisplay && g22 > 0) {
-            hdrRate22kDisplay.textContent = '₹' + Math.round(g22).toLocaleString('en-IN');
-        }
-        if (hdrRateSilverDisplay && s10g > 0) {
-            hdrRateSilverDisplay.textContent = '₹' + Math.round(s10g).toLocaleString('en-IN');
-        }
+        const g20 = parseFloat(r.gold_20k) || 0;
+        const g18 = parseFloat(r.gold_18k) || 0;
+        const sKg = parseFloat(r.silver_1kg) || ((parseFloat(r.silver_10g) || 0) * 100);
+
+        if (hdrRate24kDisplay && g24 > 0) hdrRate24kDisplay.textContent = '₹' + Math.round(g24).toLocaleString('en-IN');
+        if (hdrRate22kDisplay && g22 > 0) hdrRate22kDisplay.textContent = '₹' + Math.round(g22).toLocaleString('en-IN');
+        if (hdrRate20kDisplay && g20 > 0) hdrRate20kDisplay.textContent = '₹' + Math.round(g20).toLocaleString('en-IN');
+        if (hdrRate18kDisplay && g18 > 0) hdrRate18kDisplay.textContent = '₹' + Math.round(g18).toLocaleString('en-IN');
+        if (hdrRateSilverDisplay && sKg > 0) hdrRateSilverDisplay.textContent = '₹' + Math.round(sKg).toLocaleString('en-IN') + '/kg';
+
+        updateDerivedRatesPreview(g22, g24, sKg);
+    }
+
+    function openDailyRatesModal() {
+        if (!dailyRatesModal) return;
+        dailyRatesModal.style.display = 'flex';
+        setTimeout(() => { if (input22k) input22k.focus(); }, 80);
     }
 
     if (headerLiveRatePill) {
-        headerLiveRatePill.addEventListener('click', () => {
-            if (navDashboardBtn) navDashboardBtn.click();
-            const card = document.getElementById('dailyRatesCard');
-            if (card) {
-                card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                card.classList.remove('rate-card-flash');
-                void card.offsetWidth;
-                card.classList.add('rate-card-flash');
+        headerLiveRatePill.addEventListener('click', openDailyRatesModal);
+        headerLiveRatePill.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openDailyRatesModal();
             }
-            setTimeout(() => {
-                if (input22k) input22k.focus();
-            }, 350);
         });
     }
 
+    if (closeDailyRatesModal && dailyRatesModal) {
+        closeDailyRatesModal.onclick = () => { dailyRatesModal.style.display = 'none'; };
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && dailyRatesModal && dailyRatesModal.style.display === 'flex') {
+            dailyRatesModal.style.display = 'none';
+        }
+    });
+
+    [input24k, input22k, inputSilver].forEach(el => {
+        if (el) {
+            el.addEventListener('input', () => {
+                updateDerivedRatesPreview(input22k?.value, input24k?.value, inputSilver?.value);
+            });
+        }
+    });
+
     async function loadDailyRates() {
-        if (!input24k) return;
         try {
             const res = await fetch('/api/daily-rates');
             if (!res.ok) return;
@@ -3880,9 +3878,11 @@ _Thank you for choosing LJS Jewellers_`
                 if (inputSilver) inputSilver.value = r.silver_1kg || '';
                 syncHeaderRatePill(r);
 
-                if (badgeRatesUpdated && r.updated_at) {
+                if (r.updated_at) {
                     const d = new Date(r.updated_at);
-                    badgeRatesUpdated.textContent = `🕒 Updated: ${d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true })}`;
+                    const tStr = `🕒 Updated: ${d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true })}`;
+                    if (badgeRatesUpdated) badgeRatesUpdated.textContent = tStr;
+                    if (hdrRateUpdatedDisplay) hdrRateUpdatedDisplay.textContent = tStr;
                 }
             }
         } catch (e) {
@@ -3912,10 +3912,10 @@ _Thank you for choosing LJS Jewellers_`
                 const data = await res.json();
                 if (res.ok && data.success) {
                     syncHeaderRatePill(data.rates || payload);
+                    if (badgeRatesUpdated) badgeRatesUpdated.textContent = '🕒 Updated: Just now';
+                    if (hdrRateUpdatedDisplay) hdrRateUpdatedDisplay.textContent = '🕒 Updated: Just now';
+                    fetchDashboard();
                     alert('✅ Today\'s Gold & Silver rates saved successfully!');
-                    if (badgeRatesUpdated) {
-                        badgeRatesUpdated.textContent = `🕒 Updated: Just now`;
-                    }
                 } else {
                     alert('❌ Failed to save rates: ' + (data.error || 'Server error'));
                 }
@@ -3952,17 +3952,22 @@ _Thank you for choosing LJS Jewellers_`
 
             try {
                 // First save rates to ensure latest rates are broadcast
+                const ratePayload = {
+                    gold_24k: parseFloat(r24) || 0,
+                    gold_22k: parseFloat(r22) || 0,
+                    gold_20k: parseFloat(r20) || 0,
+                    gold_18k: parseFloat(r18) || 0,
+                    silver_1kg: parseFloat(rAg) || 0
+                };
                 await fetch('/api/daily-rates', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        gold_24k: parseFloat(r24) || 0,
-                        gold_22k: parseFloat(r22) || 0,
-                        gold_20k: parseFloat(r20) || 0,
-                        gold_18k: parseFloat(r18) || 0,
-                        silver_1kg: parseFloat(rAg) || 0
-                    })
+                    body: JSON.stringify(ratePayload)
                 });
+                syncHeaderRatePill(ratePayload);
+                if (badgeRatesUpdated) badgeRatesUpdated.textContent = '🕒 Updated: Just now';
+                if (hdrRateUpdatedDisplay) hdrRateUpdatedDisplay.textContent = '🕒 Updated: Just now';
+                fetchDashboard();
 
                 const res = await fetch('/api/daily-rates/broadcast', {
                     method: 'POST',

@@ -1201,6 +1201,15 @@ app.post('/api/daily-rates', (req, res) => {
         [jsonVal, jsonVal],
         () => {}
     );
+    // Keep per-gram counter rates synced seamlessly for pawn risk & billing defaults
+    const goldPg = Math.round((currentDailyRates.gold_22k || currentDailyRates.gold_24k || 0) / 10);
+    const silverPg = Math.round((currentDailyRates.silver_1kg || 0) / 1000);
+    if (goldPg > 0) {
+        db.run(`INSERT INTO settings (key, value) VALUES ('gold_rate', ?) ON CONFLICT(key) DO UPDATE SET value = ?`, [String(goldPg), String(goldPg)], () => {});
+    }
+    if (silverPg > 0) {
+        db.run(`INSERT INTO settings (key, value) VALUES ('silver_rate', ?) ON CONFLICT(key) DO UPDATE SET value = ?`, [String(silverPg), String(silverPg)], () => {});
+    }
     console.log('[Rates Updated & Persisted]:', currentDailyRates);
 
     res.json({
@@ -2075,12 +2084,25 @@ app.get('/api/reports/dashboard', async (req, res) => {
 
         data.totalInterestCollected = Math.round(releasedInterestTotal + ledgerTotal);
 
-        // 5. Gold & Silver Rates
-        const rateRows = await dbAll(`SELECT key, value FROM settings WHERE key IN ('gold_rate', 'silver_rate')`, []);
+        // 5. Gold & Silver Rates (prefer synced Daily Rates /g; fallback to settings)
+        const rateRows = await dbAll(`SELECT key, value FROM settings WHERE key IN ('gold_rate', 'silver_rate', 'daily_rates_json')`, []);
+        let persistedDaily = null;
         rateRows.forEach(r => {
             if (r.key === 'gold_rate') data.goldRate = parseFloat(r.value);
             if (r.key === 'silver_rate') data.silverRate = parseFloat(r.value);
+            if (r.key === 'daily_rates_json' && r.value) {
+                try { persistedDaily = JSON.parse(r.value); } catch (e) {}
+            }
         });
+        const effDaily = Object.assign({}, currentDailyRates, persistedDaily || {});
+        if (effDaily.gold_22k || effDaily.gold_24k) {
+            data.goldRate = Math.round((parseFloat(effDaily.gold_22k) || parseFloat(effDaily.gold_24k)) / 10);
+        }
+        if (effDaily.silver_1kg || effDaily.silver_10g) {
+            data.silverRate = effDaily.silver_1kg
+                ? Math.round(parseFloat(effDaily.silver_1kg) / 1000)
+                : Math.round(parseFloat(effDaily.silver_10g) / 10);
+        }
 
         // 6. High Risk Accounts
         const highRiskRows = await dbAll(`

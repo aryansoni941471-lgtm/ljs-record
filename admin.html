@@ -91,16 +91,8 @@
                 </div>
             </div>
 
-            <!-- Live Metal Rates Pill & Controls -->
+            <!-- Top Action Controls -->
             <div class="header-controls">
-                <button type="button" id="headerLiveRatePill" class="live-rate-pill-btn" title="Click to edit Daily Gold & Silver Rates">
-                    <span class="live-pill-dot"></span>
-                    <span class="live-pill-item">🟡 22K: <strong id="hdrRate22kDisplay">₹72,000</strong></span>
-                    <span class="live-pill-sep">|</span>
-                    <span class="live-pill-item">⚪ Silver: <strong id="hdrRateSilverDisplay">₹920</strong></span>
-                    <span class="live-pill-edit">✏️</span>
-                </button>
-
                 <div class="header-action-pills">
                     <button id="commonQrBtn" class="hdr-pill-qr">
                         🎴 Common Counter QR
@@ -119,6 +111,25 @@
                     <button id="adminLogoutBtn" onclick="window.handleAdminLogout()" class="hdr-pill-logout">
                         🚪 Logout
                     </button>
+                </div>
+            </div>
+
+            <!-- Unified Single Top Live Rates & 10 AM Email Strip -->
+            <div id="headerLiveRatePill" class="top-single-rates-strip" role="button" tabindex="0" title="Click to update Gold & Silver rates or send 10 AM Email">
+                <div class="tsr-left">
+                    <span class="live-pill-dot"></span>
+                    <span class="tsr-title">Today's Rates:</span>
+                    <div class="tsr-chips">
+                        <span class="tsr-chip">🟡 24K <strong id="hdrRate24kDisplay">₹78,500</strong></span>
+                        <span class="tsr-chip tsr-chip-main">✨ 22K <strong id="hdrRate22kDisplay">₹72,000</strong></span>
+                        <span class="tsr-chip">🟡 20K <strong id="hdrRate20kDisplay">₹65,500</strong></span>
+                        <span class="tsr-chip">🟡 18K <strong id="hdrRate18kDisplay">₹59,000</strong></span>
+                        <span class="tsr-chip tsr-chip-silver">⚪ Silver <strong id="hdrRateSilverDisplay">₹92,000/kg</strong></span>
+                    </div>
+                </div>
+                <div class="tsr-right">
+                    <span id="hdrRateUpdatedDisplay" class="tsr-time">🕒 Loading...</span>
+                    <span class="tsr-edit-cta">✏️ Edit &amp; 📧 Email</span>
                 </div>
             </div>
         </div>
@@ -185,80 +196,6 @@
                         <div class="stat-icon-wrap">🔓</div>
                     </div>
                     <p id="dashTotalReleased" class="stat-value">0</p>
-                </div>
-            </div>
-
-            <!-- Daily Bullion Market Rates & Customer 10:00 AM Broadcast Card -->
-            <div id="dailyRatesCard" class="card" style="background: linear-gradient(to bottom, #ffffff, #fffdf8); border: 1.5px solid #e2e8f0; border-top: 4px solid #d4af37; border-radius: 14px; padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 4px 16px rgba(212,175,55,0.08);">
-                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
-                    <div>
-                        <h2 style="font-size: 1.15rem; font-weight: 800; color: var(--navy-header); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
-                            <span>🪙</span> Daily Gold & Silver Rates (10:00 AM Broadcast)
-                        </h2>
-                        <p style="margin: 3px 0 0; font-size: 0.8rem; color: #64748b;">
-                            Set today's Sarafa rates for 24K, 22K, 20K, 18K & Silver. Auto-sent to registered customers daily at 10 AM.
-                        </p>
-                    </div>
-                    <div style="display: flex; align-items: center; gap: 0.5rem;">
-                        <span id="ratesLastUpdatedBadge" style="font-size: 0.75rem; background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 12px; font-weight: 700; border: 1px solid #fde68a;">
-                            🕒 Loading rates...
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Rates Input Grid -->
-                <div class="daily-rates-grid">
-                    <div class="rate-box-card" style="background: #fffbeb; border: 1px solid #fde68a;">
-                        <label for="inputRate24k" style="font-size: 0.75rem; font-weight: 800; color: #92400e; display: block; margin-bottom: 4px;">🟡 24K Pure (10g)</label>
-                        <input type="number" id="inputRate24k" class="form-input" style="font-weight: 800; font-size: 1rem; padding: 6px 10px;" placeholder="₹ 78,500">
-                    </div>
-                    <div class="rate-box-card" style="background: #fefce8; border: 1px solid #fef08a;">
-                        <label for="inputRate22k" style="font-size: 0.75rem; font-weight: 800; color: #854d0e; display: block; margin-bottom: 4px;">🟡 22K 916 (10g)</label>
-                        <input type="number" id="inputRate22k" class="form-input" style="font-weight: 800; font-size: 1rem; padding: 6px 10px;" placeholder="₹ 72,000">
-                    </div>
-                    <div class="rate-box-card" style="background: #fdfcf0; border: 1px solid #fef9c3;">
-                        <label for="inputRate20k" style="font-size: 0.75rem; font-weight: 800; color: #713f12; display: block; margin-bottom: 4px;">🟡 20K Gold (10g)</label>
-                        <input type="number" id="inputRate20k" class="form-input" style="font-weight: 800; font-size: 1rem; padding: 6px 10px;" placeholder="₹ 65,500">
-                    </div>
-                    <div class="rate-box-card" style="background: #f8fafc; border: 1px solid #e2e8f0;">
-                        <label for="inputRate18k" style="font-size: 0.75rem; font-weight: 800; color: #334155; display: block; margin-bottom: 4px;">🟡 18K Gold (10g)</label>
-                        <input type="number" id="inputRate18k" class="form-input" style="font-weight: 800; font-size: 1rem; padding: 6px 10px;" placeholder="₹ 59,000">
-                    </div>
-                    <div class="rate-box-card rate-box-silver" style="background: #f1f5f9; border: 1px solid #cbd5e1;">
-                        <label for="inputRateSilver" style="font-size: 0.75rem; font-weight: 800; color: #1e293b; display: block; margin-bottom: 4px;">⚪ Silver (1 kg)</label>
-                        <input type="number" id="inputRateSilver" class="form-input" style="font-weight: 800; font-size: 1rem; padding: 6px 10px;" placeholder="₹ 92,000">
-                    </div>
-                </div>
-
-                <!-- Action Bar -->
-                <div class="daily-rates-actions">
-                    <button type="button" id="btnSaveDailyRates" class="btn" style="background: var(--navy-header); color: #fff; padding: 9px 18px; font-size: 0.85rem; font-weight: 700; border-radius: 10px; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
-                        💾 Save Today's Rates
-                    </button>
-                    <button type="button" id="btnBroadcastRates" class="btn" style="background: linear-gradient(135deg, #d4af37, #b8972e); color: #0f172a; padding: 9px 18px; font-size: 0.85rem; font-weight: 800; border-radius: 10px; border: none; cursor: pointer; box-shadow: 0 4px 12px rgba(212,175,55,0.3); display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
-                        📢 Send Morning Rates Email to All Customers
-                    </button>
-                </div>
-
-                <!-- Compact Counter Per-Gram Rate Strip (Pawn Risk & Billing Auto-Fill) -->
-                <div class="counter-gram-strip">
-                    <span class="counter-gram-title">⚡ Counter Rate /g <small>(Pawn Check &amp; Billing)</small>:</span>
-                    <div class="counter-gram-inputs">
-                        <div class="rate-item">
-                            <span class="rate-label">Gold/g:</span>
-                            <div class="rate-input-wrap">
-                                <input type="number" id="dashGoldRate" placeholder="e.g. 7200">
-                                <button type="button" id="saveGoldRateBtn" class="btn-rate-save">Save</button>
-                            </div>
-                        </div>
-                        <div class="rate-item">
-                            <span class="rate-label">Silver/g:</span>
-                            <div class="rate-input-wrap">
-                                <input type="number" id="dashSilverRate" placeholder="e.g. 92">
-                                <button type="button" id="saveSilverRateBtn" class="btn-rate-save">Save</button>
-                            </div>
-                        </div>
-                    </div>
                 </div>
             </div>
 
@@ -1081,6 +1018,63 @@
             </div>
             <div id="pawnEmptyState" class="empty-state" style="display: none;">
                 <p>No pawn receipts found for this customer.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Daily Gold & Silver Rates + 10:00 AM Email Broadcast -->
+    <div id="dailyRatesModal" class="modal">
+        <div class="modal-content" style="max-width: 680px; border-top: 4px solid #d4af37; background: linear-gradient(to bottom, #ffffff, #fffdf8);">
+            <span class="close-modal" id="closeDailyRatesModal">&times;</span>
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; padding-right: 2rem; margin-bottom: 1rem;">
+                <div>
+                    <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--navy-header); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                        <span>🪙</span> Daily Gold &amp; Silver Rates
+                    </h2>
+                    <p style="margin: 3px 0 0; font-size: 0.8rem; color: #64748b;">
+                        Update Sarafa rates (auto-synced to 10:00 AM customer emails, website &amp; billing).
+                    </p>
+                </div>
+                <span id="ratesLastUpdatedBadge" style="font-size: 0.75rem; background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 12px; font-weight: 700; border: 1px solid #fde68a;">
+                    🕒 Loading rates...
+                </span>
+            </div>
+
+            <div class="daily-rates-modal-grid">
+                <div class="rate-box-card" style="background: #fffbeb; border: 1px solid #fde68a;">
+                    <label for="inputRate24k" style="font-size: 0.75rem; font-weight: 800; color: #92400e; display: block; margin-bottom: 4px;">🟡 24K Pure (10g)</label>
+                    <input type="number" id="inputRate24k" class="form-input" style="font-weight: 800; font-size: 1rem; padding: 7px 10px;" placeholder="₹ 78,500">
+                </div>
+                <div class="rate-box-card" style="background: #fefce8; border: 1px solid #fef08a;">
+                    <label for="inputRate22k" style="font-size: 0.75rem; font-weight: 800; color: #854d0e; display: block; margin-bottom: 4px;">🟡 22K 916 (10g)</label>
+                    <input type="number" id="inputRate22k" class="form-input" style="font-weight: 800; font-size: 1rem; padding: 7px 10px;" placeholder="₹ 72,000">
+                </div>
+                <div class="rate-box-card" style="background: #fdfcf0; border: 1px solid #fef9c3;">
+                    <label for="inputRate20k" style="font-size: 0.75rem; font-weight: 800; color: #713f12; display: block; margin-bottom: 4px;">🟡 20K Gold (10g)</label>
+                    <input type="number" id="inputRate20k" class="form-input" style="font-weight: 800; font-size: 1rem; padding: 7px 10px;" placeholder="₹ 65,500">
+                </div>
+                <div class="rate-box-card" style="background: #f8fafc; border: 1px solid #e2e8f0;">
+                    <label for="inputRate18k" style="font-size: 0.75rem; font-weight: 800; color: #334155; display: block; margin-bottom: 4px;">🟡 18K Gold (10g)</label>
+                    <input type="number" id="inputRate18k" class="form-input" style="font-weight: 800; font-size: 1rem; padding: 7px 10px;" placeholder="₹ 59,000">
+                </div>
+                <div class="rate-box-card rate-box-silver" style="background: #f1f5f9; border: 1px solid #cbd5e1;">
+                    <label for="inputRateSilver" style="font-size: 0.75rem; font-weight: 800; color: #1e293b; display: block; margin-bottom: 4px;">⚪ Silver (1 kg)</label>
+                    <input type="number" id="inputRateSilver" class="form-input" style="font-weight: 800; font-size: 1rem; padding: 7px 10px;" placeholder="₹ 92,000">
+                </div>
+            </div>
+
+            <div id="derivedCounterRatesNote" style="margin: 0.85rem 0 1rem; padding: 0.55rem 0.85rem; background: #fbf7ec; border: 1px solid #eadfcd; border-radius: 10px; font-size: 0.78rem; color: #78350f; font-weight: 700; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
+                <span>⚡ Auto Counter / Billing Rate: Gold ₹7,200/g • Silver ₹92/g</span>
+                <span style="color: #059669;">⏰ 10:00 AM Auto-Email Active</span>
+            </div>
+
+            <div class="daily-rates-actions">
+                <button type="button" id="btnSaveDailyRates" class="btn" style="background: var(--navy-header); color: #fff; padding: 10px 18px; font-size: 0.88rem; font-weight: 700; border-radius: 10px; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
+                    💾 Save Today's Rates
+                </button>
+                <button type="button" id="btnBroadcastRates" class="btn" style="background: linear-gradient(135deg, #d4af37, #b8972e); color: #0f172a; padding: 10px 18px; font-size: 0.88rem; font-weight: 800; border-radius: 10px; border: none; cursor: pointer; box-shadow: 0 4px 12px rgba(212,175,55,0.3); display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
+                    📢 Send Morning Rates Email to All Customers
+                </button>
             </div>
         </div>
     </div>
