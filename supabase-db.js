@@ -1039,8 +1039,10 @@ async function handleRun(sql, params) {
 
     // 10. INSERT INTO settings (key, value) ON CONFLICT
     if (/INSERT INTO settings/i.test(cleanSql)) {
-        const key = params[0];
-        const value = params[1];
+        const literalKeyMatch = cleanSql.match(/VALUES\s*\(\s*'([^']+)'\s*,\s*\?/i);
+        const key = literalKeyMatch ? literalKeyMatch[1] : params[0];
+        const rawVal = literalKeyMatch ? params[0] : params[1];
+        const value = rawVal !== undefined && rawVal !== null ? String(rawVal) : '';
         const { error } = await supabase.from('settings').upsert({ key, value });
         if (error) throw error;
         return { lastID: 0, changes: 1 };

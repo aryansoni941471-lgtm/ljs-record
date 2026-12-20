@@ -508,6 +508,7 @@ document.addEventListener('DOMContentLoaded', () => {
             navDashboardBtn.classList.add('active-tab');
             setMobileBottomNavActive('dashboard');
             scrollTabIntoView(navDashboardBtn);
+            fetchDashboard();
         });
     }
 
@@ -1113,6 +1114,9 @@ document.addEventListener('DOMContentLoaded', () => {
             addPawnModal.style.display = 'none';
             alert('Receipt saved successfully!');
             fetchDashboard(); // Update Dashboard stats
+            if (currentKhaataCustomer && String(currentKhaataCustomer.id) === String(id)) {
+                fetchPawns(id);
+            }
         } catch (error) {
             console.error('Error adding pawn:', error);
             alert('Failed to save receipt.');
@@ -1163,6 +1167,9 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('cardRate').value = "2";
             cardReceiptModal.style.display = 'none';
             fetchDashboard(); // Update Dashboard stats
+            if (currentKhaataCustomer && String(currentKhaataCustomer.id) === String(id)) {
+                fetchPawns(id);
+            }
         } catch (error) {
             console.error('Error adding pawn via card:', error);
             alert('Failed to save receipt.');
@@ -1485,11 +1492,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (p.is_udhari == 1) badgeHtml = `<br><span class="badge" style="background:#e0f2fe; color:#0284c7; margin-top:5px; border: 1px solid #38bdf8;">Unsecured Udhari</span>`;
 
                 // Risk calculation for UI
-                const rateToUse = p.item_metal_type === 'Silver' ? window.currentSilverRate : window.currentGoldRate;
-                const marketValue = (p.item_weight_grams || 0) * (rateToUse || 0);
+                const rateToUse = /silver/i.test(p.item_metal_type || 'Gold') ? window.currentSilverRate : window.currentGoldRate;
+                const marketValue = (parseFloat(p.item_weight_grams) || 0) * (rateToUse || 0);
                 let riskHtml = '';
                 if (p.status !== 'Released' && p.status !== 'Melted' && p.is_udhari != 1 && marketValue > 0 && baki > marketValue) {
-                    riskHtml = `<br><span style="color: #ff4a4a; font-weight: bold; background: rgba(255,0,0,0.1); padding: 2px 6px; border-radius: 4px; font-size: 0.8rem;">⚠️ Risk (Value: ₹${marketValue})</span>`;
+                    riskHtml = `<br><span style="color: #ff4a4a; font-weight: bold; background: rgba(255,0,0,0.1); padding: 2px 6px; border-radius: 4px; font-size: 0.8rem;">⚠️ Risk (Value: ₹${Math.round(marketValue).toLocaleString('en-IN')})</span>`;
                 }
                 
                 const detailsStr = p.is_udhari == 1 ? `Rate: ${p.interest_rate || 0}% / month` : `Rate: ${p.interest_rate || 0}% / month<br>Weight: ${p.item_weight_grams || 0}g (${p.item_metal_type || 'Gold'})`;
@@ -1916,26 +1923,40 @@ _Thank you for choosing LJS Jewellers_`
             const riskCountNum = data.highRiskAccounts ? data.highRiskAccounts.length : 0;
             highRiskCount.innerText = riskCountNum;
             if (riskCountNum === 0) {
-                highRiskEmptyState.style.display = 'table-row';
+                highRiskList.innerHTML = '';
+                highRiskEmptyState.style.display = 'block';
                 document.getElementById('highRiskTable').parentElement.style.display = 'none';
             } else {
                 highRiskEmptyState.style.display = 'none';
                 document.getElementById('highRiskTable').parentElement.style.display = 'block';
-                
-                highRiskList.innerHTML = data.highRiskAccounts.map(p => {
+
+                const sortedRisks = [...data.highRiskAccounts].sort((a, b) => (b.baki - b.marketValue) - (a.baki - a.marketValue));
+                highRiskList.innerHTML = sortedRisks.map(p => {
                     const number = (p.customer_phone || '').replace(/[^0-9]/g, '');
                     const waLink = number ? `https://wa.me/91${number}?text=${encodeURIComponent("⚠️ Alert from LJS Jewellers: The market value of your pawned item has dropped below your outstanding loan balance. Please visit the shop to clear your dues.")}` : '#';
+                    const bakiFormatted = Math.round(p.baki || 0).toLocaleString('en-IN');
+                    const valFormatted = Math.round(p.marketValue || 0).toLocaleString('en-IN');
+                    const metalLabel = escapeHtml((p.item_metal_type || 'Gold').trim());
                     return `
                     <tr>
-                        <td><strong>${escapeHtml(p.customer_name)}</strong><br><small>${p.customer_phone}</small></td>
-                        <td>${escapeHtml(p.description)}<br><small>${p.item_weight_grams}g</small></td>
-                        <td style="color:#ff4a4a; font-weight:bold;">₹${p.baki.toFixed(0)}</td>
-                        <td style="color:#ff9800; font-weight:bold;">₹${p.marketValue.toFixed(0)}</td>
-                        <td>
+                        <td><strong>${escapeHtml(p.customer_name)}</strong><br><small>${escapeHtml(p.customer_phone || '')}</small></td>
+                        <td>${escapeHtml(p.description)}<br><small>${p.item_weight_grams}g (${metalLabel})</small></td>
+                        <td style="color:#ff4a4a; font-weight:bold;">₹${bakiFormatted}</td>
+                        <td style="color:#ff9800; font-weight:bold;">₹${valFormatted}</td>
+                        <td style="white-space:nowrap;">
+                            <button type="button" class="pawn-btn open-risk-khaata-btn" data-customer-id="${p.customer_id}" style="background:#0f172a; color:#f8fafc; border:none; cursor:pointer; padding:5px 10px; border-radius:4px; margin-right:6px;">📖 Open Khaata</button>
                             <a href="${waLink}" target="_blank" class="pawn-btn" style="background:#ff4a4a; color:white; text-decoration:none; display:inline-block; padding:5px 10px; border-radius:4px;">💬 Alert</a>
                         </td>
                     </tr>
                 `}).join('');
+
+                highRiskList.querySelectorAll('.open-risk-khaata-btn').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const cid = btn.dataset.customerId;
+                        if (!customers.find(c => c.id == cid)) await fetchCustomers();
+                        openCustomerKhaata(cid);
+                    });
+                });
             }
             
             // Render Overdue Accounts

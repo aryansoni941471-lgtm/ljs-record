@@ -1197,18 +1197,18 @@ app.post('/api/daily-rates', (req, res) => {
     saveDailyRatesToFile(currentDailyRates);
     const jsonVal = JSON.stringify(currentDailyRates);
     db.run(
-        `INSERT INTO settings (key, value) VALUES ('daily_rates_json', ?) ON CONFLICT(key) DO UPDATE SET value = ?`,
-        [jsonVal, jsonVal],
+        `INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = ?`,
+        ['daily_rates_json', jsonVal, jsonVal],
         () => {}
     );
     // Keep per-gram counter rates synced seamlessly for pawn risk & billing defaults
     const goldPg = Math.round((currentDailyRates.gold_22k || currentDailyRates.gold_24k || 0) / 10);
     const silverPg = Math.round((currentDailyRates.silver_1kg || 0) / 1000);
     if (goldPg > 0) {
-        db.run(`INSERT INTO settings (key, value) VALUES ('gold_rate', ?) ON CONFLICT(key) DO UPDATE SET value = ?`, [String(goldPg), String(goldPg)], () => {});
+        db.run(`INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = ?`, ['gold_rate', String(goldPg), String(goldPg)], () => {});
     }
     if (silverPg > 0) {
-        db.run(`INSERT INTO settings (key, value) VALUES ('silver_rate', ?) ON CONFLICT(key) DO UPDATE SET value = ?`, [String(silverPg), String(silverPg)], () => {});
+        db.run(`INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = ?`, ['silver_rate', String(silverPg), String(silverPg)], () => {});
     }
     console.log('[Rates Updated & Persisted]:', currentDailyRates);
 
@@ -2113,17 +2113,20 @@ app.get('/api/reports/dashboard', async (req, res) => {
             WHERE p.status = 'Active' AND p.item_weight_grams > 0
         `, []);
         highRiskRows.forEach(p => {
+            const weight = parseFloat(p.item_weight_grams) || 0;
+            if (weight <= 0 || p.is_udhari == 1) return;
             const interest = calcServerPawnInterest(p.amount, p.interest_rate, p.date_added, p.status, p.release_date);
             const baki = (parseFloat(p.amount) + interest) - parseFloat(p.total_jama);
             const metalType = (p.item_metal_type || 'Gold').trim();
-            const rateToUse = metalType === 'Silver' ? data.silverRate : data.goldRate;
-            const marketValue = parseFloat(p.item_weight_grams) * rateToUse;
+            const rateToUse = /silver/i.test(metalType) ? data.silverRate : data.goldRate;
+            const marketValue = weight * rateToUse;
             if (rateToUse > 0 && baki > marketValue) {
-                p.baki = baki;
-                p.marketValue = marketValue;
+                p.baki = Math.round(baki);
+                p.marketValue = Math.round(marketValue);
                 data.highRiskAccounts.push(p);
             }
         });
+        data.highRiskAccounts.sort((a, b) => (b.baki - b.marketValue) - (a.baki - a.marketValue));
 
         res.json(data);
     } catch (err) {
@@ -2600,8 +2603,8 @@ app.post('/api/settings/rate', (req, res) => {
             if (err) return res.status(500).json({ error: err.message });
             // Also update timestamp in settings
             db.run(
-                `INSERT INTO settings (key, value) VALUES ('rates_updated_at', ?) ON CONFLICT(key) DO UPDATE SET value = ?`,
-                [now, now],
+                `INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = ?`,
+                ['rates_updated_at', now, now],
                 () => {}
             );
             res.json({ message: 'Rate updated successfully', key, rate, updated_at: now });
