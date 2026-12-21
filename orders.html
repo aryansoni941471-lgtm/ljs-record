@@ -226,14 +226,38 @@
         .section-title { font-size: 0.88rem; font-weight: 800; color: var(--gold-dark); margin-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
 
         .item-builder-row {
-            display: grid;
-            grid-template-columns: 2fr 0.9fr 1fr 0.95fr 1fr 1.25fr 1fr auto;
-            gap: 0.45rem; align-items: center;
-            background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px;
-            padding: 0.55rem; margin-bottom: 0.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+            background: #fffdf9;
+            border: 1.5px solid #eadfcd;
+            border-radius: 12px;
+            padding: 0.75rem;
+            margin-bottom: 0.65rem;
         }
-        @media (max-width: 860px) {
-            .item-builder-row { grid-template-columns: repeat(2, 1fr); }
+        .item-row-top {
+            display: grid;
+            grid-template-columns: 2fr 1.2fr 1fr 1fr auto;
+            gap: 0.55rem;
+            align-items: end;
+        }
+        .item-row-bottom {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1.4fr 0.9fr;
+            gap: 0.55rem;
+            align-items: end;
+        }
+        .item-field label {
+            display: block;
+            font-size: 0.71rem;
+            font-weight: 800;
+            color: #78350f;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-bottom: 3px;
+        }
+        @media (max-width: 780px) {
+            .item-row-top, .item-row-bottom { grid-template-columns: repeat(2, 1fr); }
         }
 
         .pay-history-row {
@@ -891,34 +915,60 @@
             const row = document.createElement('div');
             row.className = 'item-builder-row';
             row.innerHTML = `
-                <div>
-                    <input type="text" class="form-input it-name" placeholder="Item Name (e.g. Bridal Haar)" value="${esc(prefill.item_name || '')}">
-                    <input type="text" class="form-input it-note" placeholder="Design Note (optional)" value="${esc(prefill.design_note || '')}" style="margin-top:4px; font-size:0.75rem; padding:4px 7px;">
+                <div class="item-row-top">
+                    <div class="item-field">
+                        <label>Jewellery Item Name *</label>
+                        <input type="text" class="form-input it-name" placeholder="e.g. Bridal Haar / Mangalsutra" value="${esc(prefill.item_name || '')}">
+                    </div>
+                    <div class="item-field">
+                        <label>Design Note (Optional)</label>
+                        <input type="text" class="form-input it-note" placeholder="e.g. Meenakari / Hallmark" value="${esc(prefill.design_note || '')}">
+                    </div>
+                    <div class="item-field">
+                        <label>Metal</label>
+                        <select class="form-select it-metal" onchange="onItemMetalChange(this)">
+                            <option value="Gold" ${metal === 'Gold' ? 'selected' : ''}>🟡 Gold</option>
+                            <option value="Silver" ${metal === 'Silver' ? 'selected' : ''}>⚪ Silver</option>
+                        </select>
+                    </div>
+                    <div class="item-field">
+                        <label>Purity</label>
+                        <select class="form-select it-purity">
+                            <option value="22K 916" ${purity === '22K 916' ? 'selected' : ''}>22K 916</option>
+                            <option value="24K Pure" ${purity === '24K Pure' ? 'selected' : ''}>24K Pure</option>
+                            <option value="20K Gold" ${purity === '20K Gold' ? 'selected' : ''}>20K Gold</option>
+                            <option value="18K Gold" ${purity === '18K Gold' ? 'selected' : ''}>18K Gold</option>
+                            <option value="Silver 925" ${purity === 'Silver 925' ? 'selected' : ''}>Silver 925</option>
+                            <option value="Silver Pure" ${purity === 'Silver Pure' ? 'selected' : ''}>Silver Pure</option>
+                        </select>
+                    </div>
+                    <button type="button" onclick="this.closest('.item-builder-row').remove(); recalcEditorTotals();" title="Remove Item" style="background:#fef2f2; color:#dc2626; border:1px solid #fecaca; border-radius:8px; padding:8px 11px; cursor:pointer; font-weight:800;">✕</button>
                 </div>
-                <select class="form-select it-metal" onchange="onItemMetalChange(this)">
-                    <option value="Gold" ${metal === 'Gold' ? 'selected' : ''}>🟡 Gold</option>
-                    <option value="Silver" ${metal === 'Silver' ? 'selected' : ''}>⚪ Silver</option>
-                </select>
-                <select class="form-select it-purity">
-                    <option value="22K 916" ${purity === '22K 916' ? 'selected' : ''}>22K 916</option>
-                    <option value="24K Pure" ${purity === '24K Pure' ? 'selected' : ''}>24K Pure</option>
-                    <option value="20K Gold" ${purity === '20K Gold' ? 'selected' : ''}>20K Gold</option>
-                    <option value="18K Gold" ${purity === '18K Gold' ? 'selected' : ''}>18K Gold</option>
-                    <option value="Silver 925" ${purity === 'Silver 925' ? 'selected' : ''}>Silver 925</option>
-                    <option value="Silver Pure" ${purity === 'Silver Pure' ? 'selected' : ''}>Silver Pure</option>
-                </select>
-                <input type="number" step="0.01" class="form-input it-weight" placeholder="Wt (g)" value="${prefill.approx_weight !== undefined ? prefill.approx_weight : 10}" oninput="recalcEditorTotals()">
-                <input type="number" class="form-input it-rate" placeholder="Rate ₹/g" value="${Math.round(defaultRate)}" oninput="recalcEditorTotals()">
-                <div style="display:flex; gap:3px;">
-                    <input type="number" step="0.1" class="form-input it-making-val" placeholder="Making" value="${prefill.making_value !== undefined ? prefill.making_value : 10}" oninput="recalcEditorTotals()">
-                    <select class="form-select it-making-type" style="width:76px; padding:4px;" onchange="recalcEditorTotals()">
-                        <option value="pct" ${(prefill.making_type || 'pct') === 'pct' ? 'selected' : ''}>%</option>
-                        <option value="per_gram" ${prefill.making_type === 'per_gram' ? 'selected' : ''}>₹/g</option>
-                        <option value="fixed" ${prefill.making_type === 'fixed' ? 'selected' : ''}>Fixed ₹</option>
-                    </select>
+                <div class="item-row-bottom">
+                    <div class="item-field">
+                        <label>Approx Weight (Grams)</label>
+                        <input type="number" step="0.01" class="form-input it-weight" placeholder="e.g. 25" value="${prefill.approx_weight !== undefined ? prefill.approx_weight : 10}" oninput="recalcEditorTotals()">
+                    </div>
+                    <div class="item-field">
+                        <label>Fixed Rate (₹ per Gram)</label>
+                        <input type="number" class="form-input it-rate" placeholder="e.g. 11700" value="${Math.round(defaultRate)}" oninput="recalcEditorTotals()">
+                    </div>
+                    <div class="item-field">
+                        <label>Making Charge (Ghadai)</label>
+                        <div style="display:flex; gap:5px;">
+                            <input type="number" step="0.1" class="form-input it-making-val" placeholder="e.g. 10" value="${prefill.making_value !== undefined ? prefill.making_value : 10}" oninput="recalcEditorTotals()">
+                            <select class="form-select it-making-type" style="width:95px; flex-shrink:0;" onchange="recalcEditorTotals()">
+                                <option value="pct" ${(prefill.making_type || 'pct') === 'pct' ? 'selected' : ''}>%</option>
+                                <option value="per_gram" ${prefill.making_type === 'per_gram' ? 'selected' : ''}>₹/g</option>
+                                <option value="fixed" ${prefill.making_type === 'fixed' ? 'selected' : ''}>Fixed ₹</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="item-field" style="text-align:right;">
+                        <label>Item Total (₹)</label>
+                        <div class="it-line-total" style="font-weight:800; font-size:1.05rem; color:#0f172a; padding:7px 10px; background:#ffffff; border:1px solid #cbd5e1; border-radius:8px;">₹0</div>
+                    </div>
                 </div>
-                <div class="it-line-total" style="font-weight:800; font-size:0.86rem; text-align:right; color:#0f172a;">₹0</div>
-                <button type="button" onclick="this.parentElement.remove(); recalcEditorTotals();" style="background:#fef2f2; color:#dc2626; border:1px solid #fecaca; border-radius:8px; padding:6px 9px; cursor:pointer; font-weight:800;">✕</button>
             `;
             container.appendChild(row);
             recalcEditorTotals();
