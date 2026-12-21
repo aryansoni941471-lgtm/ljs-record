@@ -290,6 +290,75 @@
             margin-bottom: 1.5rem;
             box-shadow: 0 2px 10px rgba(212, 175, 55, 0.1);
         }
+        .shop-live-banner {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0.55rem;
+            padding: 0.55rem 1.15rem;
+            border-radius: var(--radius-pill);
+            font-size: 0.88rem;
+            font-weight: 700;
+            margin: 0 auto 1rem;
+            text-decoration: none;
+            transition: var(--transition);
+            max-width: 100%;
+        }
+        .shop-live-banner.is-open {
+            background: #ecfdf5;
+            border: 1.5px solid #10b981;
+            color: #065f46;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.16);
+        }
+        .shop-live-banner.is-closed {
+            background: #fef2f2;
+            border: 1.5px solid #ef4444;
+            color: #991b1b;
+            box-shadow: 0 4px 14px rgba(239, 68, 68, 0.15);
+        }
+        .shop-live-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .shop-live-banner.is-open .shop-live-dot {
+            background: #10b981;
+            box-shadow: 0 0 10px #10b981;
+            animation: pulseDot 1.5s infinite;
+        }
+        .shop-live-banner.is-closed .shop-live-dot {
+            background: #ef4444;
+            box-shadow: 0 0 8px rgba(239, 68, 68, 0.6);
+        }
+        .shop-custom-note-pill {
+            background: rgba(255, 255, 255, 0.85);
+            padding: 0.18rem 0.65rem;
+            border-radius: var(--radius-pill);
+            font-size: 0.8rem;
+            border: 1px solid rgba(15, 23, 42, 0.1);
+            color: #0f172a;
+        }
+        .hours-live-box {
+            padding: 0.85rem 1rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            font-size: 0.88rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+        .hours-live-box.is-open {
+            background: #ecfdf5;
+            border: 1.5px solid #6ee7b7;
+            color: #065f46;
+        }
+        .hours-live-box.is-closed {
+            background: #fef2f2;
+            border: 1.5px solid #fca5a5;
+            color: #991b1b;
+        }
         .hero h2 {
             font-family: var(--font-serif);
             font-size: clamp(2.2rem, 5.5vw, 3.8rem);
@@ -1824,6 +1893,13 @@
         </div>
 
         <div class="container hero-content">
+            <a href="#address-section" id="heroShopStatusBanner" class="shop-live-banner is-open">
+                <span class="shop-live-dot"></span>
+                <span id="heroShopStatusText">Showroom OPEN Today</span>
+                <span id="heroShopHoursHint" style="font-weight: 600; opacity: 0.88;">• 09:00 AM - 08:00 PM</span>
+                <span id="heroShopCustomNote" class="shop-custom-note-pill" style="display: none;"></span>
+            </a>
+            <br>
             <div class="hero-badge">
                 <span>👑</span>
                 <span>Trusted Gold Loans & Transparent Record Management</span>
@@ -2328,13 +2404,25 @@
                 <div class="hours-card">
                     <div>
                         <h3><span>⏰</span> Business Timings</h3>
+                        <div id="hoursLiveStatusBox" class="hours-live-box is-open">
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                                <strong id="hoursLiveTitle">🟢 Dukan Abhi Khuli Hai (OPEN)</strong>
+                                <span id="hoursLiveUpdated" style="font-size:0.75rem; opacity:0.85;">Live Status</span>
+                            </div>
+                            <div id="hoursLiveCustomMsg" style="display:none; font-weight:700; color:#0f172a; background:rgba(255,255,255,0.85); padding:0.4rem 0.65rem; border-radius:8px; margin-top:0.2rem;"></div>
+                            <div id="hoursClosedWaWrap" style="display:none; margin-top:0.35rem;">
+                                <a href="https://wa.me/919216953892?text=Namaste%20LJS%20Jewellers%2C%20dukan%20opening%20timing%20ke%20baare%20mein%20puchhna%20tha." target="_blank" style="display:inline-flex; align-items:center; gap:0.35rem; background:#16a34a; color:#ffffff; text-decoration:none; padding:0.35rem 0.75rem; border-radius:999px; font-size:0.78rem; font-weight:800;">
+                                    💬 WhatsApp Inquiry Karein
+                                </a>
+                            </div>
+                        </div>
                         <div class="hours-row">
                             <span class="hours-day">Monday - Saturday</span>
-                            <span class="hours-time">09:00 AM - 08:00 PM</span>
+                            <span class="hours-time" id="hoursMonSatText">09:00 AM - 08:00 PM</span>
                         </div>
                         <div class="hours-row">
                             <span class="hours-day">Sunday</span>
-                            <span class="hours-time">09:00 AM - 07:00 PM</span>
+                            <span class="hours-time" id="hoursSundayText">09:00 AM - 07:00 PM</span>
                         </div>
                         <div class="hours-row">
                             <span class="hours-day">Digital Passbook</span>
@@ -3175,6 +3263,83 @@
             window.print();
         };
 
+        async function fetchLiveShopStatus() {
+            try {
+                const res = await fetch('/api/shop-status');
+                if (!res.ok) return;
+                const data = await res.json();
+                if (!data || !data.success || !data.status) return;
+                const s = data.status;
+                const isOpen = Boolean(s.is_open);
+                const msg = (s.custom_message || '').trim();
+                const monSat = (s.mon_sat_hours || '09:00 AM - 08:00 PM').trim();
+                const sunHrs = (s.sunday_hours || '09:00 AM - 07:00 PM').trim();
+
+                const isSundayIST = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'Asia/Kolkata' }).format(new Date()) === 'Sun';
+                const todayStd = isSundayIST ? `Sun: ${sunHrs}` : `Today: ${monSat}`;
+
+                // Hero Live Banner
+                const heroBanner = document.getElementById('heroShopStatusBanner');
+                const heroText = document.getElementById('heroShopStatusText');
+                const heroHoursHint = document.getElementById('heroShopHoursHint');
+                const heroNote = document.getElementById('heroShopCustomNote');
+                if (heroBanner) {
+                    heroBanner.classList.toggle('is-open', isOpen);
+                    heroBanner.classList.toggle('is-closed', !isOpen);
+                }
+                if (heroText) {
+                    heroText.textContent = isOpen ? 'Dukan Abhi Khuli Hai (OPEN)' : 'Dukan Abhi Band Hai (CLOSED)';
+                }
+                if (heroHoursHint) {
+                    heroHoursHint.textContent = `• Standard: ${todayStd}`;
+                }
+                if (heroNote) {
+                    if (msg) {
+                        heroNote.textContent = `💬 ${msg}`;
+                        heroNote.style.display = 'inline-block';
+                    } else {
+                        heroNote.style.display = 'none';
+                    }
+                }
+
+                // Business Hours Card
+                const hoursBox = document.getElementById('hoursLiveStatusBox');
+                const hoursTitle = document.getElementById('hoursLiveTitle');
+                const hoursUpdated = document.getElementById('hoursLiveUpdated');
+                const hoursMsg = document.getElementById('hoursLiveCustomMsg');
+                const waWrap = document.getElementById('hoursClosedWaWrap');
+                const monSatEl = document.getElementById('hoursMonSatText');
+                const sunEl = document.getElementById('hoursSundayText');
+
+                if (hoursBox) {
+                    hoursBox.classList.toggle('is-open', isOpen);
+                    hoursBox.classList.toggle('is-closed', !isOpen);
+                }
+                if (hoursTitle) {
+                    hoursTitle.textContent = isOpen ? '🟢 Dukan Abhi Khuli Hai (OPEN)' : '🔴 Dukan Abhi Band Hai (CLOSED)';
+                }
+                if (hoursUpdated && s.updated_at) {
+                    const d = new Date(s.updated_at);
+                    hoursUpdated.textContent = `Updated ${d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true })}`;
+                }
+                if (hoursMsg) {
+                    if (msg) {
+                        hoursMsg.textContent = `💬 ${msg}`;
+                        hoursMsg.style.display = 'block';
+                    } else {
+                        hoursMsg.style.display = 'none';
+                    }
+                }
+                if (waWrap) {
+                    waWrap.style.display = isOpen ? 'none' : 'block';
+                }
+                if (monSatEl) monSatEl.textContent = monSat;
+                if (sunEl) sunEl.textContent = sunHrs;
+            } catch (err) {
+                console.warn('Could not load live shop status:', err);
+            }
+        }
+
         // Initialize on load
         document.addEventListener('DOMContentLoaded', () => {
             // Seed 2 common wedding starter items
@@ -3185,6 +3350,7 @@
             updateRateBoardInputs(true);
             renderShaadiItems();
             fetchLiveRates();
+            fetchLiveShopStatus();
         });
     </script>
 </body>

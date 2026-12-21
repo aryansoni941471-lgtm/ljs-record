@@ -1021,6 +1021,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (quickKhaataModal && event.target === quickKhaataModal) quickKhaataModal.style.display = 'none';
         const dailyRatesModalEl = document.getElementById('dailyRatesModal');
         if (dailyRatesModalEl && event.target === dailyRatesModalEl) dailyRatesModalEl.style.display = 'none';
+        const shopStatusModalEl = document.getElementById('shopStatusModal');
+        if (shopStatusModalEl && event.target === shopStatusModalEl) shopStatusModalEl.style.display = 'none';
     };
 
     const pawnIsUdhari = document.getElementById('pawnIsUdhari');
@@ -3872,8 +3874,14 @@ _Thank you for choosing LJS Jewellers_`
     }
 
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && dailyRatesModal && dailyRatesModal.style.display === 'flex') {
-            dailyRatesModal.style.display = 'none';
+        if (e.key === 'Escape') {
+            if (dailyRatesModal && dailyRatesModal.style.display === 'flex') {
+                dailyRatesModal.style.display = 'none';
+            }
+            const ssModal = document.getElementById('shopStatusModal');
+            if (ssModal && ssModal.style.display === 'flex') {
+                ssModal.style.display = 'none';
+            }
         }
     });
 
@@ -4010,8 +4018,210 @@ _Thank you for choosing LJS Jewellers_`
         });
     }
 
-    // Load rates on initialization
+    // Load rates & live shop status on initialization
     loadDailyRates();
+
+    // ============================================
+    // 🏪 LIVE DUKAN OPEN / CLOSED CONTROL & CUSTOM MESSAGE
+    // ============================================
+    const headerShopControl = document.getElementById('headerShopControl');
+    const quickShopToggleBtn = document.getElementById('quickShopToggleBtn');
+    const quickShopToggleText = document.getElementById('quickShopToggleText');
+    const openShopStatusModalBtn = document.getElementById('openShopStatusModalBtn');
+    const shopStatusModal = document.getElementById('shopStatusModal');
+    const closeShopStatusModal = document.getElementById('closeShopStatusModal');
+    const btnCancelShopStatus = document.getElementById('btnCancelShopStatus');
+    const modalSetOpenBtn = document.getElementById('modalSetOpenBtn');
+    const modalSetClosedBtn = document.getElementById('modalSetClosedBtn');
+    const inputShopCustomMsg = document.getElementById('inputShopCustomMsg');
+    const inputShopMonSatHours = document.getElementById('inputShopMonSatHours');
+    const inputShopSunHours = document.getElementById('inputShopSunHours');
+    const shopStatusUpdatedBadge = document.getElementById('shopStatusUpdatedBadge');
+    const shopModalLivePreview = document.getElementById('shopModalLivePreview');
+    const btnSaveShopStatus = document.getElementById('btnSaveShopStatus');
+    const shopMsgPresetChips = document.getElementById('shopMsgPresetChips');
+
+    let adminShopState = {
+        is_open: true,
+        custom_message: '',
+        mon_sat_hours: '09:00 AM - 08:00 PM',
+        sunday_hours: '09:00 AM - 07:00 PM',
+        updated_at: null
+    };
+    let modalDraftIsOpen = true;
+
+    function renderAdminShopHeader() {
+        const isOpen = Boolean(adminShopState.is_open);
+        if (headerShopControl) {
+            headerShopControl.classList.toggle('is-open', isOpen);
+            headerShopControl.classList.toggle('is-closed', !isOpen);
+        }
+        if (quickShopToggleBtn) {
+            quickShopToggleBtn.classList.toggle('is-open', isOpen);
+            quickShopToggleBtn.classList.toggle('is-closed', !isOpen);
+        }
+        if (quickShopToggleText) {
+            quickShopToggleText.textContent = isOpen ? 'Shop: OPEN' : 'Shop: CLOSED';
+        }
+        const hasMsg = Boolean((adminShopState.custom_message || '').trim());
+        if (openShopStatusModalBtn) {
+            openShopStatusModalBtn.classList.toggle('has-msg', hasMsg);
+            openShopStatusModalBtn.textContent = hasMsg ? '💬 Note On' : '💬 Msg';
+            openShopStatusModalBtn.title = hasMsg
+                ? `Active Message: ${adminShopState.custom_message} (Click to edit)`
+                : 'Set Custom Message & Standard Timings';
+        }
+    }
+
+    function updateShopModalPreview() {
+        if (modalSetOpenBtn) {
+            modalSetOpenBtn.classList.toggle('active-open', modalDraftIsOpen);
+            modalSetOpenBtn.classList.remove('active-closed');
+        }
+        if (modalSetClosedBtn) {
+            modalSetClosedBtn.classList.toggle('active-closed', !modalDraftIsOpen);
+            modalSetClosedBtn.classList.remove('active-open');
+        }
+        const msg = (inputShopCustomMsg ? inputShopCustomMsg.value : '').trim();
+        const hours = (inputShopMonSatHours ? inputShopMonSatHours.value : '').trim() || '09:00 AM - 08:00 PM';
+        if (shopModalLivePreview) {
+            if (modalDraftIsOpen) {
+                shopModalLivePreview.style.background = '#ecfdf5';
+                shopModalLivePreview.style.border = '1px solid #10b981';
+                shopModalLivePreview.style.color = '#065f46';
+                shopModalLivePreview.innerHTML = `<span>🟢 Customer Preview: <strong>Dukan Abhi Khuli Hai (OPEN)</strong> • ${escapeHtml(hours)}${msg ? ` — "${escapeHtml(msg)}"` : ''}</span>`;
+            } else {
+                shopModalLivePreview.style.background = '#fef2f2';
+                shopModalLivePreview.style.border = '1px solid #ef4444';
+                shopModalLivePreview.style.color = '#991b1b';
+                shopModalLivePreview.innerHTML = `<span>🔴 Customer Preview: <strong>Dukan Abhi Band Hai (CLOSED)</strong>${msg ? ` — "${escapeHtml(msg)}"` : ` • Standard: ${escapeHtml(hours)}`}</span>`;
+            }
+        }
+    }
+
+    async function loadShopStatus() {
+        try {
+            const res = await fetch('/api/shop-status');
+            if (!res.ok) return;
+            const data = await res.json();
+            if (data && data.status) {
+                adminShopState = Object.assign(adminShopState, data.status);
+                renderAdminShopHeader();
+                if (shopStatusUpdatedBadge && adminShopState.updated_at) {
+                    const d = new Date(adminShopState.updated_at);
+                    shopStatusUpdatedBadge.textContent = `🕒 ${d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true })}`;
+                } else if (shopStatusUpdatedBadge) {
+                    shopStatusUpdatedBadge.textContent = '🕒 Default Schedule';
+                }
+            }
+        } catch (err) {
+            console.error('Error loading shop status:', err);
+        }
+    }
+
+    async function persistShopStatus(payload, silentAlert = false) {
+        const res = await fetch('/api/shop-status', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+            throw new Error(data.error || 'Failed to save shop status');
+        }
+        adminShopState = Object.assign(adminShopState, data.status);
+        renderAdminShopHeader();
+        if (shopStatusUpdatedBadge && adminShopState.updated_at) {
+            const d = new Date(adminShopState.updated_at);
+            shopStatusUpdatedBadge.textContent = `🕒 Updated: ${d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true })}`;
+        }
+        if (!silentAlert) {
+            alert(adminShopState.is_open ? '🟢 Shop status saved: OPEN (Customers ko Khuli dikhegi)!' : '🔴 Shop status saved: CLOSED (Customers ko Band dikhegi)!');
+        }
+    }
+
+    if (quickShopToggleBtn) {
+        quickShopToggleBtn.addEventListener('click', async () => {
+            const nextIsOpen = !Boolean(adminShopState.is_open);
+            // When flipping CLOSED -> OPEN via 1-click button, clear old closure note automatically
+            const nextMsg = nextIsOpen ? '' : (adminShopState.custom_message || '');
+            quickShopToggleBtn.disabled = true;
+            if (quickShopToggleText) quickShopToggleText.textContent = 'Saving...';
+            try {
+                await persistShopStatus({
+                    is_open: nextIsOpen,
+                    custom_message: nextMsg,
+                    mon_sat_hours: adminShopState.mon_sat_hours,
+                    sunday_hours: adminShopState.sunday_hours
+                }, true);
+            } catch (err) {
+                alert('❌ Failed to update shop status.');
+                renderAdminShopHeader();
+            } finally {
+                quickShopToggleBtn.disabled = false;
+            }
+        });
+    }
+
+    function openShopStatusModal() {
+        if (!shopStatusModal) return;
+        modalDraftIsOpen = Boolean(adminShopState.is_open);
+        if (inputShopCustomMsg) inputShopCustomMsg.value = adminShopState.custom_message || '';
+        if (inputShopMonSatHours) inputShopMonSatHours.value = adminShopState.mon_sat_hours || '09:00 AM - 08:00 PM';
+        if (inputShopSunHours) inputShopSunHours.value = adminShopState.sunday_hours || '09:00 AM - 07:00 PM';
+        updateShopModalPreview();
+        shopStatusModal.style.display = 'flex';
+    }
+
+    if (openShopStatusModalBtn) openShopStatusModalBtn.addEventListener('click', openShopStatusModal);
+    if (closeShopStatusModal && shopStatusModal) closeShopStatusModal.onclick = () => { shopStatusModal.style.display = 'none'; };
+    if (btnCancelShopStatus && shopStatusModal) btnCancelShopStatus.onclick = () => { shopStatusModal.style.display = 'none'; };
+
+    if (modalSetOpenBtn) {
+        modalSetOpenBtn.addEventListener('click', () => {
+            modalDraftIsOpen = true;
+            updateShopModalPreview();
+        });
+    }
+    if (modalSetClosedBtn) {
+        modalSetClosedBtn.addEventListener('click', () => {
+            modalDraftIsOpen = false;
+            updateShopModalPreview();
+        });
+    }
+    if (inputShopCustomMsg) inputShopCustomMsg.addEventListener('input', updateShopModalPreview);
+    if (inputShopMonSatHours) inputShopMonSatHours.addEventListener('input', updateShopModalPreview);
+    if (shopMsgPresetChips) {
+        shopMsgPresetChips.querySelectorAll('.shop-msg-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                if (inputShopCustomMsg) inputShopCustomMsg.value = chip.dataset.msg || '';
+                updateShopModalPreview();
+            });
+        });
+    }
+
+    if (btnSaveShopStatus) {
+        btnSaveShopStatus.addEventListener('click', async () => {
+            btnSaveShopStatus.disabled = true;
+            btnSaveShopStatus.textContent = '⏳ Saving...';
+            try {
+                await persistShopStatus({
+                    is_open: modalDraftIsOpen,
+                    custom_message: inputShopCustomMsg ? inputShopCustomMsg.value : '',
+                    mon_sat_hours: inputShopMonSatHours ? inputShopMonSatHours.value : '09:00 AM - 08:00 PM',
+                    sunday_hours: inputShopSunHours ? inputShopSunHours.value : '09:00 AM - 07:00 PM'
+                }, false);
+                if (shopStatusModal) shopStatusModal.style.display = 'none';
+            } catch (err) {
+                alert('❌ Error: ' + (err.message || 'Could not save shop status.'));
+            } finally {
+                btnSaveShopStatus.disabled = false;
+                btnSaveShopStatus.textContent = '💾 Save Shop Status';
+            }
+        });
+    }
+
+    loadShopStatus();
 
     // Auto-switch to tab if specified in URL Hash or Query Param (e.g. admin.html#billing or ?tab=billing)
     const initialUrlHash = (window.location.hash || '').toLowerCase();

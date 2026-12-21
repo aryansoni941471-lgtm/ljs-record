@@ -257,7 +257,13 @@ async function handleQuery(sql, params) {
 
     // 9. SELECT key, value FROM settings WHERE key IN
     if (/SELECT key, value FROM settings WHERE key IN/i.test(cleanSql)) {
-        const { data, error } = await supabase.from('settings').select('key, value').in('key', ['gold_rate', 'silver_rate', 'rates_updated_at', 'daily_rates_json']);
+        const inMatch = cleanSql.match(/IN\s*\(([^)]+)\)/i);
+        let keys = ['gold_rate', 'silver_rate', 'rates_updated_at', 'daily_rates_json', 'shop_status_json'];
+        if (inMatch) {
+            const parsedKeys = [...inMatch[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
+            if (parsedKeys.length > 0) keys = parsedKeys;
+        }
+        const { data, error } = await supabase.from('settings').select('key, value').in('key', keys);
         if (error) throw error;
         return data || [];
     }

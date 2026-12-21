@@ -104,6 +104,17 @@
                         <button id="switchRoleBtn" class="hdr-role-btn">Switch to Staff</button>
                     </div>
 
+                    <!-- 1-Click Shop Open/Closed Switch & Custom Message -->
+                    <div class="hdr-shop-control" id="headerShopControl">
+                        <button type="button" id="quickShopToggleBtn" class="hdr-shop-toggle is-open" title="Click to toggle Shop OPEN or CLOSED immediately">
+                            <span class="shop-status-dot"></span>
+                            <span id="quickShopToggleText">Shop: OPEN</span>
+                        </button>
+                        <button type="button" id="openShopStatusModalBtn" class="hdr-shop-msg-btn" title="Set Custom Message & Standard Timings">
+                            💬 Msg
+                        </button>
+                    </div>
+
                     <a href="/" class="hdr-pill-web">
                         🏠 Website
                     </a>
@@ -1019,6 +1030,82 @@
             </div>
             <div id="pawnEmptyState" class="empty-state" style="display: none;">
                 <p>No pawn receipts found for this customer.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Shop Open / Closed Control, Custom Message & Standard Timings -->
+    <div id="shopStatusModal" class="modal">
+        <div class="modal-content" style="max-width: 580px; border-top: 4px solid #10b981; background: linear-gradient(to bottom, #ffffff, #fffdf8);">
+            <span class="close-modal" id="closeShopStatusModal">&times;</span>
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; padding-right: 2rem; margin-bottom: 1rem;">
+                <div>
+                    <h2 style="font-size: 1.2rem; font-weight: 800; color: var(--navy-header); margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                        <span>🏪</span> Dukan Status &amp; Custom Message
+                    </h2>
+                    <p style="margin: 3px 0 0; font-size: 0.8rem; color: #64748b;">
+                        Customers ko website aur portal par live dikhega ki dukan abhi khuli hai ya band.
+                    </p>
+                </div>
+                <span id="shopStatusUpdatedBadge" style="font-size: 0.74rem; background: #f1f5f9; color: #334155; padding: 4px 10px; border-radius: 12px; font-weight: 700; border: 1px solid #cbd5e1;">
+                    🕒 Loading...
+                </span>
+            </div>
+
+            <!-- Big Open / Closed Switch Buttons -->
+            <div class="shop-mode-cards">
+                <button type="button" id="modalSetOpenBtn" class="shop-mode-btn active-open">
+                    <span class="shop-mode-icon">🟢</span>
+                    <span>
+                        <strong>Dukan OPEN (Khuli Hai)</strong>
+                        <small>Customers ko Green Live Badge dikhega</small>
+                    </span>
+                </button>
+                <button type="button" id="modalSetClosedBtn" class="shop-mode-btn">
+                    <span class="shop-mode-icon">🔴</span>
+                    <span>
+                        <strong>Dukan CLOSED (Band Hai)</strong>
+                        <small>Customers ko Red Closed Badge dikhega</small>
+                    </span>
+                </button>
+            </div>
+
+            <!-- Custom Message Field + Quick Presets -->
+            <div style="margin-top: 1rem;">
+                <label for="inputShopCustomMsg" style="font-size: 0.8rem; font-weight: 800; color: #0f172a; display: block; margin-bottom: 5px;">
+                    💬 Custom Message for Customers (Optional)
+                </label>
+                <input type="text" id="inputShopCustomMsg" maxlength="180" class="form-input" placeholder="e.g. Aaj tyohar ke karan band hai • Dopahar 3 PM khulegi" style="width: 100%; font-size: 0.9rem; padding: 9px 12px;">
+                <div class="shop-msg-chips" id="shopMsgPresetChips">
+                    <button type="button" class="shop-msg-chip" data-msg="Aaj tyohar ke karan dukan band hai">🪔 Tyohar Band</button>
+                    <button type="button" class="shop-msg-chip" data-msg="Thodi der mein wapas khulegi">⏳ Thodi der mein khulegi</button>
+                    <button type="button" class="shop-msg-chip" data-msg="Lunch break — Dopahar 3:00 PM khulegi">🍽️ Lunch Break</button>
+                    <button type="button" class="shop-msg-chip" data-msg="Aaj zaroori kaam se bahar hain — WhatsApp karein">📞 Urgent WhatsApp</button>
+                    <button type="button" class="shop-msg-chip" data-msg="Shaadi season — Aaj raat der tak khuli hai">✨ Der tak khuli hai</button>
+                    <button type="button" class="shop-msg-chip chip-clear" data-msg="">✕ Clear</button>
+                </div>
+            </div>
+
+            <!-- Standard Timings Reference -->
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin-top: 1rem; padding: 0.85rem; background: #fbf8f1; border: 1px solid #eadfcd; border-radius: 12px;">
+                <div>
+                    <label for="inputShopMonSatHours" style="font-size: 0.74rem; font-weight: 800; color: #78350f; display: block; margin-bottom: 4px;">📅 Mon - Sat Standard Time</label>
+                    <input type="text" id="inputShopMonSatHours" maxlength="60" class="form-input" placeholder="09:00 AM - 08:00 PM" style="font-size: 0.84rem; padding: 6px 10px; font-weight: 700;">
+                </div>
+                <div>
+                    <label for="inputShopSunHours" style="font-size: 0.74rem; font-weight: 800; color: #78350f; display: block; margin-bottom: 4px;">🗓️ Sunday Standard Time</label>
+                    <input type="text" id="inputShopSunHours" maxlength="60" class="form-input" placeholder="09:00 AM - 07:00 PM" style="font-size: 0.84rem; padding: 6px 10px; font-weight: 700;">
+                </div>
+            </div>
+
+            <!-- Live Customer Preview -->
+            <div id="shopModalLivePreview" style="margin-top: 0.9rem; padding: 0.7rem 0.9rem; border-radius: 10px; font-size: 0.84rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                <span>🟢 Customer Preview: Dukan Abhi Khuli Hai (OPEN)</span>
+            </div>
+
+            <div style="margin-top: 1rem; display: flex; justify-content: flex-end; gap: 0.65rem;">
+                <button type="button" id="btnCancelShopStatus" class="btn" style="background: #f1f5f9; color: #334155; padding: 9px 16px; border: 1px solid #cbd5e1; border-radius: 10px; font-weight: 700; cursor: pointer;">Cancel</button>
+                <button type="button" id="btnSaveShopStatus" class="btn" style="background: var(--navy-header); color: #fff; padding: 9px 20px; border: none; border-radius: 10px; font-weight: 800; cursor: pointer;">💾 Save Shop Status</button>
             </div>
         </div>
     </div>

@@ -239,6 +239,176 @@ body {
 }
 .hdr-pill-logout:hover { background: #fee2e2; }
 
+/* Header Live Dukan Open/Closed Quick Switch */
+.hdr-shop-control {
+    display: inline-flex;
+    align-items: center;
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+    border: 1.5px solid #10b981;
+    background: #ecfdf5;
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.14);
+    transition: var(--transition-fast);
+}
+
+.hdr-shop-control.is-closed {
+    border-color: #ef4444;
+    background: #fef2f2;
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.14);
+}
+
+.hdr-shop-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    padding: 0.42rem 0.78rem;
+    border: none;
+    background: transparent;
+    font-family: var(--font-body);
+    font-weight: 800;
+    font-size: 0.79rem;
+    cursor: pointer;
+    color: #065f46;
+    transition: var(--transition-fast);
+}
+
+.hdr-shop-control.is-closed .hdr-shop-toggle {
+    color: #991b1b;
+}
+
+.hdr-shop-toggle:hover {
+    background: rgba(16, 185, 129, 0.12);
+}
+
+.hdr-shop-control.is-closed .hdr-shop-toggle:hover {
+    background: rgba(239, 68, 68, 0.12);
+}
+
+.shop-status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+    flex-shrink: 0;
+}
+
+.hdr-shop-control.is-closed .shop-status-dot {
+    background: #ef4444;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25);
+}
+
+.hdr-shop-msg-btn {
+    border: none;
+    border-left: 1px solid rgba(15, 23, 42, 0.12);
+    background: rgba(255, 255, 255, 0.78);
+    padding: 0.42rem 0.68rem;
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: #0f172a;
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+.hdr-shop-msg-btn:hover {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.hdr-shop-msg-btn.has-msg {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+/* Shop Status Modal Controls */
+.shop-mode-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.shop-mode-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-align: left;
+    padding: 0.85rem;
+    border-radius: 12px;
+    border: 2px solid #e2e8f0;
+    background: #ffffff;
+    cursor: pointer;
+    transition: var(--transition-fast);
+    font-family: var(--font-body);
+}
+
+.shop-mode-btn strong {
+    display: block;
+    font-size: 0.88rem;
+    color: #0f172a;
+}
+
+.shop-mode-btn small {
+    display: block;
+    font-size: 0.73rem;
+    color: #64748b;
+    margin-top: 2px;
+}
+
+.shop-mode-icon {
+    font-size: 1.35rem;
+    flex-shrink: 0;
+}
+
+.shop-mode-btn.active-open {
+    border-color: #10b981;
+    background: #ecfdf5;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.16);
+}
+
+.shop-mode-btn.active-closed {
+    border-color: #ef4444;
+    background: #fef2f2;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.16);
+}
+
+.shop-msg-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.55rem;
+}
+
+.shop-msg-chip {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    color: #78350f;
+    padding: 0.28rem 0.62rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.73rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: var(--transition-fast);
+}
+
+.shop-msg-chip:hover {
+    background: #fef3c7;
+    border-color: #d4af37;
+}
+
+.shop-msg-chip.chip-clear {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+    color: #475569;
+}
+
+@media (max-width: 560px) {
+    .shop-mode-cards {
+        grid-template-columns: 1fr;
+    }
+}
+
 /* Unified Single Top Live Rates Strip inside Header */
 .top-single-rates-strip {
     width: 100%;

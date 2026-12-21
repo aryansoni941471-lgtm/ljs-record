@@ -925,6 +925,40 @@
             color: #78350f;
         }
 
+        /* Portal Live Shop Status Strip */
+        .portal-shop-status-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            padding: 0.7rem 1rem;
+            border-radius: var(--radius-md);
+            margin-bottom: 1rem;
+            font-size: 0.84rem;
+            font-weight: 700;
+            box-shadow: var(--shadow-md);
+        }
+        .portal-shop-status-bar.is-open {
+            background: #ecfdf5;
+            border: 1.5px solid #6ee7b7;
+            color: #065f46;
+        }
+        .portal-shop-status-bar.is-closed {
+            background: #fef2f2;
+            border: 1.5px solid #fca5a5;
+            color: #991b1b;
+        }
+        .portal-shop-msg {
+            width: 100%;
+            font-size: 0.82rem;
+            color: #0f172a;
+            background: rgba(255, 255, 255, 0.85);
+            padding: 0.35rem 0.65rem;
+            border-radius: 8px;
+            border: 1px solid rgba(15, 23, 42, 0.08);
+        }
+
         @media (max-width: 600px) {
             .header-content {
                 flex-direction: column;
@@ -1339,6 +1373,13 @@
     </header>
 
     <div class="container" id="portalContainer">
+        <!-- Live Showroom Open/Closed Status Strip -->
+        <div id="portalShopStatusBar" class="portal-shop-status-bar is-open" style="display: none;">
+            <span id="portalShopStatusLabel">🟢 Dukan Abhi Khuli Hai (OPEN)</span>
+            <span id="portalShopHoursLabel" style="font-size: 0.76rem; opacity: 0.88;">09:00 AM - 08:00 PM</span>
+            <div id="portalShopCustomMsg" class="portal-shop-msg" style="display: none;"></div>
+        </div>
+
         <!-- PWA Smart Install Banner (Mobile) -->
         <div id="pwaInstallBanner" class="pwa-install-bar" style="display: none;">
             <div class="pwa-install-info">
@@ -2712,6 +2753,43 @@ https://laxminarayanjwellers.vercel.app/portal`;
         };
 
         document.addEventListener('DOMContentLoaded', () => {
+            // Load Live Showroom Status for Customers
+            (async function loadPortalShopStatus() {
+                try {
+                    const res = await fetch('/api/shop-status');
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    if (!data || !data.success || !data.status) return;
+                    const s = data.status;
+                    const bar = document.getElementById('portalShopStatusBar');
+                    const lbl = document.getElementById('portalShopStatusLabel');
+                    const hrs = document.getElementById('portalShopHoursLabel');
+                    const msgBox = document.getElementById('portalShopCustomMsg');
+                    const isOpen = Boolean(s.is_open);
+                    const isSun = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'Asia/Kolkata' }).format(new Date()) === 'Sun';
+                    const stdHours = isSun ? (s.sunday_hours || '09:00 AM - 07:00 PM') : (s.mon_sat_hours || '09:00 AM - 08:00 PM');
+
+                    if (bar) {
+                        bar.classList.toggle('is-open', isOpen);
+                        bar.classList.toggle('is-closed', !isOpen);
+                        bar.style.display = 'flex';
+                    }
+                    if (lbl) lbl.textContent = isOpen ? '🟢 Dukan Abhi Khuli Hai (OPEN)' : '🔴 Dukan Abhi Band Hai (CLOSED)';
+                    if (hrs) hrs.textContent = `⏰ ${stdHours}`;
+                    const msg = (s.custom_message || '').trim();
+                    if (msgBox) {
+                        if (msg) {
+                            msgBox.textContent = `💬 ${msg}`;
+                            msgBox.style.display = 'block';
+                        } else {
+                            msgBox.style.display = 'none';
+                        }
+                    }
+                } catch (e) {
+                    console.log('[Portal] Shop status load skipped:', e);
+                }
+            })();
+
             const loginView = document.getElementById('loginView');
             const ledgerView = document.getElementById('ledgerView');
             const loginForm = document.getElementById('portalLoginForm');

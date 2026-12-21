@@ -432,6 +432,74 @@ app.get('/api/rates', (req, res) => {
     });
 });
 
+// ============================================
+// LIVE SHOP OPEN / CLOSED STATUS & TIMINGS
+// ============================================
+let currentShopStatus = {
+    is_open: true,
+    custom_message: '',
+    mon_sat_hours: '09:00 AM - 08:00 PM',
+    sunday_hours: '09:00 AM - 07:00 PM',
+    updated_at: null
+};
+
+// GET /api/shop-status - Public live shop status for website, portal & admin
+app.get('/api/shop-status', (req, res) => {
+    db.all(`SELECT key, value FROM settings WHERE key IN ('shop_status_json')`, [], (err, rows) => {
+        if (!err && rows && rows.length > 0) {
+            const row = rows.find(r => r.key === 'shop_status_json' && r.value);
+            if (row) {
+                try {
+                    const parsed = JSON.parse(row.value);
+                    currentShopStatus = Object.assign({}, currentShopStatus, parsed);
+                } catch (e) {}
+            }
+        }
+        res.json({
+            success: true,
+            status: currentShopStatus
+        });
+    });
+});
+
+// POST /api/shop-status - Manual ON/OFF switch, custom message & standard timings
+app.post('/api/shop-status', (req, res) => {
+    const body = req.body || {};
+    const nextStatus = {
+        is_open: typeof body.is_open === 'boolean'
+            ? body.is_open
+            : (body.is_open !== undefined ? String(body.is_open).toLowerCase() === 'true' : currentShopStatus.is_open),
+        custom_message: body.custom_message !== undefined
+            ? String(body.custom_message).trim().slice(0, 180)
+            : (currentShopStatus.custom_message || ''),
+        mon_sat_hours: body.mon_sat_hours !== undefined && String(body.mon_sat_hours).trim()
+            ? String(body.mon_sat_hours).trim().slice(0, 60)
+            : (currentShopStatus.mon_sat_hours || '09:00 AM - 08:00 PM'),
+        sunday_hours: body.sunday_hours !== undefined && String(body.sunday_hours).trim()
+            ? String(body.sunday_hours).trim().slice(0, 60)
+            : (currentShopStatus.sunday_hours || '09:00 AM - 07:00 PM'),
+        updated_at: new Date().toISOString()
+    };
+
+    const jsonVal = JSON.stringify(nextStatus);
+    db.run(
+        `INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = ?`,
+        ['shop_status_json', jsonVal, jsonVal],
+        function (err) {
+            if (err) {
+                console.error('[Shop Status Save Error]:', err);
+                return res.status(500).json({ success: false, error: 'Failed to save shop status.' });
+            }
+            currentShopStatus = nextStatus;
+            res.json({
+                success: true,
+                status: currentShopStatus,
+                message: currentShopStatus.is_open ? 'Shop marked OPEN' : 'Shop marked CLOSED'
+            });
+        }
+    );
+});
+
 console.log('Connected to Supabase Cloud Database.');
 
 // Initialize interest_ledger table for permanent audit tracking
