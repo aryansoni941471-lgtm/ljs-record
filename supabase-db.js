@@ -54,7 +54,7 @@ if (!process.env.VERCEL) {
 }
 
 const supabaseUrl = process.env.SUPABASE_URL || '';
-const supabaseKey = process.env.SUPABASE_KEY || '';
+const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_KEY || '';
 
 let supabase = null;
 if (supabaseUrl && supabaseKey) {
@@ -64,7 +64,7 @@ if (supabaseUrl && supabaseKey) {
         console.error('Supabase client init error:', e.message);
     }
 } else {
-    console.error('CRITICAL: SUPABASE_URL or SUPABASE_KEY missing in environment variables.');
+    console.error('CRITICAL: SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY/SUPABASE_KEY missing in environment variables.');
 }
 
 const db = {
@@ -165,7 +165,7 @@ async function handleQuery(sql, params) {
     }
 
     if (!supabase) {
-        console.error('Supabase client is not initialized. Please set SUPABASE_URL and SUPABASE_KEY.');
+        console.error('Supabase client is not initialized. Please set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY/SUPABASE_KEY.');
         return [];
     }
 
@@ -812,7 +812,7 @@ async function handleRun(sql, params) {
     }
 
     if (!supabase) {
-        console.error('Supabase client is not initialized. Please set SUPABASE_URL and SUPABASE_KEY.');
+        console.error('Supabase client is not initialized. Please set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY/SUPABASE_KEY.');
         return { lastID: 0, changes: 0 };
     }
 
