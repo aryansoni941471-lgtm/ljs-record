@@ -1341,6 +1341,28 @@
                 background: white !important;
                 color: black !important;
             }
+            body.printing-order #customerPrintInvoicePaper,
+            body.printing-order #customerPrintInvoicePaper * {
+                visibility: hidden !important;
+            }
+            body.printing-order #customerPrintOrderPaper,
+            body.printing-order #customerPrintOrderPaper * {
+                visibility: visible !important;
+            }
+            body.printing-order #customerPrintOrderPaper {
+                position: absolute !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                display: block !important;
+                margin: 0 !important;
+                padding: 15px 20px !important;
+                box-shadow: none !important;
+                border: none !important;
+                background: white !important;
+                color: black !important;
+            }
         }
     </style>
 </head>
@@ -1367,6 +1389,9 @@
                 </button>
                 <button id="navTabBills" class="nav-tab-btn" onclick="switchPortalTab('bills')">
                     🧾 Purchase Bills <span id="navBillsCountBadge" class="nav-badge">0</span>
+                </button>
+                <button id="navTabOrders" class="nav-tab-btn" onclick="switchPortalTab('orders')">
+                    💍 Advance Orders <span id="navOrdersCountBadge" class="nav-badge">0</span>
                 </button>
             </div>
         </div>
@@ -1681,6 +1706,54 @@
                     <!-- Rendered via JS -->
                 </div>
             </div>
+
+            <!-- View 4: Dedicated Shaadi / Advance Jewellery Orders View -->
+            <div id="portalOrdersView" style="display: none;">
+                <div style="background: linear-gradient(135deg, #ffffff 0%, #fffdf7 100%); border-radius: var(--radius-lg); padding: 1.25rem 1.5rem; margin-bottom: 1.25rem; border: 1.5px solid var(--card-border); box-shadow: var(--shadow-md);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; border-bottom: 1px solid #f1f5f9; padding-bottom: 0.75rem;">
+                        <div>
+                            <h3 style="margin: 0; font-family: var(--font-heading); color: var(--navy-header); font-size: 1.2rem; display: flex; align-items: center; gap: 0.5rem;">
+                                <span>💍 Shaadi &amp; Advance Jewellery Orders</span>
+                                <span id="portalOrdersCountBadge" class="badge-normal" style="font-size: 0.75rem; padding: 0.2rem 0.6rem;">0 Orders</span>
+                            </h3>
+                            <p style="margin: 0.25rem 0 0 0; font-size: 0.8rem; color: var(--text-secondary);">
+                                Fixed Sarafa rates, expected delivery dates, and all your advance/installment (Jama) receipts.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem;">
+                        <div style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: var(--radius-md); padding: 0.85rem 1rem;">
+                            <div style="font-size: 0.72rem; text-transform: uppercase; font-weight: 800; color: var(--text-muted);">Total Order Value</div>
+                            <div id="portalOrdersTotalAmt" style="font-size: 1.35rem; font-weight: 800; color: #b45309; font-family: var(--font-heading); margin-top: 2px;">₹0</div>
+                        </div>
+                        <div style="background: #f0fdf4; border: 1.5px solid #bbf7d0; border-radius: var(--radius-md); padding: 0.85rem 1rem;">
+                            <div style="font-size: 0.72rem; text-transform: uppercase; font-weight: 800; color: #166534;">Total Jama (Paid)</div>
+                            <div id="portalOrdersPaidAmt" style="font-size: 1.35rem; font-weight: 800; color: #15803d; font-family: var(--font-heading); margin-top: 2px;">₹0</div>
+                        </div>
+                        <div style="background: #fff7ed; border: 1.5px solid #fed7aa; border-radius: var(--radius-md); padding: 0.85rem 1rem;">
+                            <div style="font-size: 0.72rem; text-transform: uppercase; font-weight: 800; color: #9a3412;">Remaining Baki (Udhar)</div>
+                            <div id="portalOrdersBalAmt" style="font-size: 1.35rem; font-weight: 800; color: #c2410c; font-family: var(--font-heading); margin-top: 2px;">₹0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="portalOrdersListContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Advance Order Printable Receipt Modal -->
+    <div id="customerOrderModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(8px); z-index: 99999; align-items: center; justify-content: center; padding: 1rem; overflow-y: auto;">
+        <div style="background: #f8fafc; border-radius: 1.25rem; max-width: 820px; width: 100%; max-height: 94vh; overflow-y: auto; padding: 1.25rem; position: relative; border: 1px solid #cbd5e1; box-shadow: 0 25px 50px rgba(0,0,0,0.3);">
+            <div class="no-print" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; background: #ffffff; padding: 0.8rem 1rem; border-radius: var(--radius-md); border: 1px solid #cbd5e1; flex-wrap: wrap; gap: 0.5rem;">
+                <strong style="color: #0f172a;">💍 Advance Order Receipt &amp; Passbook</strong>
+                <div style="display: flex; gap: 0.5rem;">
+                    <button onclick="printCustomerOrderReceipt()" style="background: var(--gold-gradient); color: #0f172a; font-weight: 800; font-size: 0.84rem; padding: 0.5rem 1rem; border-radius: var(--radius-pill); border: none; cursor: pointer;">🖨️ Print / PDF</button>
+                    <button onclick="closeCustomerOrderModal()" style="background: #f1f5f9; border: 1px solid #cbd5e1; padding: 0.5rem 0.9rem; border-radius: var(--radius-pill); cursor: pointer; font-weight: 800; color: #64748b;">✖ Close</button>
+                </div>
+            </div>
+            <div id="customerPrintOrderPaper" class="invoice-paper"></div>
         </div>
     </div>
 
@@ -2106,12 +2179,14 @@
             const tabDash = document.getElementById('navTabDashboard');
             const tabTxn = document.getElementById('navTabTxn');
             const tabBills = document.getElementById('navTabBills');
+            const tabOrders = document.getElementById('navTabOrders');
             const viewDash = document.getElementById('portalDashboardView');
             const viewTxn = document.getElementById('portalTxnView');
             const viewBills = document.getElementById('portalBillsView');
+            const viewOrders = document.getElementById('portalOrdersView');
 
-            [tabDash, tabTxn, tabBills].forEach(t => t && t.classList.remove('active'));
-            [viewDash, viewTxn, viewBills].forEach(v => v && (v.style.display = 'none'));
+            [tabDash, tabTxn, tabBills, tabOrders].forEach(t => t && t.classList.remove('active'));
+            [viewDash, viewTxn, viewBills, viewOrders].forEach(v => v && (v.style.display = 'none'));
 
             if (tabName === 'transactions') {
                 if (tabTxn) tabTxn.classList.add('active');
@@ -2124,6 +2199,12 @@
                 if (viewBills) {
                     viewBills.style.display = 'block';
                     viewBills.style.animation = 'fadeIn 0.25s ease';
+                }
+            } else if (tabName === 'orders') {
+                if (tabOrders) tabOrders.classList.add('active');
+                if (viewOrders) {
+                    viewOrders.style.display = 'block';
+                    viewOrders.style.animation = 'fadeIn 0.25s ease';
                 }
             } else {
                 if (tabDash) tabDash.classList.add('active');
@@ -3478,6 +3559,15 @@ https://laxminarayanjwellers.vercel.app/portal`;
                             }
                         })
                         .catch(err => console.log('[Portal] Background bills refresh:', err));
+
+                    fetch(`/api/portal/orders?phone=${encodeURIComponent(c.phone || '')}&customer_id=${encodeURIComponent(c.id || '')}`)
+                        .then(r => r.json())
+                        .then(res => {
+                            if (res.success && Array.isArray(res.orders)) {
+                                renderPortalOrders(res.orders);
+                            }
+                        })
+                        .catch(err => console.log('[Portal] Background orders refresh:', err));
                 }
 
                 const navTabs = document.getElementById('navTabsContainer');
@@ -3488,6 +3578,207 @@ https://laxminarayanjwellers.vercel.app/portal`;
                 ledgerView.style.display = 'block';
             }
         });
+
+        // ==========================================
+        // CUSTOMER PORTAL ADVANCE ORDERS RENDERING
+        // ==========================================
+        let portalOrdersData = [];
+
+        window.renderPortalOrders = function (ordersList) {
+            portalOrdersData = Array.isArray(ordersList) ? ordersList : [];
+            const container = document.getElementById('portalOrdersListContainer');
+            const badge = document.getElementById('portalOrdersCountBadge');
+            const navBadge = document.getElementById('navOrdersCountBadge');
+            const totEl = document.getElementById('portalOrdersTotalAmt');
+            const paidEl = document.getElementById('portalOrdersPaidAmt');
+            const balEl = document.getElementById('portalOrdersBalAmt');
+            if (!container) return;
+
+            if (badge) badge.textContent = `${portalOrdersData.length} ${portalOrdersData.length === 1 ? 'Order' : 'Orders'}`;
+            if (navBadge) navBadge.textContent = portalOrdersData.length;
+
+            const activeOrders = portalOrdersData.filter(o => o.status !== 'Cancelled');
+            const totSum = activeOrders.reduce((s, o) => s + (parseFloat(o.total_amount) || 0), 0);
+            const paidSum = activeOrders.reduce((s, o) => s + (parseFloat(o.total_paid) || 0), 0);
+            const balSum = activeOrders.reduce((s, o) => s + (parseFloat(o.balance_due) || 0), 0);
+
+            if (totEl) totEl.textContent = '₹' + Math.round(totSum).toLocaleString('en-IN');
+            if (paidEl) paidEl.textContent = '₹' + Math.round(paidSum).toLocaleString('en-IN');
+            if (balEl) balEl.textContent = '₹' + Math.round(balSum).toLocaleString('en-IN');
+
+            if (portalOrdersData.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 3rem 1.5rem; background: var(--surface-card); border-radius: var(--radius-lg); border: 1.5px solid var(--card-border); color: var(--text-secondary);">
+                        <div style="font-size: 3rem; margin-bottom: 0.6rem;">💍</div>
+                        <h4 style="margin: 0; font-size: 1.15rem; color: var(--navy-header); font-family: var(--font-heading);">No Advance Jewellery Orders Found</h4>
+                        <p style="margin: 0.4rem 0 0 0; font-size: 0.85rem; color: var(--text-muted); max-width: 420px; margin-inline: auto;">
+                            Any Shaadi or custom jewellery advance orders booked in your name with fixed rates &amp; delivery schedule will appear here automatically.
+                        </p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = portalOrdersData.map(o => {
+                const statusColors = {
+                    'Booked / In Making': 'background:#fffbeb; color:#92400e; border:1px solid #fde68a;',
+                    'Ready for Delivery': 'background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe;',
+                    'Delivered': 'background:#dcfce7; color:#15803d; border:1px solid #bbf7d0;',
+                    'Cancelled': 'background:#fef2f2; color:#b91c1c; border:1px solid #fecaca;'
+                };
+                const stStyle = statusColors[o.status] || statusColors['Booked / In Making'];
+
+                const itemsRows = (o.items || []).map((it, idx) => `
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td><strong>${escapeHtml(it.item_name)}</strong>${it.design_note ? `<br><small style="color:#64748b;">${escapeHtml(it.design_note)}</small>` : ''}</td>
+                        <td>${escapeHtml(it.purity)}</td>
+                        <td style="text-align:right;">${Number(it.approx_weight || 0).toFixed(2)}g</td>
+                        <td style="text-align:right;">₹${Math.round(it.rate_per_gram || 0).toLocaleString('en-IN')}/g</td>
+                        <td style="text-align:right;">+ ₹${Math.round(it.making_cost || 0).toLocaleString('en-IN')}</td>
+                        <td style="text-align:right; font-weight:700;">₹${Math.round(it.item_total || 0).toLocaleString('en-IN')}</td>
+                    </tr>`).join('');
+
+                const paymentsListHtml = (o.payments || []).length > 0
+                    ? (o.payments || []).map(p => `
+                        <div style="display:flex; justify-content:space-between; align-items:center; padding:0.45rem 0.7rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; font-size:0.8rem;">
+                            <div>
+                                <strong>${formatDate(p.date)}</strong> • <span>${escapeHtml(p.mode)}</span>
+                                ${p.note ? `<span style="color:#64748b;"> (${escapeHtml(p.note)})</span>` : ''}
+                            </div>
+                            <strong style="color:#15803d;">+ ₹${Math.round(p.amount || 0).toLocaleString('en-IN')}</strong>
+                        </div>`).join('')
+                    : '<div style="font-size:0.8rem; color:#64748b;">Abhi koi payment jama nahi hua.</div>';
+
+                return `
+                    <div class="portal-bill-card">
+                        <div class="portal-bill-header">
+                            <div>
+                                <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                                    <strong style="font-family:var(--font-heading); font-size:1.05rem; color:var(--navy-header);">${escapeHtml(o.order_no)}</strong>
+                                    <span style="font-size:0.72rem; padding:0.2rem 0.6rem; border-radius:999px; font-weight:800; ${stStyle}">${escapeHtml(o.status)}</span>
+                                </div>
+                                <div style="font-size:0.8rem; color:var(--text-secondary); margin-top:0.25rem;">
+                                    🎊 ${escapeHtml(o.order_title || 'Shaadi Order')} | 📅 Booked: ${formatDate(o.order_date)} | <strong style="color:#b45309;">📦 Delivery: ${formatDate(o.delivery_date)}</strong>
+                                </div>
+                                <div style="font-size:0.76rem; color:#78350f; background:#fffbeb; border:1px solid #fde68a; display:inline-block; padding:0.2rem 0.55rem; border-radius:6px; margin-top:0.35rem; font-weight:700;">
+                                    ${o.rate_locked ? '🔒 Fixed Rate' : '📊 Ref Rate'}: 22K Gold ₹${Math.round(o.fixed_gold_rate_pg || 0).toLocaleString('en-IN')}/g • Silver ₹${Math.round(o.fixed_silver_rate_pg || 0).toLocaleString('en-IN')}/g
+                                </div>
+                            </div>
+                            <div style="display:flex; gap:0.65rem; align-items:center; flex-wrap:wrap; text-align:right;">
+                                <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:0.3rem 0.65rem;">
+                                    <div style="font-size:0.66rem; font-weight:800; color:#166534;">JAMA (PAID)</div>
+                                    <div style="font-size:0.95rem; font-weight:800; color:#15803d;">₹${Math.round(o.total_paid || 0).toLocaleString('en-IN')}</div>
+                                </div>
+                                <div style="background:#fff7ed; border:1px solid #fed7aa; border-radius:8px; padding:0.3rem 0.65rem;">
+                                    <div style="font-size:0.66rem; font-weight:800; color:#9a3412;">BAKI UDHAR</div>
+                                    <div style="font-size:0.95rem; font-weight:800; color:#c2410c;">₹${Math.round(o.balance_due || 0).toLocaleString('en-IN')}</div>
+                                </div>
+                                <div>
+                                    <div style="font-size:0.66rem; font-weight:800; color:var(--text-muted);">ORDER BILL</div>
+                                    <div style="font-family:var(--font-heading); font-size:1.25rem; font-weight:900; color:#b45309;">₹${Math.round(o.total_amount || 0).toLocaleString('en-IN')}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="overflow-x:auto; margin-top:0.5rem;">
+                            <table class="portal-bill-items-table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Item</th>
+                                        <th>Purity</th>
+                                        <th style="text-align:right;">Wt</th>
+                                        <th style="text-align:right;">Rate/g</th>
+                                        <th style="text-align:right;">Making</th>
+                                        <th style="text-align:right;">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>${itemsRows}</tbody>
+                            </table>
+                        </div>
+
+                        <div style="margin-top:0.75rem; padding-top:0.65rem; border-top:1px dashed #e2e8f0;">
+                            <div style="font-size:0.76rem; font-weight:800; color:#0f172a; margin-bottom:0.4rem;">📜 Advance &amp; Installment History (Jama Hisab):</div>
+                            <div style="display:flex; flex-direction:column; gap:0.35rem;">${paymentsListHtml}</div>
+                        </div>
+
+                        <div class="portal-bill-footer">
+                            <div style="font-size:0.78rem; color:var(--text-secondary);">
+                                ${o.notes ? `📝 ${escapeHtml(o.notes)}` : 'Advance Booking Order Passbook'}
+                            </div>
+                            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                                <button onclick="openCustomerOrderModal(${o.id})" style="background:var(--gold-gradient); color:#0f172a; font-weight:800; border:none; border-radius:var(--radius-pill); padding:0.45rem 1rem; font-size:0.82rem; cursor:pointer;">👁️ View &amp; Print Receipt</button>
+                                <a href="https://wa.me/919216953892?text=${encodeURIComponent(`Namaste LJS Jewellers, mera Advance Order ${o.order_no} (${o.order_title}) ke baare mein puchhna tha.`)}" target="_blank" style="background:#25D366; color:#fff; font-weight:800; border:none; border-radius:var(--radius-pill); padding:0.45rem 0.9rem; font-size:0.82rem; text-decoration:none;">📲 WhatsApp</a>
+                            </div>
+                        </div>
+                    </div>`;
+            }).join('');
+        };
+
+        window.openCustomerOrderModal = function (orderId) {
+            const o = portalOrdersData.find(x => String(x.id) === String(orderId));
+            if (!o) return;
+            const paper = document.getElementById('customerPrintOrderPaper');
+            const itemsRows = (o.items || []).map((it, idx) => `
+                <tr>
+                    <td style="padding:7px; border:1px solid #cbd5e1;">${idx + 1}</td>
+                    <td style="padding:7px; border:1px solid #cbd5e1;"><strong>${escapeHtml(it.item_name)}</strong>${it.design_note ? `<br><small style="color:#64748b;">${escapeHtml(it.design_note)}</small>` : ''}</td>
+                    <td style="padding:7px; border:1px solid #cbd5e1;">${escapeHtml(it.purity)} (${escapeHtml(it.metal_type)})</td>
+                    <td style="padding:7px; border:1px solid #cbd5e1; text-align:right;">${Number(it.approx_weight || 0).toFixed(2)}g</td>
+                    <td style="padding:7px; border:1px solid #cbd5e1; text-align:right;">₹${Math.round(it.rate_per_gram || 0).toLocaleString('en-IN')}/g</td>
+                    <td style="padding:7px; border:1px solid #cbd5e1; text-align:right;">₹${Math.round(it.making_cost || 0).toLocaleString('en-IN')}</td>
+                    <td style="padding:7px; border:1px solid #cbd5e1; text-align:right;"><strong>₹${Math.round(it.item_total || 0).toLocaleString('en-IN')}</strong></td>
+                </tr>`).join('');
+            const pmtsRows = (o.payments || []).map((p, idx) => `
+                <tr>
+                    <td style="padding:6px; border:1px solid #e2e8f0;">${idx + 1}</td>
+                    <td style="padding:6px; border:1px solid #e2e8f0;">${formatDate(p.date)}</td>
+                    <td style="padding:6px; border:1px solid #e2e8f0;">${escapeHtml(p.mode)}</td>
+                    <td style="padding:6px; border:1px solid #e2e8f0;">${escapeHtml(p.note || 'Jama')}</td>
+                    <td style="padding:6px; border:1px solid #e2e8f0; text-align:right; color:#15803d; font-weight:800;">+ ₹${Math.round(p.amount || 0).toLocaleString('en-IN')}</td>
+                </tr>`).join('') || '<tr><td colspan="5" style="padding:8px; text-align:center;">No payments recorded yet</td></tr>';
+
+            paper.innerHTML = `
+                <div style="text-align:center; border-bottom:2px solid #d4af37; padding-bottom:12px; margin-bottom:14px;">
+                    <h2 style="font-family:var(--font-heading); margin:0; color:#0f172a;">LJS JEWELLERS (LAXMI NARAYAN JEWELLERS)</h2>
+                    <p style="margin:3px 0 0; font-size:12px; color:#92400e; font-weight:700;">Near PNB (Main Market), Kumher, Deeg (Raj.) • Helpline: +91 92169 53892 / +91 94147 13892</p>
+                    <div style="margin-top:6px; font-weight:800; color:#0f172a;">💍 ${escapeHtml(o.order_title || 'ADVANCE JEWELLERY ORDER RECEIPT')} • ${escapeHtml(o.order_no)}</div>
+                </div>
+                <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; background:#fffdf7; border:1px solid #eadfcd; border-radius:8px; padding:10px 12px; margin-bottom:10px; font-size:13px;">
+                    <div><strong>${escapeHtml(o.customer_name)}</strong><br>📱 ${escapeHtml(o.customer_phone)}</div>
+                    <div style="text-align:right;">Booked: <strong>${formatDate(o.order_date)}</strong><br><strong style="color:#b45309;">📅 Delivery Date: ${formatDate(o.delivery_date)}</strong></div>
+                </div>
+                <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:8px 12px; margin-bottom:12px; font-size:12px; font-weight:700; color:#78350f;">
+                    ${o.rate_locked ? '🔒 FIXED SARFA BHAV:' : '📊 BOOKING RATES:'} 24K ₹${Math.round(o.fixed_gold_rate_24k || 0).toLocaleString('en-IN')}/10g | 22K ₹${Math.round(o.fixed_gold_rate_22k || 0).toLocaleString('en-IN')}/10g (₹${Math.round(o.fixed_gold_rate_pg || 0).toLocaleString('en-IN')}/g) | Silver ₹${Math.round(o.fixed_silver_rate_pg || 0).toLocaleString('en-IN')}/g
+                </div>
+                <table style="width:100%; border-collapse:collapse; font-size:12px; margin-bottom:12px;">
+                    <thead><tr style="background:#f8fafc;"><th style="padding:7px; border:1px solid #cbd5e1; text-align:left;">#</th><th style="padding:7px; border:1px solid #cbd5e1; text-align:left;">Item</th><th style="padding:7px; border:1px solid #cbd5e1; text-align:left;">Purity</th><th style="padding:7px; border:1px solid #cbd5e1; text-align:right;">Wt</th><th style="padding:7px; border:1px solid #cbd5e1; text-align:right;">Rate/g</th><th style="padding:7px; border:1px solid #cbd5e1; text-align:right;">Making</th><th style="padding:7px; border:1px solid #cbd5e1; text-align:right;">Total</th></tr></thead>
+                    <tbody>${itemsRows}</tbody>
+                </table>
+                <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px; text-align:center;">
+                    <div style="padding:8px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px;"><div style="font-size:11px;">ORDER TOTAL</div><strong>₹${Math.round(o.total_amount || 0).toLocaleString('en-IN')}</strong></div>
+                    <div style="padding:8px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px;"><div style="font-size:11px; color:#166534;">TOTAL JAMA</div><strong style="color:#15803d;">₹${Math.round(o.total_paid || 0).toLocaleString('en-IN')}</strong></div>
+                    <div style="padding:8px; background:#fff7ed; border:1px solid #fed7aa; border-radius:8px;"><div style="font-size:11px; color:#9a3412;">BAKI UDHAR</div><strong style="color:#c2410c;">₹${Math.round(o.balance_due || 0).toLocaleString('en-IN')}</strong></div>
+                </div>
+                <div style="font-size:12px; font-weight:800; margin-bottom:6px;">📜 Jama / Installment History</div>
+                <table style="width:100%; border-collapse:collapse; font-size:12px;">
+                    <thead><tr style="background:#f8fafc;"><th style="padding:6px; border:1px solid #e2e8f0; text-align:left;">#</th><th style="padding:6px; border:1px solid #e2e8f0; text-align:left;">Date</th><th style="padding:6px; border:1px solid #e2e8f0; text-align:left;">Mode</th><th style="padding:6px; border:1px solid #e2e8f0; text-align:left;">Note</th><th style="padding:6px; border:1px solid #e2e8f0; text-align:right;">Amount</th></tr></thead>
+                    <tbody>${pmtsRows}</tbody>
+                </table>`;
+
+            document.getElementById('customerOrderModal').style.display = 'flex';
+        };
+
+        window.closeCustomerOrderModal = function () {
+            document.body.classList.remove('printing-order');
+            document.getElementById('customerOrderModal').style.display = 'none';
+        };
+
+        window.printCustomerOrderReceipt = function () {
+            document.body.classList.add('printing-order');
+            window.print();
+            setTimeout(() => document.body.classList.remove('printing-order'), 500);
+        };
     </script>
 </body>
 

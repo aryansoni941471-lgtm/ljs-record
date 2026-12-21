@@ -46,6 +46,12 @@ if (!process.env.VERCEL) {
                 `, (cErr) => {
                     if (cErr) console.warn('[DB] SQLite table init notice:', cErr.message);
                 });
+                localSqliteDb.run(`
+                    CREATE TABLE IF NOT EXISTS settings (
+                        key TEXT PRIMARY KEY,
+                        value TEXT
+                    )
+                `, () => {});
             }
         });
     } catch (e) {
@@ -264,6 +270,14 @@ async function handleQuery(sql, params) {
             if (parsedKeys.length > 0) keys = parsedKeys;
         }
         const { data, error } = await supabase.from('settings').select('key, value').in('key', keys);
+        if (error) throw error;
+        return data || [];
+    }
+
+    // 9b. SELECT key, value FROM settings WHERE key LIKE ?
+    if (/SELECT key, value FROM settings WHERE key LIKE/i.test(cleanSql)) {
+        const pattern = params[0] || 'adv_order_%';
+        const { data, error } = await supabase.from('settings').select('key, value').like('key', pattern);
         if (error) throw error;
         return data || [];
     }
@@ -1050,6 +1064,13 @@ async function handleRun(sql, params) {
         const rawVal = literalKeyMatch ? params[0] : params[1];
         const value = rawVal !== undefined && rawVal !== null ? String(rawVal) : '';
         const { error } = await supabase.from('settings').upsert({ key, value });
+        if (error) throw error;
+        return { lastID: 0, changes: 1 };
+    }
+
+    // 10b. DELETE FROM settings WHERE key = ?
+    if (/DELETE FROM settings WHERE key = \?/i.test(cleanSql)) {
+        const { error } = await supabase.from('settings').delete().eq('key', params[0]);
         if (error) throw error;
         return { lastID: 0, changes: 1 };
     }

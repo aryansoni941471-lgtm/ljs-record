@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shaadi &amp; Advance Jewellery Orders | LJS Jewellers</title>
+    <link rel="icon" type="image/svg+xml" href="/icon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #fbf8f1;
+            --surface-card: #ffffff;
+            --navy-header: #0f172a;
+            --gold-primary: #d4af37;
+            --gold-dark: #92400e;
+            --gold-gradient: linear-gradient(135deg, #d4af37 0%, #f59e0b 100%);
+            --card-border: #eadfcd;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --success: #059669;
+            --warning: #d97706;
+            --error: #dc2626;
+            --font-heading: 'Cinzel', serif;
+            --font-body: 'Plus Jakarta Sans', sans-serif;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 18px;
+            --radius-pill: 9999px;
+            --shadow-md: 0 6px 20px rgba(133, 98, 22, 0.08);
+            --shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.14);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-main);
+            background-image:
+                radial-gradient(circle at 12% 10%, rgba(212, 175, 55, 0.09) 0%, transparent 40%),
+                radial-gradient(circle at 88% 90%, rgba(245, 158, 11, 0.06) 0%, transparent 40%);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            min-height: 100vh;
+            padding-bottom: 4rem;
+        }
+
+        /* Header */
+        .orders-header {
+            background: linear-gradient(180deg, #ffffff 0%, #fcf7eb 100%);
+            border-bottom: 2.5px solid var(--gold-primary);
+            padding: 1rem 1.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            box-shadow: 0 4px 18px rgba(133, 98, 22, 0.1);
+        }
+
+        .brand-wrap { display: flex; align-items: center; gap: 0.85rem; }
+        .brand-icon {
+            width: 44px; height: 44px; border-radius: 12px;
+            background: var(--gold-gradient);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.45rem;
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.35);
+        }
+        .brand-wrap h1 {
+            font-family: var(--font-heading);
+            font-size: 1.35rem;
+            color: var(--navy-header);
+            letter-spacing: 0.5px;
+        }
+        .brand-wrap p {
+            font-size: 0.78rem;
+            color: var(--gold-dark);
+            font-weight: 700;
+        }
+
+        .header-actions { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
+
+        .btn {
+            border: none; cursor: pointer; font-family: var(--font-body);
+            font-weight: 700; border-radius: var(--radius-pill);
+            padding: 0.58rem 1.15rem; font-size: 0.85rem;
+            display: inline-flex; align-items: center; gap: 0.4rem;
+            text-decoration: none; transition: all 0.2s ease;
+        }
+        .btn:hover { transform: translateY(-1px); }
+        .btn-gold { background: var(--gold-gradient); color: #0f172a; box-shadow: 0 4px 14px rgba(212, 175, 55, 0.32); font-weight: 800; }
+        .btn-navy { background: var(--navy-header); color: #ffffff; }
+        .btn-outline { background: #fffdf7; color: var(--gold-dark); border: 1.5px solid rgba(212, 175, 55, 0.5); }
+        .btn-sm { padding: 0.36rem 0.72rem; font-size: 0.76rem; }
+
+        .container { max-width: 1320px; margin: 1.5rem auto; padding: 0 1.25rem; }
+
+        /* KPI Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .kpi-card {
+            background: var(--surface-card);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-md);
+            padding: 1.1rem 1.25rem;
+            box-shadow: var(--shadow-md);
+        }
+        .kpi-label { font-size: 0.75rem; text-transform: uppercase; font-weight: 800; color: var(--text-muted); letter-spacing: 0.4px; }
+        .kpi-val { font-family: var(--font-heading); font-size: 1.55rem; font-weight: 800; margin-top: 0.3rem; color: var(--navy-header); }
+
+        /* Filter & Search Bar */
+        .card {
+            background: var(--surface-card);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 1.5rem;
+        }
+        .controls-bar {
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.85rem;
+        }
+        .filter-pills { display: flex; flex-wrap: wrap; gap: 0.4rem; background: #f8fafc; padding: 4px; border-radius: var(--radius-pill); border: 1px solid #e2e8f0; }
+        .filter-pill {
+            border: none; background: transparent; color: var(--text-secondary);
+            padding: 0.42rem 0.9rem; border-radius: var(--radius-pill);
+            font-size: 0.78rem; font-weight: 800; cursor: pointer; font-family: var(--font-body);
+        }
+        .filter-pill.active { background: var(--navy-header); color: #fef3c7; }
+        .search-box {
+            padding: 0.55rem 1rem; border-radius: var(--radius-pill);
+            border: 1.5px solid #d6c8ad; min-width: 260px; font-family: var(--font-body); font-size: 0.88rem; outline: none;
+        }
+        .search-box:focus { border-color: var(--gold-primary); }
+
+        /* Order Cards / Table */
+        .orders-list { display: flex; flex-direction: column; gap: 1rem; }
+        .order-card {
+            background: #ffffff;
+            border: 1.5px solid var(--card-border);
+            border-radius: var(--radius-lg);
+            padding: 1.2rem 1.35rem;
+            box-shadow: var(--shadow-md);
+            transition: border-color 0.2s ease;
+        }
+        .order-card:hover { border-color: var(--gold-primary); }
+        .order-card-top {
+            display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;
+            padding-bottom: 0.9rem; border-bottom: 1px dashed #eadfcd;
+        }
+        .order-no { font-family: var(--font-heading); font-size: 1.08rem; font-weight: 800; color: var(--navy-header); }
+        .badge {
+            display: inline-flex; align-items: center; gap: 0.3rem;
+            padding: 0.24rem 0.68rem; border-radius: var(--radius-pill); font-size: 0.74rem; font-weight: 800;
+        }
+        .badge-making { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+        .badge-ready { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+        .badge-delivered { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+        .badge-cancelled { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+        .badge-rate-lock { background: #fefce8; color: #713f12; border: 1px solid #fef08a; }
+        .badge-delivery-urgent { background: #fef2f2; color: #b91c1c; border: 1px solid #fca5a5; }
+        .badge-delivery-soon { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
+        .badge-delivery-ok { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+
+        .order-stats-row {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 0.7rem; margin: 0.85rem 0;
+        }
+        .stat-mini {
+            background: #fbf8f1; border: 1px solid #eadfcd; border-radius: 10px; padding: 0.55rem 0.8rem;
+        }
+        .stat-mini.jama { background: #f0fdf4; border-color: #bbf7d0; }
+        .stat-mini.udhar { background: #fff7ed; border-color: #fed7aa; }
+        .stat-mini-lbl { font-size: 0.69rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); }
+        .stat-mini-val { font-size: 1.08rem; font-weight: 800; margin-top: 2px; }
+
+        .items-mini-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin: 0.6rem 0; }
+        .items-mini-table th {
+            text-align: left; padding: 0.45rem 0.65rem; background: #f8fafc;
+            color: var(--text-secondary); font-size: 0.72rem; text-transform: uppercase; border-bottom: 1.5px solid #e2e8f0;
+        }
+        .items-mini-table td { padding: 0.48rem 0.65rem; border-bottom: 1px solid #f1f5f9; }
+
+        .order-actions-bar {
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.65rem;
+            padding-top: 0.8rem; border-top: 1px solid #f1f5f9; margin-top: 0.5rem;
+        }
+
+        /* Modals */
+        .modal {
+            display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(5px); z-index: 9999; align-items: center; justify-content: center;
+            padding: 1rem; overflow-y: auto;
+        }
+        .modal-box {
+            background: #ffffff; border-radius: var(--radius-lg); border-top: 4px solid var(--gold-primary);
+            width: 100%; max-width: 920px; max-height: 92vh; overflow-y: auto;
+            padding: 1.5rem; position: relative; box-shadow: var(--shadow-lg);
+        }
+        .modal-box.narrow { max-width: 580px; }
+        .close-btn {
+            position: absolute; top: 1rem; right: 1rem; background: #f1f5f9; border: none;
+            width: 34px; height: 34px; border-radius: 50%; font-size: 1.15rem; font-weight: 800;
+            cursor: pointer; color: #475569;
+        }
+
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.85rem; }
+        .form-field label { display: block; font-size: 0.75rem; font-weight: 800; color: var(--navy-header); margin-bottom: 4px; }
+        .form-input, .form-select, .form-textarea {
+            width: 100%; padding: 0.55rem 0.75rem; border-radius: var(--radius-sm);
+            border: 1.5px solid #cbd5e1; font-family: var(--font-body); font-size: 0.88rem; background: #ffffff;
+        }
+        .form-input:focus, .form-select:focus, .form-textarea:focus { outline: none; border-color: var(--gold-primary); }
+
+        .section-box {
+            background: #fffdf7; border: 1px solid #eadfcd; border-radius: var(--radius-md);
+            padding: 1rem; margin-top: 1rem;
+        }
+        .section-title { font-size: 0.88rem; font-weight: 800; color: var(--gold-dark); margin-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+
+        .item-builder-row {
+            display: grid;
+            grid-template-columns: 2fr 0.9fr 1fr 0.95fr 1fr 1.25fr 1fr auto;
+            gap: 0.45rem; align-items: center;
+            background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px;
+            padding: 0.55rem; margin-bottom: 0.5rem;
+        }
+        @media (max-width: 860px) {
+            .item-builder-row { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .pay-history-row {
+            display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
+            padding: 0.6rem 0.75rem; border-bottom: 1px solid #f1f5f9; font-size: 0.84rem;
+        }
+
+        /* Print Styles */
+        @media print {
+            body * { visibility: hidden; }
+            #printOrderPaper, #printOrderPaper * { visibility: visible; }
+            #printOrderPaper { position: absolute; left: 0; top: 0; width: 100%; padding: 0; margin: 0; box-shadow: none; border: none; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <header class="orders-header no-print">
+        <div class="brand-wrap">
+            <div class="brand-icon">💍</div>
+            <div>
+                <h1>LJS JEWELLERS • SHAADI &amp; ADVANCE ORDERS</h1>
+                <p id="hdrLiveRateSummary">Loading current Sarafa rates...</p>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button type="button" class="btn btn-gold" onclick="openNewOrderModal()">➕ Write New Shaadi / Advance Order</button>
+            <a href="admin.html" class="btn btn-outline">🔙 Dashboard</a>
+        </div>
+    </header>
+
+    <div class="container no-print">
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">Total Advance Orders</div>
+                <div class="kpi-val" id="kpiTotalOrders">0</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Active / Making Pending</div>
+                <div class="kpi-val" style="color: #b45309;" id="kpiPendingOrders">0</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Total Order Bill Value</div>
+                <div class="kpi-val" id="kpiOrderValue">₹0</div>
+            </div>
+            <div class="kpi-card" style="background: #f0fdf4; border-color: #bbf7d0;">
+                <div class="kpi-label" style="color: #166534;">Total Jama Received</div>
+                <div class="kpi-val" style="color: #15803d;" id="kpiTotalPaid">₹0</div>
+            </div>
+            <div class="kpi-card" style="background: #fff7ed; border-color: #fed7aa;">
+                <div class="kpi-label" style="color: #9a3412;">Remaining Udhar (Baki)</div>
+                <div class="kpi-val" style="color: #c2410c;" id="kpiTotalUdhar">₹0</div>
+            </div>
+        </div>
+
+        <!-- Filter & Search -->
+        <div class="card" style="padding: 0.9rem 1.2rem;">
+            <div class="controls-bar">
+                <div class="filter-pills" id="statusFilterPills">
+                    <button type="button" class="filter-pill active" data-status="all">All Orders</button>
+                    <button type="button" class="filter-pill" data-status="Booked / In Making">🔨 In Making</button>
+                    <button type="button" class="filter-pill" data-status="Ready for Delivery">✨ Ready</button>
+                    <button type="button" class="filter-pill" data-status="Delivered">✅ Delivered</button>
+                </div>
+                <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                    <input type="text" id="orderSearchInput" class="search-box" placeholder="🔍 Search Order No, Customer, Phone, Item...">
+                    <button type="button" class="btn btn-outline" onclick="loadOrders()">🔄 Refresh</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Orders List -->
+        <div id="ordersListContainer" class="orders-list">
+            <div class="card" style="text-align: center; color: var(--text-muted); padding: 2.5rem;">Loading orders...</div>
+        </div>
+    </div>
+
+    <!-- MODAL 1: Create / Edit Shaadi Advance Order -->
+    <div id="orderEditorModal" class="modal">
+        <div class="modal-box">
+            <button type="button" class="close-btn" onclick="closeOrderModal()">&times;</button>
+            <h2 id="orderModalHeading" style="font-family: var(--font-heading); font-size: 1.25rem; color: var(--navy-header); margin-bottom: 0.25rem;">
+                💍 New Shaadi / Advance Order Entry
+            </h2>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem;">
+                Customer ke naam se poori jewellery detail, fix gold/silver bhav, delivery date, aur advance jama likhein. Customer Portal &amp; Email par turant dikhega!
+            </p>
+
+            <input type="hidden" id="editOrderId">
+            <input type="hidden" id="editCustomerId">
+
+            <!-- Existing Customer Quick Pick -->
+            <div class="section-box" style="margin-top: 0; background: #f8fafc;">
+                <div class="section-title" style="color: var(--navy-header);">
+                    <span>👤 Customer Selection (Existing Customer ya Naya Naam Likhein)</span>
+                </div>
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label>Quick Select Customer (Optional)</label>
+                        <select id="customerPickerSelect" class="form-select">
+                            <option value="">-- Naya / Manual Customer Entry --</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label>Customer Name *</label>
+                        <input type="text" id="ordCustomerName" class="form-input" required placeholder="e.g. Rajesh Sharma">
+                    </div>
+                    <div class="form-field">
+                        <label>Phone Number *</label>
+                        <input type="tel" id="ordCustomerPhone" class="form-input" required placeholder="e.g. 9876543210">
+                    </div>
+                    <div class="form-field">
+                        <label>Email Address (For Bill Mail)</label>
+                        <input type="email" id="ordCustomerEmail" class="form-input" placeholder="e.g. rajesh@gmail.com">
+                    </div>
+                </div>
+                <div class="form-grid" style="margin-top: 0.65rem;">
+                    <div class="form-field">
+                        <label>Address / Village (Optional)</label>
+                        <input type="text" id="ordCustomerAddress" class="form-input" placeholder="e.g. Kumher / Deeg">
+                    </div>
+                    <div class="form-field">
+                        <label>Order Category / Title</label>
+                        <input type="text" id="ordTitle" class="form-input" value="Shaadi Jewellery Order" placeholder="e.g. Daughter Wedding Jewellery">
+                    </div>
+                    <div class="form-field">
+                        <label>Booking Date</label>
+                        <input type="date" id="ordBookingDate" class="form-input">
+                    </div>
+                    <div class="form-field">
+                        <label style="color: #b45309;">📅 Delivery Date (Kab Le Jana Hai) *</label>
+                        <input type="date" id="ordDeliveryDate" class="form-input" style="border-color: #d4af37; font-weight: 700;">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fixed Bullion Rate Lock Section -->
+            <div class="section-box">
+                <div class="section-title">
+                    <span>🔒 Fix Gold &amp; Silver Rate (Booking Bhav)</span>
+                    <div style="display: flex; align-items: center; gap: 0.65rem;">
+                        <label style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.78rem; cursor: pointer; color: #0f172a;">
+                            <input type="checkbox" id="ordRateLocked" checked> Rate Fixed / Locked on Receipt
+                        </label>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="applyFixedRatesToItems()">⚡ Apply Rates to Items</button>
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label>Fix 24K Gold (per 10g)</label>
+                        <input type="number" id="ordFixed24k" class="form-input" placeholder="120000">
+                    </div>
+                    <div class="form-field">
+                        <label>Fix 22K Gold (per 10g)</label>
+                        <input type="number" id="ordFixed22k" class="form-input" placeholder="117000" oninput="syncPgFromBox()">
+                    </div>
+                    <div class="form-field">
+                        <label>Fix Gold Rate (per Gram ₹/g)</label>
+                        <input type="number" id="ordFixedGoldPg" class="form-input" style="font-weight: 800; color: #92400e;">
+                    </div>
+                    <div class="form-field">
+                        <label>Fix Silver (per 1kg)</label>
+                        <input type="number" id="ordFixedSilverKg" class="form-input" placeholder="148000" oninput="syncPgFromBox()">
+                    </div>
+                    <div class="form-field">
+                        <label>Fix Silver (per Gram ₹/g)</label>
+                        <input type="number" id="ordFixedSilverPg" class="form-input" style="font-weight: 800; color: #334155;">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Jewellery Items List -->
+            <div class="section-box" style="background: #ffffff;">
+                <div class="section-title">
+                    <span>💎 Order Items (Kya-Kya Banwana Hai)</span>
+                    <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                        <button type="button" class="btn btn-outline btn-sm" onclick="addOrderItemRow({item_name:'Bridal Haar / Necklace', metal_type:'Gold', purity:'22K 916', approx_weight:25, making_type:'pct', making_value:10})">+ Haar</button>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="addOrderItemRow({item_name:'Mangalsutra', metal_type:'Gold', purity:'22K 916', approx_weight:12, making_type:'pct', making_value:10})">+ Mangalsutra</button>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="addOrderItemRow({item_name:'Kangan / Bangles Pair', metal_type:'Gold', purity:'22K 916', approx_weight:20, making_type:'pct', making_value:10})">+ Kangan</button>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="addOrderItemRow({item_name:'Chandi Payal Pair', metal_type:'Silver', purity:'Silver 925', approx_weight:100, making_type:'per_gram', making_value:15})">+ Payal</button>
+                        <button type="button" class="btn btn-gold btn-sm" onclick="addOrderItemRow({})">➕ Add Item</button>
+                    </div>
+                </div>
+                <div id="orderItemsBuilder"></div>
+            </div>
+
+            <!-- Billing Totals + Initial Advance Jama -->
+            <div class="section-box">
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label>Discount (₹)</label>
+                        <input type="number" id="ordDiscount" class="form-input" value="0" oninput="recalcEditorTotals()">
+                    </div>
+                    <div class="form-field">
+                        <label>Order Status</label>
+                        <select id="ordStatus" class="form-select">
+                            <option value="Booked / In Making">🔨 Booked / In Making</option>
+                            <option value="Ready for Delivery">✨ Ready for Delivery</option>
+                            <option value="Delivered">✅ Delivered</option>
+                            <option value="Cancelled">❌ Cancelled</option>
+                        </select>
+                    </div>
+                    <div class="form-field" style="display: flex; align-items: flex-end;">
+                        <label style="display: flex; align-items: center; gap: 0.45rem; padding: 0.55rem 0.75rem; background: #fff; border: 1.5px solid #cbd5e1; border-radius: 8px; width: 100%; cursor: pointer;">
+                            <input type="checkbox" id="ordIncludeGst" onchange="recalcEditorTotals()"> Include 3% GST Bill
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Initial Advance Box (Visible on New Order creation) -->
+                <div id="initialAdvanceBox" class="form-grid" style="margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px dashed #d6c8ad;">
+                    <div class="form-field">
+                        <label style="color: #166534;">💰 Advance Jama Now (₹)</label>
+                        <input type="number" id="ordInitialPaid" class="form-input" value="0" oninput="recalcEditorTotals()" style="border-color: #10b981; font-weight: 800; color: #15803d;">
+                    </div>
+                    <div class="form-field">
+                        <label>Payment Mode</label>
+                        <select id="ordInitialMode" class="form-select">
+                            <option value="Cash">💵 Cash</option>
+                            <option value="UPI / Online">📱 UPI / Online</option>
+                            <option value="Bank Transfer">🏦 Bank Transfer</option>
+                            <option value="Old Gold Exchange">🥇 Old Gold Exchange</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label>Advance / Old Gold Note</label>
+                        <input type="text" id="ordInitialNote" class="form-input" placeholder="e.g. Booking Advance / 10g Old Gold">
+                    </div>
+                </div>
+
+                <div class="form-field" style="margin-top: 0.75rem;">
+                    <label>Special Instructions / Design Notes</label>
+                    <input type="text" id="ordNotes" class="form-input" placeholder="e.g. Dulhan naam ki ring, hallmark stamped, gift box...">
+                </div>
+
+                <!-- Live Total Preview Strip -->
+                <div class="order-stats-row" style="margin-top: 1rem;">
+                    <div class="stat-mini">
+                        <div class="stat-mini-lbl">Order Bill Total</div>
+                        <div class="stat-mini-val" id="edTotalBillPreview">₹0</div>
+                    </div>
+                    <div class="stat-mini jama">
+                        <div class="stat-mini-lbl">Total Jama</div>
+                        <div class="stat-mini-val" style="color: #15803d;" id="edTotalPaidPreview">₹0</div>
+                    </div>
+                    <div class="stat-mini udhar">
+                        <div class="stat-mini-lbl">Remaining Udhar (Baki)</div>
+                        <div class="stat-mini-val" style="color: #c2410c;" id="edBalancePreview">₹0</div>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem;">
+                    <label style="display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.85rem; font-weight: 700; color: #0f172a; cursor: pointer;">
+                        <input type="checkbox" id="ordSendEmail" checked> 📧 Save hote hi Customer ko Email Bill Receipt bhejein
+                    </label>
+                    <div style="display: flex; gap: 0.65rem;">
+                        <button type="button" class="btn btn-outline" onclick="closeOrderModal()">Cancel</button>
+                        <button type="button" id="btnSaveOrder" class="btn btn-gold" onclick="saveOrderSubmit()">💾 Save Order &amp; Receipt</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Add Mid-Way Payment (Beech-Beech Mein Jama) & Ledger -->
+    <div id="paymentLedgerModal" class="modal">
+        <div class="modal-box narrow">
+            <button type="button" class="close-btn" onclick="closePaymentLedgerModal()">&times;</button>
+            <h2 style="font-family: var(--font-heading); font-size: 1.2rem; color: var(--navy-header);">💰 Advance / Kist Jama (Installment Ledger)</h2>
+            <p id="payModalOrderTitle" style="font-size: 0.84rem; color: var(--gold-dark); font-weight: 700; margin-top: 2px;">-</p>
+
+            <div class="order-stats-row">
+                <div class="stat-mini">
+                    <div class="stat-mini-lbl">Order Total</div>
+                    <div class="stat-mini-val" id="payModalTotal">₹0</div>
+                </div>
+                <div class="stat-mini jama">
+                    <div class="stat-mini-lbl">Ab Tak Jama</div>
+                    <div class="stat-mini-val" style="color: #15803d;" id="payModalPaid">₹0</div>
+                </div>
+                <div class="stat-mini udhar">
+                    <div class="stat-mini-lbl">Baki Udhar</div>
+                    <div class="stat-mini-val" style="color: #c2410c;" id="payModalBalance">₹0</div>
+                </div>
+            </div>
+
+            <div class="section-box" style="margin-top: 0.5rem;">
+                <div class="section-title" style="color: #065f46;">➕ Naya Payment (Beech Mein Jama) Likhein</div>
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label>Amount Jama (₹) *</label>
+                        <input type="number" id="newPayAmount" class="form-input" placeholder="e.g. 25000" style="font-weight: 800; color: #15803d;">
+                    </div>
+                    <div class="form-field">
+                        <label>Payment Date</label>
+                        <input type="date" id="newPayDate" class="form-input">
+                    </div>
+                    <div class="form-field">
+                        <label>Mode</label>
+                        <select id="newPayMode" class="form-select">
+                            <option value="Cash">💵 Cash</option>
+                            <option value="UPI / Online">📱 UPI / Online</option>
+                            <option value="Bank Transfer">🏦 Bank Transfer</option>
+                            <option value="Old Gold Exchange">🥇 Old Gold Exchange</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-field" style="margin-top: 0.65rem;">
+                    <label>Note / Kist Details</label>
+                    <input type="text" id="newPayNote" class="form-input" placeholder="e.g. 2nd Installment / Sangeet se pehle jama">
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.65rem; margin-top: 0.85rem;">
+                    <label style="display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; font-weight: 700; cursor: pointer;">
+                        <input type="checkbox" id="newPaySendEmail" checked> 📧 Customer ko updated Mail bhejein
+                    </label>
+                    <button type="button" id="btnRecordOrderPayment" class="btn btn-gold" onclick="submitOrderPayment()">💾 Record Jama Payment</button>
+                </div>
+            </div>
+
+            <div style="margin-top: 1rem;">
+                <h4 style="font-size: 0.86rem; color: var(--navy-header); margin-bottom: 0.4rem;">📜 Pichhle Saare Payments (Kist History)</h4>
+                <div id="payHistoryList" style="border: 1px solid #e2e8f0; border-radius: 10px; max-height: 240px; overflow-y: auto; background: #ffffff;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: Printable Receipt & Email/WhatsApp Preview -->
+    <div id="orderReceiptModal" class="modal">
+        <div class="modal-box" style="background: #f8fafc;">
+            <div class="no-print" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.65rem; margin-bottom: 1rem; padding: 0.75rem 1rem; background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0;">
+                <strong style="color: var(--navy-header);">🧾 Advance Order Receipt &amp; Passbook</strong>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    <button type="button" class="btn btn-gold btn-sm" onclick="window.print()">🖨️ Print / PDF</button>
+                    <button type="button" id="receiptEmailBtn" class="btn btn-navy btn-sm">📧 Email Receipt</button>
+                    <button type="button" id="receiptWaBtn" class="btn btn-sm" style="background: #16a34a; color: #fff;">📲 WhatsApp</button>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="closeReceiptModal()">✖ Close</button>
+                </div>
+            </div>
+            <div id="printOrderPaper" style="background: #ffffff; border: 2px solid #d4af37; border-radius: 12px; padding: 1.5rem;"></div>
+        </div>
+    </div>
+
+    <script>
+        let allOrders = [];
+        let allCustomers = [];
+        let currentFilterStatus = 'all';
+        let activeOrderIdForPay = null;
+        let currentLiveRates = { gold_24k: 120000, gold_22k: 117000, gold_pg: 11700, silver_kg: 148000, silver_pg: 148 };
+        let existingEditPayments = [];
+
+        function checkAdminSession() {
+            const s = localStorage.getItem('ljs_admin_session') || sessionStorage.getItem('ljs_admin_session');
+            if (!s) {
+                alert('Please login through Admin panel first.');
+                window.location.href = 'admin.html';
+                return false;
+            }
+            try {
+                const p = JSON.parse(s);
+                if (!p.token || !p.expiresAt || Date.now() > p.expiresAt) {
+                    window.location.href = 'admin.html';
+                    return false;
+                }
+            } catch {
+                window.location.href = 'admin.html';
+                return false;
+            }
+            return true;
+        }
+
+        function esc(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function inr(n) {
+            return '₹' + Math.round(Number(n || 0)).toLocaleString('en-IN');
+        }
+
+        function fmtDate(d) {
+            if (!d) return 'Not set';
+            try {
+                return new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+            } catch { return d; }
+        }
+
+        function getDeliveryBadge(order) {
+            if (order.status === 'Delivered') return '<span class="badge badge-delivered">✅ Delivered</span>';
+            if (order.status === 'Cancelled') return '<span class="badge badge-cancelled">❌ Cancelled</span>';
+            if (!order.delivery_date) return '<span class="badge badge-making">📅 Delivery Date Pending</span>';
+
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+            const target = new Date(order.delivery_date); target.setHours(0, 0, 0, 0);
+            const diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
+            if (diffDays < 0) return `<span class="badge badge-delivery-urgent">🚨 ${Math.abs(diffDays)} Din Overdue (${fmtDate(order.delivery_date)})</span>`;
+            if (diffDays === 0) return `<span class="badge badge-delivery-urgent">⏰ AAJ Delivery Hai! (${fmtDate(order.delivery_date)})</span>`;
+            if (diffDays <= 3) return `<span class="badge badge-delivery-soon">🔔 ${diffDays} Din Baki (${fmtDate(order.delivery_date)})</span>`;
+            return `<span class="badge badge-delivery-ok">📅 Delivery: ${fmtDate(order.delivery_date)} (${diffDays} Din)</span>`;
+        }
+
+        function getStatusBadge(status) {
+            if (status === 'Ready for Delivery') return '<span class="badge badge-ready">✨ Ready for Delivery</span>';
+            if (status === 'Delivered') return '<span class="badge badge-delivered">✅ Delivered</span>';
+            if (status === 'Cancelled') return '<span class="badge badge-cancelled">❌ Cancelled</span>';
+            return '<span class="badge badge-making">🔨 Booked / In Making</span>';
+        }
+
+        async function loadLiveRatesAndCustomers() {
+            try {
+                const [ratesRes, custRes] = await Promise.all([
+                    fetch('/api/rates'),
+                    fetch('/api/customers')
+                ]);
+                if (ratesRes.ok) {
+                    const rData = await ratesRes.json();
+                    if (rData && rData.success) {
+                        const d = rData.daily_rates || {};
+                        const g24 = Math.round(d.gold_24k || ((rData.gold_rate_24k || 12000) * 10));
+                        const g22 = Math.round(d.gold_22k || ((rData.gold_rate_22k || 11700) * 10));
+                        const sKg = Math.round(rData.silver_rate_kg || d.silver_1kg || ((rData.silver_rate || 148) * 1000));
+                        currentLiveRates = {
+                            gold_24k: g24,
+                            gold_22k: g22,
+                            gold_pg: Math.round(g22 / 10),
+                            silver_kg: sKg,
+                            silver_pg: Math.round(sKg / 1000)
+                        };
+                        const sumEl = document.getElementById('hdrLiveRateSummary');
+                        if (sumEl) {
+                            sumEl.textContent = `Today Sarafa Rates: 22K ${inr(currentLiveRates.gold_pg)}/g (${inr(currentLiveRates.gold_22k)}/10g) • Silver ${inr(currentLiveRates.silver_pg)}/g`;
+                        }
+                    }
+                }
+                if (custRes.ok) {
+                    const cData = await custRes.json();
+                    allCustomers = Array.isArray(cData) ? cData : (cData.customers || []);
+                    const picker = document.getElementById('customerPickerSelect');
+                    if (picker) {
+                        picker.innerHTML = '<option value="">-- Naya / Manual Customer Entry --</option>' +
+                            allCustomers.map(c => `<option value="${c.id}">${esc(c.name)} (${esc(c.phone || 'No Phone')})</option>`).join('');
+                    }
+                }
+            } catch (e) {
+                console.warn('Rates/Customers preload notice:', e);
+            }
+        }
+
+        async function loadOrders() {
+            try {
+                const res = await fetch('/api/orders');
+                const data = await res.json();
+                allOrders = (data && data.orders) ? data.orders : [];
+                renderOrders();
+            } catch (e) {
+                console.error('Error loading orders:', e);
+                document.getElementById('ordersListContainer').innerHTML = '<div class="card" style="text-align:center; color:#dc2626;">Failed to load orders.</div>';
+            }
+        }
+
+        function renderOrders() {
+            // Compute KPI totals across non-cancelled orders
+            const validOrders = allOrders.filter(o => o.status !== 'Cancelled');
+            const pendingCount = validOrders.filter(o => o.status !== 'Delivered').length;
+            const sumBill = validOrders.reduce((s, o) => s + (o.total_amount || 0), 0);
+            const sumPaid = validOrders.reduce((s, o) => s + (o.total_paid || 0), 0);
+            const sumUdhar = validOrders.reduce((s, o) => s + (o.balance_due || 0), 0);
+
+            document.getElementById('kpiTotalOrders').textContent = allOrders.length;
+            document.getElementById('kpiPendingOrders').textContent = pendingCount;
+            document.getElementById('kpiOrderValue').textContent = inr(sumBill);
+            document.getElementById('kpiTotalPaid').textContent = inr(sumPaid);
+            document.getElementById('kpiTotalUdhar').textContent = inr(sumUdhar);
+
+            const q = (document.getElementById('orderSearchInput').value || '').trim().toLowerCase();
+            let list = allOrders;
+            if (currentFilterStatus !== 'all') {
+                list = list.filter(o => o.status === currentFilterStatus);
+            }
+            if (q) {
+                list = list.filter(o =>
+                    (o.order_no || '').toLowerCase().includes(q) ||
+                    (o.customer_name || '').toLowerCase().includes(q) ||
+                    (o.customer_phone || '').includes(q) ||
+                    (o.order_title || '').toLowerCase().includes(q) ||
+                    JSON.stringify(o.items || []).toLowerCase().includes(q)
+                );
+            }
+
+            const container = document.getElementById('ordersListContainer');
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="card" style="text-align:center; padding:3rem 1.5rem;">
+                        <div style="font-size:2.8rem; margin-bottom:0.5rem;">💍</div>
+                        <h3 style="color:var(--navy-header); margin-bottom:0.4rem;">Abhi Koi Order Nahi Mila</h3>
+                        <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1.1rem;">Naya Shaadi ya Advance Jewellery order likhne ke liye upar button dabayein.</p>
+                        <button type="button" class="btn btn-gold" onclick="openNewOrderModal()">➕ Write First Advance Order</button>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(o => {
+                const itemsHtml = (o.items || []).map((it, idx) => `
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td><strong>${esc(it.item_name)}</strong>${it.design_note ? `<br><small style="color:#64748b;">${esc(it.design_note)}</small>` : ''}</td>
+                        <td>${esc(it.purity)} (${esc(it.metal_type)})</td>
+                        <td style="text-align:right;">${Number(it.approx_weight || 0).toFixed(2)}g</td>
+                        <td style="text-align:right;">${inr(it.rate_per_gram)}/g</td>
+                        <td style="text-align:right;">${inr(it.making_cost)}</td>
+                        <td style="text-align:right; font-weight:800;">${inr(it.item_total)}</td>
+                    </tr>`).join('');
+
+                const payCount = (o.payments || []).length;
+                return `
+                    <div class="order-card">
+                        <div class="order-card-top">
+                            <div>
+                                <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                                    <span class="order-no">${esc(o.order_no)}</span>
+                                    ${getStatusBadge(o.status)}
+                                    ${getDeliveryBadge(o)}
+                                </div>
+                                <div style="margin-top:0.45rem; font-size:0.96rem;">
+                                    <strong>👤 ${esc(o.customer_name)}</strong> &nbsp;•&nbsp; 📱 ${esc(o.customer_phone)}
+                                    ${o.customer_email ? ` &nbsp;•&nbsp; 📧 ${esc(o.customer_email)}` : ' &nbsp;•&nbsp; <span style="color:#d97706; font-size:0.78rem;">⚠️ Email Missing</span>'}
+                                </div>
+                                <div style="font-size:0.8rem; color:var(--text-secondary); margin-top:0.25rem;">
+                                    🎊 ${esc(o.order_title || 'Shaadi Order')} &nbsp;|&nbsp; 📅 Booked: ${fmtDate(o.order_date)}
+                                    ${o.notes ? ` &nbsp;|&nbsp; 📝 ${esc(o.notes)}` : ''}
+                                </div>
+                            </div>
+                            <div style="text-align:right;">
+                                <span class="badge badge-rate-lock">
+                                    ${o.rate_locked ? '🔒 Fixed Rate' : '📊 Ref Rate'}: 22K ${inr(o.fixed_gold_rate_pg)}/g (${inr(o.fixed_gold_rate_22k)}/10g) • Ag ${inr(o.fixed_silver_rate_pg)}/g
+                                </span>
+                                <div style="margin-top:0.45rem;">
+                                    <select onchange="quickChangeStatus(${o.id}, this.value)" style="font-size:0.76rem; padding:4px 8px; border-radius:8px; border:1px solid #cbd5e1; font-weight:700;">
+                                        <option value="Booked / In Making" ${o.status === 'Booked / In Making' ? 'selected' : ''}>🔨 In Making</option>
+                                        <option value="Ready for Delivery" ${o.status === 'Ready for Delivery' ? 'selected' : ''}>✨ Ready for Delivery</option>
+                                        <option value="Delivered" ${o.status === 'Delivered' ? 'selected' : ''}>✅ Delivered</option>
+                                        <option value="Cancelled" ${o.status === 'Cancelled' ? 'selected' : ''}>❌ Cancelled</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="order-stats-row">
+                            <div class="stat-mini">
+                                <div class="stat-mini-lbl">Total Order Bill</div>
+                                <div class="stat-mini-val">${inr(o.total_amount)}</div>
+                            </div>
+                            <div class="stat-mini jama">
+                                <div class="stat-mini-lbl">Total Jama (${payCount} Kist)</div>
+                                <div class="stat-mini-val" style="color:#15803d;">${inr(o.total_paid)}</div>
+                            </div>
+                            <div class="stat-mini udhar">
+                                <div class="stat-mini-lbl">Baki Udhar (Balance)</div>
+                                <div class="stat-mini-val" style="color:${o.balance_due > 0 ? '#c2410c' : '#15803d'};">${inr(o.balance_due)}</div>
+                            </div>
+                        </div>
+
+                        <div style="overflow-x:auto;">
+                            <table class="items-mini-table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Item Name / Design</th>
+                                        <th>Purity</th>
+                                        <th style="text-align:right;">Approx Wt</th>
+                                        <th style="text-align:right;">Fixed Rate</th>
+                                        <th style="text-align:right;">Making</th>
+                                        <th style="text-align:right;">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>${itemsHtml}</tbody>
+                            </table>
+                        </div>
+
+                        <div class="order-actions-bar">
+                            <div style="font-size:0.78rem; color:var(--text-muted);">
+                                ${payCount > 0 ? `Last Jama: <strong>${inr(o.payments[payCount - 1].amount)}</strong> (${fmtDate(o.payments[payCount - 1].date)} • ${esc(o.payments[payCount - 1].mode)})` : 'No payment deposited yet'}
+                            </div>
+                            <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+                                <button type="button" class="btn btn-gold btn-sm" onclick="openPaymentLedger(${o.id})">💰 + Jama / Kist (${payCount})</button>
+                                <button type="button" class="btn btn-navy btn-sm" onclick="openOrderReceipt(${o.id})">🧾 Print / View Receipt</button>
+                                <button type="button" class="btn btn-outline btn-sm" onclick="sendOrderEmailPrompt(${o.id})">📧 Mail Bill</button>
+                                <button type="button" class="btn btn-outline btn-sm" onclick="openEditOrderModal(${o.id})">✏️ Edit</button>
+                                <button type="button" class="btn btn-sm" style="background:#fef2f2; color:#dc2626; border:1px solid #fecaca;" onclick="deleteOrder(${o.id}, '${esc(o.order_no)}')">🗑️</button>
+                            </div>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        // Filter & Search listeners
+        document.getElementById('statusFilterPills').querySelectorAll('.filter-pill').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.getElementById('statusFilterPills').querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilterStatus = btn.dataset.status;
+                renderOrders();
+            });
+        });
+        document.getElementById('orderSearchInput').addEventListener('input', renderOrders);
+
+        document.getElementById('customerPickerSelect').addEventListener('change', (e) => {
+            const cid = e.target.value;
+            document.getElementById('editCustomerId').value = cid;
+            if (!cid) return;
+            const c = allCustomers.find(x => String(x.id) === String(cid));
+            if (c) {
+                document.getElementById('ordCustomerName').value = c.name || '';
+                document.getElementById('ordCustomerPhone').value = c.phone || '';
+                document.getElementById('ordCustomerEmail').value = (c.email && c.email !== 'N/A') ? c.email : '';
+            }
+        });
+
+        function syncPgFromBox() {
+            const g22 = parseFloat(document.getElementById('ordFixed22k').value) || 0;
+            const sKg = parseFloat(document.getElementById('ordFixedSilverKg').value) || 0;
+            if (g22 > 0) document.getElementById('ordFixedGoldPg').value = Math.round(g22 / 10);
+            if (sKg > 0) document.getElementById('ordFixedSilverPg').value = Math.round(sKg / 1000);
+        }
+
+        function applyFixedRatesToItems() {
+            const gPg = parseFloat(document.getElementById('ordFixedGoldPg').value) || currentLiveRates.gold_pg;
+            const g24Pg = Math.round((parseFloat(document.getElementById('ordFixed24k').value) || currentLiveRates.gold_24k) / 10);
+            const sPg = parseFloat(document.getElementById('ordFixedSilverPg').value) || currentLiveRates.silver_pg;
+            document.querySelectorAll('#orderItemsBuilder .item-builder-row').forEach(row => {
+                const metal = row.querySelector('.it-metal').value;
+                const purity = row.querySelector('.it-purity').value;
+                if (metal === 'Silver') {
+                    row.querySelector('.it-rate').value = sPg;
+                } else if (purity.includes('24K')) {
+                    row.querySelector('.it-rate').value = g24Pg;
+                } else {
+                    row.querySelector('.it-rate').value = gPg;
+                }
+            });
+            recalcEditorTotals();
+        }
+
+        function addOrderItemRow(prefill = {}) {
+            const container = document.getElementById('orderItemsBuilder');
+            const metal = /silver/i.test(prefill.metal_type || '') ? 'Silver' : 'Gold';
+            const purity = prefill.purity || (metal === 'Silver' ? 'Silver 925' : '22K 916');
+            const defaultRate = prefill.rate_per_gram || (metal === 'Silver'
+                ? (parseFloat(document.getElementById('ordFixedSilverPg').value) || currentLiveRates.silver_pg)
+                : (parseFloat(document.getElementById('ordFixedGoldPg').value) || currentLiveRates.gold_pg));
+
+            const row = document.createElement('div');
+            row.className = 'item-builder-row';
+            row.innerHTML = `
+                <div>
+                    <input type="text" class="form-input it-name" placeholder="Item Name (e.g. Bridal Haar)" value="${esc(prefill.item_name || '')}">
+                    <input type="text" class="form-input it-note" placeholder="Design Note (optional)" value="${esc(prefill.design_note || '')}" style="margin-top:4px; font-size:0.75rem; padding:4px 7px;">
+                </div>
+                <select class="form-select it-metal" onchange="onItemMetalChange(this)">
+                    <option value="Gold" ${metal === 'Gold' ? 'selected' : ''}>🟡 Gold</option>
+                    <option value="Silver" ${metal === 'Silver' ? 'selected' : ''}>⚪ Silver</option>
+                </select>
+                <select class="form-select it-purity">
+                    <option value="22K 916" ${purity === '22K 916' ? 'selected' : ''}>22K 916</option>
+                    <option value="24K Pure" ${purity === '24K Pure' ? 'selected' : ''}>24K Pure</option>
+                    <option value="20K Gold" ${purity === '20K Gold' ? 'selected' : ''}>20K Gold</option>
+                    <option value="18K Gold" ${purity === '18K Gold' ? 'selected' : ''}>18K Gold</option>
+                    <option value="Silver 925" ${purity === 'Silver 925' ? 'selected' : ''}>Silver 925</option>
+                    <option value="Silver Pure" ${purity === 'Silver Pure' ? 'selected' : ''}>Silver Pure</option>
+                </select>
+                <input type="number" step="0.01" class="form-input it-weight" placeholder="Wt (g)" value="${prefill.approx_weight !== undefined ? prefill.approx_weight : 10}" oninput="recalcEditorTotals()">
+                <input type="number" class="form-input it-rate" placeholder="Rate ₹/g" value="${Math.round(defaultRate)}" oninput="recalcEditorTotals()">
+                <div style="display:flex; gap:3px;">
+                    <input type="number" step="0.1" class="form-input it-making-val" placeholder="Making" value="${prefill.making_value !== undefined ? prefill.making_value : 10}" oninput="recalcEditorTotals()">
+                    <select class="form-select it-making-type" style="width:76px; padding:4px;" onchange="recalcEditorTotals()">
+                        <option value="pct" ${(prefill.making_type || 'pct') === 'pct' ? 'selected' : ''}>%</option>
+                        <option value="per_gram" ${prefill.making_type === 'per_gram' ? 'selected' : ''}>₹/g</option>
+                        <option value="fixed" ${prefill.making_type === 'fixed' ? 'selected' : ''}>Fixed ₹</option>
+                    </select>
+                </div>
+                <div class="it-line-total" style="font-weight:800; font-size:0.86rem; text-align:right; color:#0f172a;">₹0</div>
+                <button type="button" onclick="this.parentElement.remove(); recalcEditorTotals();" style="background:#fef2f2; color:#dc2626; border:1px solid #fecaca; border-radius:8px; padding:6px 9px; cursor:pointer; font-weight:800;">✕</button>
+            `;
+            container.appendChild(row);
+            recalcEditorTotals();
+        }
+
+        function onItemMetalChange(sel) {
+            const row = sel.closest('.item-builder-row');
+            const isSil = sel.value === 'Silver';
+            row.querySelector('.it-purity').value = isSil ? 'Silver 925' : '22K 916';
+            row.querySelector('.it-rate').value = isSil
+                ? (parseFloat(document.getElementById('ordFixedSilverPg').value) || currentLiveRates.silver_pg)
+                : (parseFloat(document.getElementById('ordFixedGoldPg').value) || currentLiveRates.gold_pg);
+            recalcEditorTotals();
+        }
+
+        function collectEditorItems() {
+            const rows = document.querySelectorAll('#orderItemsBuilder .item-builder-row');
+            const items = [];
+            rows.forEach(row => {
+                const name = (row.querySelector('.it-name').value || '').trim();
+                const wt = parseFloat(row.querySelector('.it-weight').value) || 0;
+                const rate = parseFloat(row.querySelector('.it-rate').value) || 0;
+                const mkVal = parseFloat(row.querySelector('.it-making-val').value) || 0;
+                const mkType = row.querySelector('.it-making-type').value;
+                const metal = row.querySelector('.it-metal').value;
+                const purity = row.querySelector('.it-purity').value;
+                const designNote = (row.querySelector('.it-note').value || '').trim();
+                if (!name && wt <= 0) return;
+
+                const metalVal = Math.round(wt * rate);
+                let mkCost = 0;
+                if (mkType === 'pct') mkCost = Math.round(metalVal * (mkVal / 100));
+                else if (mkType === 'per_gram') mkCost = Math.round(mkVal * wt);
+                else mkCost = Math.round(mkVal);
+
+                row.querySelector('.it-line-total').textContent = inr(metalVal + mkCost);
+
+                items.push({
+                    item_name: name || 'Jewellery Item',
+                    metal_type: metal,
+                    purity,
+                    approx_weight: wt,
+                    rate_per_gram: rate,
+                    making_type: mkType,
+                    making_value: mkVal,
+                    design_note: designNote,
+                    _lineTotal: metalVal + mkCost
+                });
+            });
+            return items;
+        }
+
+        function recalcEditorTotals() {
+            const items = collectEditorItems();
+            const sumItems = items.reduce((s, it) => s + it._lineTotal, 0);
+            const discount = Math.max(0, parseFloat(document.getElementById('ordDiscount').value) || 0);
+            const includeGst = document.getElementById('ordIncludeGst').checked;
+            const taxable = Math.max(0, sumItems - discount);
+            const gst = includeGst ? Math.round(taxable * 0.03) : 0;
+            const totalBill = Math.round(taxable + gst);
+
+            const isEditing = Boolean(document.getElementById('editOrderId').value);
+            const paid = isEditing
+                ? existingEditPayments.reduce((s, p) => s + (parseFloat(p.amount) || 0), 0)
+                : Math.max(0, Math.round(parseFloat(document.getElementById('ordInitialPaid').value) || 0));
+            const bal = Math.max(0, totalBill - paid);
+
+            document.getElementById('edTotalBillPreview').textContent = inr(totalBill);
+            document.getElementById('edTotalPaidPreview').textContent = inr(paid);
+            document.getElementById('edBalancePreview').textContent = inr(bal);
+        }
+
+        function openNewOrderModal() {
+            existingEditPayments = [];
+            document.getElementById('editOrderId').value = '';
+            document.getElementById('editCustomerId').value = '';
+            document.getElementById('customerPickerSelect').value = '';
+            document.getElementById('orderModalHeading').textContent = '💍 New Shaadi / Advance Order Entry';
+            document.getElementById('ordCustomerName').value = '';
+            document.getElementById('ordCustomerPhone').value = '';
+            document.getElementById('ordCustomerEmail').value = '';
+            document.getElementById('ordCustomerAddress').value = '';
+            document.getElementById('ordTitle').value = 'Shaadi Jewellery Order';
+            document.getElementById('ordBookingDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('ordDeliveryDate').value = '';
+            document.getElementById('ordRateLocked').checked = true;
+            document.getElementById('ordFixed24k').value = currentLiveRates.gold_24k;
+            document.getElementById('ordFixed22k').value = currentLiveRates.gold_22k;
+            document.getElementById('ordFixedGoldPg').value = currentLiveRates.gold_pg;
+            document.getElementById('ordFixedSilverKg').value = currentLiveRates.silver_kg;
+            document.getElementById('ordFixedSilverPg').value = currentLiveRates.silver_pg;
+            document.getElementById('ordDiscount').value = 0;
+            document.getElementById('ordStatus').value = 'Booked / In Making';
+            document.getElementById('ordIncludeGst').checked = false;
+            document.getElementById('ordInitialPaid').value = 0;
+            document.getElementById('ordInitialNote').value = '';
+            document.getElementById('ordNotes').value = '';
+            document.getElementById('ordSendEmail').checked = true;
+            document.getElementById('initialAdvanceBox').style.display = 'grid';
+
+            document.getElementById('orderItemsBuilder').innerHTML = '';
+            addOrderItemRow({ item_name: 'Bridal Haar / Necklace', metal_type: 'Gold', purity: '22K 916', approx_weight: 25, making_type: 'pct', making_value: 10 });
+
+            document.getElementById('orderEditorModal').style.display = 'flex';
+        }
+
+        function openEditOrderModal(id) {
+            const o = allOrders.find(x => String(x.id) === String(id));
+            if (!o) return;
+            existingEditPayments = o.payments || [];
+            document.getElementById('editOrderId').value = o.id;
+            document.getElementById('editCustomerId').value = o.customer_id || '';
+            document.getElementById('customerPickerSelect').value = o.customer_id || '';
+            document.getElementById('orderModalHeading').textContent = `✏️ Edit Order ${o.order_no}`;
+            document.getElementById('ordCustomerName').value = o.customer_name || '';
+            document.getElementById('ordCustomerPhone').value = o.customer_phone || '';
+            document.getElementById('ordCustomerEmail').value = o.customer_email || '';
+            document.getElementById('ordCustomerAddress').value = o.customer_address || '';
+            document.getElementById('ordTitle').value = o.order_title || 'Shaadi Jewellery Order';
+            document.getElementById('ordBookingDate').value = o.order_date || '';
+            document.getElementById('ordDeliveryDate').value = o.delivery_date || '';
+            document.getElementById('ordRateLocked').checked = o.rate_locked !== false;
+            document.getElementById('ordFixed24k').value = o.fixed_gold_rate_24k || currentLiveRates.gold_24k;
+            document.getElementById('ordFixed22k').value = o.fixed_gold_rate_22k || currentLiveRates.gold_22k;
+            document.getElementById('ordFixedGoldPg').value = o.fixed_gold_rate_pg || currentLiveRates.gold_pg;
+            document.getElementById('ordFixedSilverKg').value = o.fixed_silver_rate_kg || currentLiveRates.silver_kg;
+            document.getElementById('ordFixedSilverPg').value = o.fixed_silver_rate_pg || currentLiveRates.silver_pg;
+            document.getElementById('ordDiscount').value = o.discount || 0;
+            document.getElementById('ordStatus').value = o.status || 'Booked / In Making';
+            document.getElementById('ordIncludeGst').checked = Boolean(o.include_gst);
+            document.getElementById('ordNotes').value = o.notes || '';
+            document.getElementById('ordSendEmail').checked = false;
+            document.getElementById('initialAdvanceBox').style.display = 'none';
+
+            document.getElementById('orderItemsBuilder').innerHTML = '';
+            (o.items || []).forEach(it => addOrderItemRow(it));
+            recalcEditorTotals();
+            document.getElementById('orderEditorModal').style.display = 'flex';
+        }
+
+        function closeOrderModal() {
+            document.getElementById('orderEditorModal').style.display = 'none';
+        }
+
+        async function saveOrderSubmit() {
+            const name = document.getElementById('ordCustomerName').value.trim();
+            const phone = document.getElementById('ordCustomerPhone').value.trim();
+            const delivery = document.getElementById('ordDeliveryDate').value;
+            const items = collectEditorItems();
+
+            if (!name || !phone) { alert('Customer Name aur Phone Number daalna zaroori hai.'); return; }
+            if (!delivery) { alert('Delivery Date (Kab le jana hai) select karein.'); return; }
+            if (items.length === 0) { alert('Kam se kam 1 jewellery item add karein.'); return; }
+
+            const editId = document.getElementById('editOrderId').value;
+            const btn = document.getElementById('btnSaveOrder');
+            btn.disabled = true;
+            btn.textContent = '⏳ Saving...';
+
+            const payload = {
+                customer_id: document.getElementById('editCustomerId').value || null,
+                customer_name: name,
+                customer_phone: phone,
+                customer_email: document.getElementById('ordCustomerEmail').value.trim(),
+                customer_address: document.getElementById('ordCustomerAddress').value.trim(),
+                order_title: document.getElementById('ordTitle').value.trim() || 'Shaadi Jewellery Order',
+                order_date: document.getElementById('ordBookingDate').value,
+                delivery_date: delivery,
+                rate_locked: document.getElementById('ordRateLocked').checked,
+                fixed_gold_rate_24k: parseFloat(document.getElementById('ordFixed24k').value) || 0,
+                fixed_gold_rate_22k: parseFloat(document.getElementById('ordFixed22k').value) || 0,
+                fixed_gold_rate_pg: parseFloat(document.getElementById('ordFixedGoldPg').value) || 0,
+                fixed_silver_rate_kg: parseFloat(document.getElementById('ordFixedSilverKg').value) || 0,
+                fixed_silver_rate_pg: parseFloat(document.getElementById('ordFixedSilverPg').value) || 0,
+                items,
+                discount: parseFloat(document.getElementById('ordDiscount').value) || 0,
+                include_gst: document.getElementById('ordIncludeGst').checked,
+                status: document.getElementById('ordStatus').value,
+                notes: document.getElementById('ordNotes').value.trim(),
+                send_email: document.getElementById('ordSendEmail').checked
+            };
+
+            if (!editId) {
+                payload.initial_paid = parseFloat(document.getElementById('ordInitialPaid').value) || 0;
+                payload.payment_mode = document.getElementById('ordInitialMode').value;
+                payload.advance_note = document.getElementById('ordInitialNote').value.trim() || 'Booking Advance (Jama)';
+            }
+
+            try {
+                const res = await fetch(editId ? `/api/orders/${editId}` : '/api/orders', {
+                    method: editId ? 'PUT' : 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    alert('❌ Error: ' + (data.error || 'Could not save order'));
+                    return;
+                }
+                closeOrderModal();
+                await loadOrders();
+                const mailNote = payload.send_email
+                    ? (data.emailSent ? '\n📧 Customer ko Order Receipt Email bhej diya gaya!' : `\n⚠️ Email skip/fail: ${data.emailReason || 'Email address missing'}`)
+                    : '';
+                alert(`✅ ${data.order.order_no} Saved!${mailNote}`);
+            } catch (err) {
+                alert('Server connection error while saving order.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '💾 Save Order & Receipt';
+            }
+        }
+
+        async function quickChangeStatus(orderId, nextStatus) {
+            try {
+                const res = await fetch(`/api/orders/${orderId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: nextStatus })
+                });
+                if (res.ok) await loadOrders();
+            } catch (e) { console.error(e); }
+        }
+
+        // Mid-way Payment (Beech-Beech Jama)
+        function openPaymentLedger(orderId) {
+            activeOrderIdForPay = orderId;
+            const o = allOrders.find(x => String(x.id) === String(orderId));
+            if (!o) return;
+            document.getElementById('payModalOrderTitle').textContent = `${o.order_no} • ${o.customer_name} (${o.customer_phone})`;
+            document.getElementById('payModalTotal').textContent = inr(o.total_amount);
+            document.getElementById('payModalPaid').textContent = inr(o.total_paid);
+            document.getElementById('payModalBalance').textContent = inr(o.balance_due);
+            document.getElementById('newPayAmount').value = '';
+            document.getElementById('newPayDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('newPayNote').value = '';
+            document.getElementById('newPaySendEmail').checked = Boolean(o.customer_email && o.customer_email.includes('@'));
+
+            const histEl = document.getElementById('payHistoryList');
+            const pmts = o.payments || [];
+            if (pmts.length === 0) {
+                histEl.innerHTML = '<div style="padding:1rem; text-align:center; color:#64748b; font-size:0.84rem;">Abhi tak koi payment jama nahi hua.</div>';
+            } else {
+                histEl.innerHTML = pmts.map(p => `
+                    <div class="pay-history-row">
+                        <div>
+                            <strong style="color:#0f172a;">${fmtDate(p.date)}</strong> • <span style="font-weight:700; color:#475569;">${esc(p.mode)}</span>
+                            <div style="font-size:0.75rem; color:#64748b;">${esc(p.note || 'Jama / Installment')}</div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:0.5rem;">
+                            <strong style="color:#15803d; font-size:0.95rem;">+ ${inr(p.amount)}</strong>
+                            <button type="button" onclick="deleteOrderPayment('${o.id}', '${esc(p.id)}')" title="Delete Entry" style="background:#fef2f2; color:#dc2626; border:1px solid #fecaca; border-radius:6px; padding:3px 7px; cursor:pointer; font-size:0.72rem;">✕</button>
+                        </div>
+                    </div>`).join('');
+            }
+            document.getElementById('paymentLedgerModal').style.display = 'flex';
+        }
+
+        function closePaymentLedgerModal() {
+            document.getElementById('paymentLedgerModal').style.display = 'none';
+        }
+
+        async function submitOrderPayment() {
+            const amt = parseFloat(document.getElementById('newPayAmount').value) || 0;
+            if (amt <= 0) { alert('Valid Jama amount daalein (> 0).'); return; }
+            const btn = document.getElementById('btnRecordOrderPayment');
+            btn.disabled = true;
+            btn.textContent = '⏳ Saving...';
+            const sendEmail = document.getElementById('newPaySendEmail').checked;
+            try {
+                const res = await fetch(`/api/orders/${activeOrderIdForPay}/payments`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        amount: amt,
+                        date: document.getElementById('newPayDate').value,
+                        mode: document.getElementById('newPayMode').value,
+                        note: document.getElementById('newPayNote').value.trim(),
+                        send_email: sendEmail
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    alert('❌ Error: ' + (data.error || 'Could not record payment'));
+                    return;
+                }
+                await loadOrders();
+                openPaymentLedger(activeOrderIdForPay);
+                const mailMsg = sendEmail
+                    ? (data.emailSent ? '\n📧 Updated receipt customer ko email kar di gayi!' : `\n⚠️ Email skip/fail: ${data.emailReason || 'Email not set'}`)
+                    : '';
+                alert(`✅ ${inr(amt)} Jama Recorded! Remaining Baki: ${inr(data.order.balance_due)}${mailMsg}`);
+            } catch (e) {
+                alert('Server connection error recording payment.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '💾 Record Jama Payment';
+            }
+        }
+
+        async function deleteOrderPayment(orderId, payId) {
+            if (!confirm('Kya aap yeh jama payment entry delete karna chahte hain?')) return;
+            try {
+                const res = await fetch(`/api/orders/${orderId}/payments/${encodeURIComponent(payId)}`, { method: 'DELETE' });
+                if (res.ok) {
+                    await loadOrders();
+                    openPaymentLedger(orderId);
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        async function sendOrderEmailPrompt(orderId) {
+            const o = allOrders.find(x => String(x.id) === String(orderId));
+            if (!o) return;
+            let targetEmail = (o.customer_email || '').trim();
+            if (!targetEmail || !targetEmail.includes('@')) {
+                targetEmail = prompt(`Customer ${o.customer_name} ka Email ID daalein (Order Bill bhejne ke liye):`, '');
+                if (!targetEmail) return;
+            } else if (!confirm(`📧 Order Receipt ${o.order_no} ko ${targetEmail} par email bhejein?`)) {
+                return;
+            }
+            try {
+                const res = await fetch(`/api/orders/${orderId}/email`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: targetEmail })
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    await loadOrders();
+                    alert(`✅ ${data.message}`);
+                } else {
+                    alert('❌ Mail Failed: ' + (data.error || 'Error'));
+                }
+            } catch (e) {
+                alert('Failed to send email.');
+            }
+        }
+
+        async function deleteOrder(orderId, orderNo) {
+            if (!confirm(`⚠️ Kya aap Order ${orderNo} ko permanently delete karna chahte hain?`)) return;
+            try {
+                const res = await fetch(`/api/orders/${orderId}`, { method: 'DELETE' });
+                if (res.ok) await loadOrders();
+            } catch (e) { console.error(e); }
+        }
+
+        function openOrderReceipt(orderId) {
+            const o = allOrders.find(x => String(x.id) === String(orderId));
+            if (!o) return;
+            const paper = document.getElementById('printOrderPaper');
+            const itemsHtml = (o.items || []).map((it, idx) => `
+                <tr>
+                    <td style="padding:7px; border:1px solid #cbd5e1;">${idx + 1}</td>
+                    <td style="padding:7px; border:1px solid #cbd5e1;"><strong>${esc(it.item_name)}</strong>${it.design_note ? `<br><small style="color:#64748b;">${esc(it.design_note)}</small>` : ''}</td>
+                    <td style="padding:7px; border:1px solid #cbd5e1;">${esc(it.purity)} (${esc(it.metal_type)})</td>
+                    <td style="padding:7px; border:1px solid #cbd5e1; text-align:right;">${Number(it.approx_weight || 0).toFixed(2)}g</td>
+                    <td style="padding:7px; border:1px solid #cbd5e1; text-align:right;">${inr(it.rate_per_gram)}/g</td>
+                    <td style="padding:7px; border:1px solid #cbd5e1; text-align:right;">${inr(it.making_cost)}</td>
+                    <td style="padding:7px; border:1px solid #cbd5e1; text-align:right;"><strong>${inr(it.item_total)}</strong></td>
+                </tr>`).join('');
+
+            const pmtRows = (o.payments || []).map((p, idx) => `
+                <tr>
+                    <td style="padding:6px; border:1px solid #e2e8f0;">${idx + 1}</td>
+                    <td style="padding:6px; border:1px solid #e2e8f0;">${fmtDate(p.date)}</td>
+                    <td style="padding:6px; border:1px solid #e2e8f0;">${esc(p.mode)}</td>
+                    <td style="padding:6px; border:1px solid #e2e8f0;">${esc(p.note || 'Jama')}</td>
+                    <td style="padding:6px; border:1px solid #e2e8f0; text-align:right; color:#15803d; font-weight:800;">+ ${inr(p.amount)}</td>
+                </tr>`).join('') || '<tr><td colspan="5" style="padding:8px; text-align:center; color:#64748b;">No payments yet</td></tr>';
+
+            paper.innerHTML = `
+                <div style="text-align:center; border-bottom:2px solid #d4af37; padding-bottom:12px; margin-bottom:14px;">
+                    <h1 style="font-family:var(--font-heading); margin:0; font-size:22px; color:#0f172a;">LAXMI NARAYAN JEWELLERS (LJS)</h1>
+                    <p style="margin:3px 0 0; font-size:12px; color:#92400e; font-weight:700;">Near PNB (Main Market), Kumher, Deeg (Raj.) • Helpline: +91 92169 53892 / +91 94147 13892</p>
+                    <div style="margin-top:8px; font-size:14px; font-weight:800; color:#0f172a;">💍 ${esc(o.order_title || 'ADVANCE JEWELLERY ORDER SLIP')} • ${esc(o.order_no)}</div>
+                </div>
+                <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; background:#fffdf7; border:1px solid #eadfcd; border-radius:8px; padding:12px; margin-bottom:12px; font-size:13px;">
+                    <div>
+                        <div style="font-size:11px; font-weight:800; color:#92400e;">CUSTOMER DETAILS</div>
+                        <div style="font-size:16px; font-weight:800;">${esc(o.customer_name)}</div>
+                        <div>📱 ${esc(o.customer_phone)} ${o.customer_address ? `• 📍 ${esc(o.customer_address)}` : ''}</div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div>Booking Date: <strong>${fmtDate(o.order_date)}</strong></div>
+                        <div style="color:#b45309; font-weight:800;">📅 Delivery (Kab Le Jana Hai): ${fmtDate(o.delivery_date)}</div>
+                        <div>Status: <strong>${esc(o.status)}</strong></div>
+                    </div>
+                </div>
+                <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:8px 12px; margin-bottom:12px; font-size:12px; color:#78350f; font-weight:700;">
+                    ${o.rate_locked ? '🔒 FIXED SARFA BHAV ON BOOKING:' : '📊 BOOKING RATES:'}
+                    Gold 24K: ${inr(o.fixed_gold_rate_24k)}/10g | Gold 22K: ${inr(o.fixed_gold_rate_22k)}/10g (${inr(o.fixed_gold_rate_pg)}/g) | Silver: ${inr(o.fixed_silver_rate_kg)}/kg (${inr(o.fixed_silver_rate_pg)}/g)
+                </div>
+                <table style="width:100%; border-collapse:collapse; font-size:12px; margin-bottom:14px;">
+                    <thead>
+                        <tr style="background:#f8fafc;">
+                            <th style="padding:7px; border:1px solid #cbd5e1; text-align:left;">#</th>
+                            <th style="padding:7px; border:1px solid #cbd5e1; text-align:left;">Item &amp; Design</th>
+                            <th style="padding:7px; border:1px solid #cbd5e1; text-align:left;">Purity</th>
+                            <th style="padding:7px; border:1px solid #cbd5e1; text-align:right;">Wt</th>
+                            <th style="padding:7px; border:1px solid #cbd5e1; text-align:right;">Rate/g</th>
+                            <th style="padding:7px; border:1px solid #cbd5e1; text-align:right;">Making</th>
+                            <th style="padding:7px; border:1px solid #cbd5e1; text-align:right;">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>${itemsHtml}</tbody>
+                </table>
+                <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-bottom:14px; text-align:center;">
+                    <div style="padding:10px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px;">
+                        <div style="font-size:11px; color:#64748b; font-weight:800;">TOTAL ORDER BILL</div>
+                        <div style="font-size:18px; font-weight:800;">${inr(o.total_amount)}</div>
+                    </div>
+                    <div style="padding:10px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px;">
+                        <div style="font-size:11px; color:#166534; font-weight:800;">TOTAL JAMA</div>
+                        <div style="font-size:18px; font-weight:800; color:#15803d;">${inr(o.total_paid)}</div>
+                    </div>
+                    <div style="padding:10px; background:#fff7ed; border:1px solid #fed7aa; border-radius:8px;">
+                        <div style="font-size:11px; color:#9a3412; font-weight:800;">BAKI UDHAR</div>
+                        <div style="font-size:18px; font-weight:800; color:#c2410c;">${inr(o.balance_due)}</div>
+                    </div>
+                </div>
+                <div style="font-size:12px; font-weight:800; margin-bottom:6px;">📜 Advance &amp; Installment Jama History</div>
+                <table style="width:100%; border-collapse:collapse; font-size:12px; margin-bottom:14px;">
+                    <thead>
+                        <tr style="background:#f8fafc;">
+                            <th style="padding:6px; border:1px solid #e2e8f0; text-align:left;">#</th>
+                            <th style="padding:6px; border:1px solid #e2e8f0; text-align:left;">Date</th>
+                            <th style="padding:6px; border:1px solid #e2e8f0; text-align:left;">Mode</th>
+                            <th style="padding:6px; border:1px solid #e2e8f0; text-align:left;">Note</th>
+                            <th style="padding:6px; border:1px solid #e2e8f0; text-align:right;">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>${pmtRows}</tbody>
+                </table>
+                ${o.notes ? `<div style="font-size:12px; margin-bottom:12px;"><strong>Order Note:</strong> ${esc(o.notes)}</div>` : ''}
+                <div style="display:flex; justify-content:space-between; margin-top:24px; font-size:12px; color:#64748b;">
+                    <span>Customer Signature</span>
+                    <span style="font-weight:800; color:#92400e;">For LJS Jewellers, Kumher</span>
+                </div>`;
+
+            document.getElementById('receiptEmailBtn').onclick = () => sendOrderEmailPrompt(o.id);
+            document.getElementById('receiptWaBtn').onclick = () => {
+                const ph = (o.customer_phone || '').replace(/[^0-9]/g, '');
+                const num = ph.length === 10 ? '91' + ph : ph;
+                const msg = `Namaste ${o.customer_name} Ji,\n*LJS Jewellers - Advance Order Slip*\n\n📄 Order No: ${o.order_no}\n📅 Delivery Date: ${fmtDate(o.delivery_date)}\n🔒 Fixed Gold (22K): ${inr(o.fixed_gold_rate_pg)}/g | Silver: ${inr(o.fixed_silver_rate_pg)}/g\n💰 Total Bill: ${inr(o.total_amount)}\n✅ Total Jama: ${inr(o.total_paid)}\n⏳ Baki Udhar: ${inr(o.balance_due)}\n\nApna live order portal par dekhein: https://laxminarayanjwellers.vercel.app/portal.html`;
+                window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, '_blank');
+            };
+
+            document.getElementById('orderReceiptModal').style.display = 'flex';
+        }
+
+        function closeReceiptModal() {
+            document.getElementById('orderReceiptModal').style.display = 'none';
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!checkAdminSession()) return;
+            await loadLiveRatesAndCustomers();
+            await loadOrders();
+        });
+    </script>
+</body>
+</html>

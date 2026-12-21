@@ -285,6 +285,10 @@ app.get('/ledger', (req, res) => {
     res.sendFile(path.join(__dirname, 'interest-ledger.html'));
 });
 
+app.get('/orders', (req, res) => {
+    res.sendFile(path.join(__dirname, 'orders.html'));
+});
+
 // ============================================
 // AUTHENTICATION & ACCESS CONTROL ENDPOINTS
 // ============================================
@@ -3728,6 +3732,607 @@ app.get('/api/portal/bills', (req, res) => {
         });
         res.json({ success: true, bills: list });
     });
+});
+
+// ============================================
+// SHAADI / ADVANCE JEWELLERY ORDERS & INSTALLMENT LEDGER
+// ============================================
+
+function orderStorageKey(id) {
+    return `adv_order_${String(id).padStart(6, '0')}`;
+}
+
+function escapeOrderHtml(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+function normalizeOrderItemsAndTotals(rawOrder) {
+    const items = (Array.isArray(rawOrder.items) ? rawOrder.items : []).map((it, idx) => {
+        const wt = Math.max(0, parseFloat(it.approx_weight || it.weight || 0) || 0);
+        const ratePg = Math.max(0, parseFloat(it.rate_per_gram || it.rate || 0) || 0);
+        const makingType = ['pct', 'per_gram', 'fixed'].includes(it.making_type) ? it.making_type : 'pct';
+        const makingVal = Math.max(0, parseFloat(it.making_value ?? it.making_charges ?? 0) || 0);
+        const metalVal = Math.round(wt * ratePg);
+        let makingCost = 0;
+        if (makingType === 'pct') {
+            makingCost = Math.round(metalVal * (makingVal / 100));
+        } else if (makingType === 'per_gram') {
+            makingCost = Math.round(makingVal * wt);
+        } else {
+            makingCost = Math.round(makingVal);
+        }
+        return {
+            s_no: idx + 1,
+            item_name: String(it.item_name || 'Jewellery Item').trim(),
+            metal_type: /silver/i.test(it.metal_type || '') ? 'Silver' : 'Gold',
+            purity: String(it.purity || '22K 916').trim(),
+            approx_weight: Number(wt.toFixed(3)),
+            rate_per_gram: Math.round(ratePg),
+            making_type: makingType,
+            making_value: Number(makingVal),
+            making_cost: makingCost,
+            metal_value: metalVal,
+            item_total: metalVal + makingCost,
+            design_note: String(it.design_note || '').trim()
+        };
+    });
+
+    const metalTotal = items.reduce((s, it) => s + it.metal_value, 0);
+    const makingTotal = items.reduce((s, it) => s + it.making_cost, 0);
+    const discount = Math.max(0, Math.round(parseFloat(rawOrder.discount || 0) || 0));
+    const includeGst = Boolean(rawOrder.include_gst);
+    const taxableAmount = Math.max(0, metalTotal + makingTotal - discount);
+    const gstAmount = includeGst ? Math.round(taxableAmount * 0.03) : 0;
+    const totalAmount = Math.round(taxableAmount + gstAmount);
+
+    const payments = (Array.isArray(rawOrder.payments) ? rawOrder.payments : []).map((p, idx) => ({
+        id: p.id || `PAY-${Date.now()}-${idx + 1}`,
+        amount: Math.max(0, Math.round(parseFloat(p.amount || 0) || 0)),
+        date: p.date || new Date().toISOString().split('T')[0],
+        mode: String(p.mode || 'Cash').trim(),
+        note: String(p.note || '').trim(),
+        created_at: p.created_at || new Date().toISOString()
+    })).filter(p => p.amount > 0);
+
+    const totalPaid = payments.reduce((s, p) => s + p.amount, 0);
+    const balanceDue = Math.max(0, totalAmount - totalPaid);
+    const overpaidAmount = totalPaid > totalAmount ? (totalPaid - totalAmount) : 0;
+
+    return Object.assign({}, rawOrder, {
+        items,
+        payments,
+        metal_total: metalTotal,
+        making_total: makingTotal,
+        discount,
+        include_gst: includeGst,
+        taxable_amount: taxableAmount,
+        gst_amount: gstAmount,
+        total_amount: totalAmount,
+        total_paid: totalPaid,
+        balance_due: balanceDue,
+        overpaid_amount: overpaidAmount
+    });
+}
+
+function dbAllPromise(sql, params = []) {
+    return new Promise((resolve, reject) => {
+        db.all(sql, params, (err, rows) => {
+            if (err) reject(err);
+            else resolve(rows || []);
+        });
+    });
+}
+
+function dbRunPromise(sql, params = []) {
+    return new Promise((resolve, reject) => {
+        db.run(sql, params, function (err) {
+            if (err) reject(err);
+            else resolve(this);
+        });
+    });
+}
+
+async function getAllAdvanceOrders() {
+    const rows = await dbAllPromise(`SELECT key, value FROM settings WHERE key LIKE ?`, ['adv_order_%']);
+    const list = [];
+    rows.forEach(r => {
+        if (!r || !r.value) return;
+        try {
+            const parsed = JSON.parse(r.value);
+            if (parsed && parsed.id) {
+                list.push(normalizeOrderItemsAndTotals(parsed));
+            }
+        } catch (e) {}
+    });
+    list.sort((a, b) => Number(b.id) - Number(a.id));
+    return list;
+}
+
+async function getAdvanceOrderById(id) {
+    const key = orderStorageKey(id);
+    const rows = await dbAllPromise(`SELECT key, value FROM settings WHERE key IN ('${key}')`, []);
+    if (rows && rows.length > 0 && rows[0].value) {
+        return normalizeOrderItemsAndTotals(JSON.parse(rows[0].value));
+    }
+    const all = await getAllAdvanceOrders();
+    return all.find(o => String(o.id) === String(id)) || null;
+}
+
+async function saveAdvanceOrderRecord(orderObj) {
+    const normalized = normalizeOrderItemsAndTotals(orderObj);
+    const key = orderStorageKey(normalized.id);
+    const val = JSON.stringify(normalized);
+    await dbRunPromise(
+        `INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = ?`,
+        [key, val, val]
+    );
+    return normalized;
+}
+
+async function sendOrderReceiptEmail(order, latestPayment = null) {
+    const cleanEmail = (order.customer_email || '').trim();
+    if (!cleanEmail || !cleanEmail.includes('@') || cleanEmail.toUpperCase() === 'N/A') {
+        return { sent: false, reason: 'Customer email missing or invalid' };
+    }
+    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+        return { sent: false, reason: 'Email server credentials (EMAIL_USER/EMAIL_PASS) not configured' };
+    }
+
+    const fmtDate = (d) => {
+        if (!d) return '-';
+        try {
+            return new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+        } catch (e) { return d; }
+    };
+
+    const itemsRowsHtml = (order.items || []).map((it, idx) => {
+        const mkLabel = it.making_type === 'pct'
+            ? `${it.making_value}%`
+            : (it.making_type === 'per_gram' ? `₹${it.making_value}/g` : 'Fixed');
+        return `
+            <tr>
+                <td style="padding:8px 10px; border-bottom:1px solid #e2e8f0; color:#475569;">${idx + 1}</td>
+                <td style="padding:8px 10px; border-bottom:1px solid #e2e8f0; color:#0f172a;">
+                    <strong>${escapeOrderHtml(it.item_name)}</strong>
+                    ${it.design_note ? `<div style="font-size:11px; color:#64748b;">${escapeOrderHtml(it.design_note)}</div>` : ''}
+                </td>
+                <td style="padding:8px 10px; border-bottom:1px solid #e2e8f0; color:#475569;">${escapeOrderHtml(it.purity)} (${escapeOrderHtml(it.metal_type)})</td>
+                <td style="padding:8px 10px; border-bottom:1px solid #e2e8f0; text-align:right;">${Number(it.approx_weight || 0).toFixed(2)}g</td>
+                <td style="padding:8px 10px; border-bottom:1px solid #e2e8f0; text-align:right;">${formatCurrency(it.rate_per_gram)}/g</td>
+                <td style="padding:8px 10px; border-bottom:1px solid #e2e8f0; text-align:right;">${formatCurrency(it.making_cost)} <span style="font-size:10px; color:#64748b;">(${mkLabel})</span></td>
+                <td style="padding:8px 10px; border-bottom:1px solid #e2e8f0; text-align:right; font-weight:700; color:#0f172a;">${formatCurrency(it.item_total)}</td>
+            </tr>`;
+    }).join('');
+
+    const paymentsRowsHtml = (order.payments || []).length > 0
+        ? order.payments.map((p, i) => `
+            <tr>
+                <td style="padding:6px 10px; border-bottom:1px solid #f1f5f9;">${i + 1}</td>
+                <td style="padding:6px 10px; border-bottom:1px solid #f1f5f9;">${fmtDate(p.date)}</td>
+                <td style="padding:6px 10px; border-bottom:1px solid #f1f5f9;">${escapeOrderHtml(p.mode)}</td>
+                <td style="padding:6px 10px; border-bottom:1px solid #f1f5f9; color:#64748b;">${escapeOrderHtml(p.note || 'Advance / Kist')}</td>
+                <td style="padding:6px 10px; border-bottom:1px solid #f1f5f9; text-align:right; font-weight:700; color:#059669;">+ ${formatCurrency(p.amount)}</td>
+            </tr>`).join('')
+        : '<tr><td colspan="5" style="padding:10px; text-align:center; color:#64748b;">No advance payment recorded yet.</td></tr>';
+
+    const subject = latestPayment
+        ? `💰 Order Payment Receipt (+${formatCurrency(latestPayment.amount)}) | ${order.order_no} - LJS Jewellers`
+        : `💍 ${order.order_title || 'Shaadi / Advance Order'} Receipt (${order.order_no}) - LJS Jewellers`;
+
+    const paymentHighlightHtml = latestPayment ? `
+        <div style="background:#ecfdf5; border:1.5px solid #10b981; border-radius:10px; padding:14px 16px; margin-bottom:18px;">
+            <div style="font-size:12px; font-weight:800; color:#065f46; text-transform:uppercase; letter-spacing:0.5px;">✅ Naya Jama Receipt Recorded</div>
+            <div style="font-size:20px; font-weight:800; color:#047857; margin-top:4px;">+ ${formatCurrency(latestPayment.amount)} Jama Hua</div>
+            <div style="font-size:12px; color:#065f46; margin-top:2px;">Date: ${fmtDate(latestPayment.date)} • Mode: ${escapeOrderHtml(latestPayment.mode)}${latestPayment.note ? ` • Note: ${escapeOrderHtml(latestPayment.note)}` : ''}</div>
+        </div>` : '';
+
+    const html = `
+    <!DOCTYPE html>
+    <html>
+    <body style="font-family: Arial, sans-serif; background:#f8fafc; margin:0; padding:20px; color:#0f172a;">
+      <div style="max-width:720px; margin:0 auto; background:#ffffff; border-radius:12px; overflow:hidden; border:1.5px solid #d4af37; box-shadow:0 10px 25px rgba(15,23,42,0.08);">
+        <div style="background:linear-gradient(135deg, #0f172a 0%, #1e293b 100%); padding:22px 24px; text-align:center; border-bottom:3px solid #d4af37;">
+          <h1 style="margin:0; color:#f59e0b; font-size:22px; letter-spacing:1.2px;">LAXMI NARAYAN JEWELLERS (LJS)</h1>
+          <p style="margin:4px 0 0; color:#cbd5e1; font-size:12px;">Near PNB (Main Market), Kumher, Deeg (Raj.) • +91 92169 53892 / +91 94147 13892</p>
+          <div style="display:inline-block; margin-top:10px; background:rgba(212,175,55,0.2); border:1px solid #d4af37; color:#fef3c7; padding:4px 14px; border-radius:999px; font-size:12px; font-weight:700;">
+            ${escapeOrderHtml(order.order_title || 'SHAADI / ADVANCE ORDER BILL')} • ${escapeOrderHtml(order.order_no)}
+          </div>
+        </div>
+
+        <div style="padding:22px 24px;">
+          ${paymentHighlightHtml}
+
+          <table style="width:100%; border-collapse:collapse; margin-bottom:16px; background:#fffdf7; border:1px solid #eadfcd; border-radius:8px;">
+            <tr>
+              <td style="padding:12px; width:50%; vertical-align:top; font-size:13px;">
+                <div style="font-size:11px; color:#92400e; font-weight:700; text-transform:uppercase;">Customer Details</div>
+                <div style="font-size:16px; font-weight:800; color:#0f172a; margin-top:3px;">${escapeOrderHtml(order.customer_name)}</div>
+                <div style="color:#334155;">📱 ${escapeOrderHtml(order.customer_phone)}</div>
+                ${order.customer_address ? `<div style="color:#64748b; font-size:12px;">📍 ${escapeOrderHtml(order.customer_address)}</div>` : ''}
+              </td>
+              <td style="padding:12px; width:50%; vertical-align:top; font-size:13px; border-left:1px dashed #eadfcd;">
+                <div style="font-size:11px; color:#92400e; font-weight:700; text-transform:uppercase;">Order & Delivery Schedule</div>
+                <div style="margin-top:4px;">Order Date: <strong>${fmtDate(order.order_date)}</strong></div>
+                <div style="margin-top:3px; color:#b45309;">📅 Delivery Date (Kab Le Jana Hai): <strong>${fmtDate(order.delivery_date)}</strong></div>
+                <div style="margin-top:3px;">Status: <strong>${escapeOrderHtml(order.status)}</strong></div>
+              </td>
+            </tr>
+          </table>
+
+          <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:10px 14px; margin-bottom:16px; font-size:12px; color:#78350f;">
+            <strong>${order.rate_locked ? '🔒 FIXED / LOCKED SARFA RATES (On Booking):' : '📊 BOOKING REFERENCE RATES:'}</strong>
+            &nbsp; 24K Gold: <strong>${formatCurrency(order.fixed_gold_rate_24k)}/10g</strong>
+            &nbsp;|&nbsp; 22K Gold: <strong>${formatCurrency(order.fixed_gold_rate_22k)}/10g</strong> (${formatCurrency(order.fixed_gold_rate_pg)}/g)
+            &nbsp;|&nbsp; Silver: <strong>${formatCurrency(order.fixed_silver_rate_kg)}/kg</strong> (${formatCurrency(order.fixed_silver_rate_pg)}/g)
+          </div>
+
+          <h3 style="margin:0 0 8px; font-size:14px; color:#0f172a;">💍 Ordered Jewellery Details</h3>
+          <div style="overflow-x:auto; margin-bottom:16px;">
+            <table style="width:100%; border-collapse:collapse; font-size:12px; border:1px solid #e2e8f0;">
+              <thead>
+                <tr style="background:#f8fafc; color:#334155;">
+                  <th style="padding:8px 10px; text-align:left; border-bottom:1.5px solid #cbd5e1;">#</th>
+                  <th style="padding:8px 10px; text-align:left; border-bottom:1.5px solid #cbd5e1;">Item</th>
+                  <th style="padding:8px 10px; text-align:left; border-bottom:1.5px solid #cbd5e1;">Purity</th>
+                  <th style="padding:8px 10px; text-align:right; border-bottom:1.5px solid #cbd5e1;">Approx Wt</th>
+                  <th style="padding:8px 10px; text-align:right; border-bottom:1.5px solid #cbd5e1;">Rate/g</th>
+                  <th style="padding:8px 10px; text-align:right; border-bottom:1.5px solid #cbd5e1;">Making</th>
+                  <th style="padding:8px 10px; text-align:right; border-bottom:1.5px solid #cbd5e1;">Total</th>
+                </tr>
+              </thead>
+              <tbody>${itemsRowsHtml}</tbody>
+            </table>
+          </div>
+
+          <table style="width:100%; border-collapse:collapse; margin-bottom:18px; font-size:13px;">
+            <tr>
+              <td style="padding:10px 14px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px;">
+                <div style="font-size:11px; color:#64748b; font-weight:700;">TOTAL ORDER BILL</div>
+                <div style="font-size:18px; font-weight:800; color:#0f172a;">${formatCurrency(order.total_amount)}</div>
+                ${order.include_gst ? `<div style="font-size:11px; color:#059669;">(Incl. 3% GST: ${formatCurrency(order.gst_amount)})</div>` : ''}
+              </td>
+              <td style="width:10px;"></td>
+              <td style="padding:10px 14px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px;">
+                <div style="font-size:11px; color:#166534; font-weight:700;">TOTAL JAMA (PAID)</div>
+                <div style="font-size:18px; font-weight:800; color:#15803d;">${formatCurrency(order.total_paid)}</div>
+              </td>
+              <td style="width:10px;"></td>
+              <td style="padding:10px 14px; background:#fff7ed; border:1px solid #fed7aa; border-radius:8px;">
+                <div style="font-size:11px; color:#9a3412; font-weight:700;">BAKI UDHAR (BALANCE)</div>
+                <div style="font-size:18px; font-weight:800; color:#c2410c;">${formatCurrency(order.balance_due)}</div>
+              </td>
+            </tr>
+          </table>
+
+          <h3 style="margin:0 0 8px; font-size:14px; color:#0f172a;">📜 Advance & Installment Payment History (Jama Hisab)</h3>
+          <table style="width:100%; border-collapse:collapse; font-size:12px; border:1px solid #e2e8f0; margin-bottom:14px;">
+            <thead>
+              <tr style="background:#f8fafc; color:#334155;">
+                <th style="padding:6px 10px; text-align:left; border-bottom:1px solid #cbd5e1;">#</th>
+                <th style="padding:6px 10px; text-align:left; border-bottom:1px solid #cbd5e1;">Date</th>
+                <th style="padding:6px 10px; text-align:left; border-bottom:1px solid #cbd5e1;">Mode</th>
+                <th style="padding:6px 10px; text-align:left; border-bottom:1px solid #cbd5e1;">Details</th>
+                <th style="padding:6px 10px; text-align:right; border-bottom:1px solid #cbd5e1;">Amount</th>
+              </tr>
+            </thead>
+            <tbody>${paymentsRowsHtml}</tbody>
+          </table>
+
+          ${order.notes ? `<p style="font-size:12px; color:#475569; background:#f8fafc; padding:10px; border-radius:6px; border:1px solid #e2e8f0;"><strong>Order Note:</strong> ${escapeOrderHtml(order.notes)}</p>` : ''}
+        </div>
+
+        <div style="background:#0f172a; color:#cbd5e1; text-align:center; padding:16px 20px; font-size:11px;">
+          <div style="font-weight:700; color:#f59e0b;">LJS Jewellers — Apna Order Live Dekhne Ke Liye Customer Portal Login Karein</div>
+          <div style="margin-top:4px;">🌐 https://laxminarayanjwellers.vercel.app/portal.html</div>
+        </div>
+      </div>
+    </body>
+    </html>`;
+
+    return new Promise((resolve) => {
+        transporter.sendMail({
+            from: `"LJS Jewellers Orders" <${process.env.EMAIL_USER}>`,
+            to: cleanEmail,
+            subject,
+            html
+        }, (err, info) => {
+            if (err) {
+                console.error(`[Order Email Error] ${cleanEmail}:`, err.message);
+                return resolve({ sent: false, reason: err.message });
+            }
+            console.log(`[Order Email Sent] ${order.order_no} -> ${cleanEmail} (${info.messageId})`);
+            resolve({ sent: true, messageId: info.messageId });
+        });
+    });
+}
+
+// 1. GET /api/orders - List all Shaadi / Advance Jewellery Orders
+app.get('/api/orders', async (req, res) => {
+    try {
+        const { status, search, customer_id, phone } = req.query;
+        let list = await getAllAdvanceOrders();
+
+        if (status && status !== 'all') {
+            list = list.filter(o => (o.status || '').toLowerCase() === status.toLowerCase());
+        }
+        if (customer_id) {
+            list = list.filter(o => String(o.customer_id) === String(customer_id));
+        }
+        if (phone) {
+            const pClean = phone.replace(/[^0-9]/g, '');
+            list = list.filter(o => (o.customer_phone || '').replace(/[^0-9]/g, '').includes(pClean));
+        }
+        if (search) {
+            const q = search.toLowerCase().trim();
+            list = list.filter(o =>
+                (o.order_no || '').toLowerCase().includes(q) ||
+                (o.customer_name || '').toLowerCase().includes(q) ||
+                (o.customer_phone || '').includes(q) ||
+                (o.order_title || '').toLowerCase().includes(q) ||
+                JSON.stringify(o.items || []).toLowerCase().includes(q)
+            );
+        }
+        res.json({ success: true, orders: list });
+    } catch (err) {
+        console.error('GET /api/orders error:', err);
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+// 2. GET /api/portal/orders - Customer Portal view of their own Advance Orders
+app.get('/api/portal/orders', async (req, res) => {
+    try {
+        const { phone, customer_id } = req.query;
+        if (!phone && !customer_id) {
+            return res.status(400).json({ success: false, error: 'Phone or Customer ID required.' });
+        }
+        const cleanPhone = (phone || '').replace(/[^0-9]/g, '');
+        const all = await getAllAdvanceOrders();
+        const filtered = all.filter(o => {
+            const oPhone = (o.customer_phone || '').replace(/[^0-9]/g, '');
+            const matchPhone = cleanPhone && oPhone && (oPhone === cleanPhone || oPhone.endsWith(cleanPhone) || cleanPhone.endsWith(oPhone));
+            const matchId = customer_id && o.customer_id && String(o.customer_id) === String(customer_id);
+            return matchPhone || matchId;
+        });
+        res.json({ success: true, orders: filtered });
+    } catch (err) {
+        console.error('GET /api/portal/orders error:', err);
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+// 3. POST /api/orders - Create new Shaadi / Advance Order (+ initial Jama & optional Email)
+app.post('/api/orders', async (req, res) => {
+    try {
+        const b = req.body || {};
+        if (!b.customer_name || !String(b.customer_name).trim()) {
+            return res.status(400).json({ success: false, error: 'Customer name is required.' });
+        }
+        if (!b.customer_phone || !String(b.customer_phone).trim()) {
+            return res.status(400).json({ success: false, error: 'Customer phone is required.' });
+        }
+        if (!Array.isArray(b.items) || b.items.length === 0) {
+            return res.status(400).json({ success: false, error: 'At least one jewellery item is required.' });
+        }
+
+        const existingOrders = await getAllAdvanceOrders();
+        const maxId = existingOrders.reduce((m, o) => Math.max(m, Number(o.id) || 0), 0);
+        const nextId = maxId + 1;
+        const orderDate = b.order_date || new Date().toISOString().split('T')[0];
+        const yr = new Date(orderDate).getFullYear() || new Date().getFullYear();
+        const orderNo = `LJS-ORD-${yr}-${String(nextId).padStart(4, '0')}`;
+
+        // Match customer_id & email from customers table if not explicitly provided
+        let resolvedCustomerId = b.customer_id ? parseInt(b.customer_id, 10) : null;
+        let resolvedEmail = (b.customer_email || '').trim();
+        const cleanPhone = String(b.customer_phone).replace(/[^0-9]/g, '');
+        try {
+            const custRows = await dbAllPromise(`SELECT id, phone, email FROM customers ORDER BY id DESC`, []);
+            const matched = custRows.find(c => {
+                if (resolvedCustomerId && String(c.id) === String(resolvedCustomerId)) return true;
+                const cp = (c.phone || '').replace(/[^0-9]/g, '');
+                return cleanPhone && cp && (cp === cleanPhone || cp.endsWith(cleanPhone) || cleanPhone.endsWith(cp));
+            });
+            if (matched) {
+                if (!resolvedCustomerId) resolvedCustomerId = matched.id;
+                if (!resolvedEmail && matched.email && matched.email !== 'N/A') resolvedEmail = matched.email;
+            }
+        } catch (e) {}
+
+        const initialPaid = Math.max(0, Math.round(parseFloat(b.initial_paid || 0) || 0));
+        const payments = [];
+        if (initialPaid > 0) {
+            payments.push({
+                id: `PAY-${Date.now()}-1`,
+                amount: initialPaid,
+                date: orderDate,
+                mode: String(b.payment_mode || 'Cash').trim(),
+                note: String(b.advance_note || 'Booking Advance (Jama)').trim(),
+                created_at: new Date().toISOString()
+            });
+        }
+
+        const newOrder = await saveAdvanceOrderRecord({
+            id: nextId,
+            order_no: orderNo,
+            customer_id: resolvedCustomerId,
+            customer_name: String(b.customer_name).trim(),
+            customer_phone: String(b.customer_phone).trim(),
+            customer_email: resolvedEmail,
+            customer_address: String(b.customer_address || '').trim(),
+            order_title: String(b.order_title || 'Shaadi Jewellery Order').trim(),
+            order_date: orderDate,
+            delivery_date: b.delivery_date || '',
+            rate_locked: b.rate_locked !== false,
+            fixed_gold_rate_24k: Math.round(parseFloat(b.fixed_gold_rate_24k || 0) || 0),
+            fixed_gold_rate_22k: Math.round(parseFloat(b.fixed_gold_rate_22k || 0) || 0),
+            fixed_gold_rate_pg: Math.round(parseFloat(b.fixed_gold_rate_pg || 0) || 0),
+            fixed_silver_rate_kg: Math.round(parseFloat(b.fixed_silver_rate_kg || 0) || 0),
+            fixed_silver_rate_pg: Math.round(parseFloat(b.fixed_silver_rate_pg || 0) || 0),
+            items: b.items,
+            discount: b.discount || 0,
+            include_gst: Boolean(b.include_gst),
+            status: String(b.status || 'Booked / In Making').trim(),
+            notes: String(b.notes || '').trim(),
+            payments,
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString()
+        });
+
+        let emailResult = { sent: false, reason: 'Skipped by user' };
+        if (b.send_email !== false) {
+            emailResult = await sendOrderReceiptEmail(newOrder, payments[0] || null);
+        }
+
+        res.json({
+            success: true,
+            order: newOrder,
+            emailSent: emailResult.sent,
+            emailReason: emailResult.reason || null,
+            message: `Order ${newOrder.order_no} saved successfully!`
+        });
+    } catch (err) {
+        console.error('POST /api/orders error:', err);
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+// 4. PUT /api/orders/:id - Update Order details / status / delivery date / items
+app.put('/api/orders/:id', async (req, res) => {
+    try {
+        const existing = await getAdvanceOrderById(req.params.id);
+        if (!existing) return res.status(404).json({ success: false, error: 'Order not found.' });
+
+        const b = req.body || {};
+        const merged = Object.assign({}, existing, {
+            customer_name: b.customer_name !== undefined ? String(b.customer_name).trim() : existing.customer_name,
+            customer_phone: b.customer_phone !== undefined ? String(b.customer_phone).trim() : existing.customer_phone,
+            customer_email: b.customer_email !== undefined ? String(b.customer_email).trim() : existing.customer_email,
+            customer_address: b.customer_address !== undefined ? String(b.customer_address).trim() : existing.customer_address,
+            order_title: b.order_title !== undefined ? String(b.order_title).trim() : existing.order_title,
+            order_date: b.order_date !== undefined ? b.order_date : existing.order_date,
+            delivery_date: b.delivery_date !== undefined ? b.delivery_date : existing.delivery_date,
+            rate_locked: b.rate_locked !== undefined ? Boolean(b.rate_locked) : existing.rate_locked,
+            fixed_gold_rate_24k: b.fixed_gold_rate_24k !== undefined ? Math.round(parseFloat(b.fixed_gold_rate_24k) || 0) : existing.fixed_gold_rate_24k,
+            fixed_gold_rate_22k: b.fixed_gold_rate_22k !== undefined ? Math.round(parseFloat(b.fixed_gold_rate_22k) || 0) : existing.fixed_gold_rate_22k,
+            fixed_gold_rate_pg: b.fixed_gold_rate_pg !== undefined ? Math.round(parseFloat(b.fixed_gold_rate_pg) || 0) : existing.fixed_gold_rate_pg,
+            fixed_silver_rate_kg: b.fixed_silver_rate_kg !== undefined ? Math.round(parseFloat(b.fixed_silver_rate_kg) || 0) : existing.fixed_silver_rate_kg,
+            fixed_silver_rate_pg: b.fixed_silver_rate_pg !== undefined ? Math.round(parseFloat(b.fixed_silver_rate_pg) || 0) : existing.fixed_silver_rate_pg,
+            items: Array.isArray(b.items) ? b.items : existing.items,
+            discount: b.discount !== undefined ? b.discount : existing.discount,
+            include_gst: b.include_gst !== undefined ? Boolean(b.include_gst) : existing.include_gst,
+            status: b.status !== undefined ? String(b.status).trim() : existing.status,
+            notes: b.notes !== undefined ? String(b.notes).trim() : existing.notes,
+            updated_at: new Date().toISOString()
+        });
+
+        const saved = await saveAdvanceOrderRecord(merged);
+        let emailResult = { sent: false };
+        if (b.send_email) {
+            emailResult = await sendOrderReceiptEmail(saved, null);
+        }
+        res.json({ success: true, order: saved, emailSent: emailResult.sent });
+    } catch (err) {
+        console.error('PUT /api/orders/:id error:', err);
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+// 5. POST /api/orders/:id/payments - Add mid-way (beech-beech) Jama payment to Order
+app.post('/api/orders/:id/payments', async (req, res) => {
+    try {
+        const existing = await getAdvanceOrderById(req.params.id);
+        if (!existing) return res.status(404).json({ success: false, error: 'Order not found.' });
+
+        const b = req.body || {};
+        const amount = Math.round(parseFloat(b.amount || 0) || 0);
+        if (amount <= 0) return res.status(400).json({ success: false, error: 'Valid payment amount (> 0) is required.' });
+
+        const newPayment = {
+            id: `PAY-${Date.now()}`,
+            amount,
+            date: b.date || new Date().toISOString().split('T')[0],
+            mode: String(b.mode || 'Cash').trim(),
+            note: String(b.note || 'Installment (Beech Mein Jama)').trim(),
+            created_at: new Date().toISOString()
+        };
+
+        const payments = [...(existing.payments || []), newPayment];
+        const saved = await saveAdvanceOrderRecord(Object.assign({}, existing, {
+            payments,
+            updated_at: new Date().toISOString()
+        }));
+
+        let emailResult = { sent: false, reason: 'Skipped' };
+        if (b.send_email !== false) {
+            emailResult = await sendOrderReceiptEmail(saved, newPayment);
+        }
+
+        res.json({
+            success: true,
+            order: saved,
+            payment: newPayment,
+            emailSent: emailResult.sent,
+            emailReason: emailResult.reason || null,
+            message: `₹${amount.toLocaleString('en-IN')} payment recorded successfully!`
+        });
+    } catch (err) {
+        console.error('POST /api/orders/:id/payments error:', err);
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+// 6. DELETE /api/orders/:id/payments/:payId - Remove a payment entry & recalculate
+app.delete('/api/orders/:id/payments/:payId', async (req, res) => {
+    try {
+        const existing = await getAdvanceOrderById(req.params.id);
+        if (!existing) return res.status(404).json({ success: false, error: 'Order not found.' });
+
+        const filtered = (existing.payments || []).filter(p => String(p.id) !== String(req.params.payId));
+        const saved = await saveAdvanceOrderRecord(Object.assign({}, existing, {
+            payments: filtered,
+            updated_at: new Date().toISOString()
+        }));
+        res.json({ success: true, order: saved });
+    } catch (err) {
+        console.error('DELETE payment error:', err);
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+// 7. POST /api/orders/:id/email - Manually send/resend Order Receipt Bill to Customer Email
+app.post('/api/orders/:id/email', async (req, res) => {
+    try {
+        const existing = await getAdvanceOrderById(req.params.id);
+        if (!existing) return res.status(404).json({ success: false, error: 'Order not found.' });
+        if (req.body && req.body.email) {
+            existing.customer_email = String(req.body.email).trim();
+            await saveAdvanceOrderRecord(existing);
+        }
+        const result = await sendOrderReceiptEmail(existing, null);
+        if (!result.sent) {
+            return res.status(400).json({ success: false, error: result.reason || 'Failed to send email.' });
+        }
+        res.json({ success: true, message: `Order receipt emailed to ${existing.customer_email}` });
+    } catch (err) {
+        console.error('POST /api/orders/:id/email error:', err);
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+// 8. DELETE /api/orders/:id - Delete an Order
+app.delete('/api/orders/:id', async (req, res) => {
+    try {
+        await dbRunPromise(`DELETE FROM settings WHERE key = ?`, [orderStorageKey(req.params.id)]);
+        res.json({ success: true, message: 'Order deleted successfully.' });
+    } catch (err) {
+        console.error('DELETE /api/orders/:id error:', err);
+        res.status(500).json({ success: false, error: err.message });
+    }
 });
 
 // ============================================
