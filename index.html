@@ -1780,9 +1780,208 @@
                 color: #0f172a !important;
             }
         }
+
+        /* ========================================================
+           3D SHOWROOM OPENING INTRO & 3D INTERACTIVE EFFECTS
+           ======================================================== */
+        .ljs-3d-intro {
+            position: fixed;
+            inset: 0;
+            z-index: 999999;
+            perspective: 1600px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, #1e293b 0%, #090e1a 100%);
+            transition: opacity 0.55s ease, visibility 0.55s ease;
+        }
+        .ljs-3d-intro.is-hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .ljs-3d-door {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 50.5%;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #090e1a 100%);
+            transform-style: preserve-3d;
+            transition: transform 0.95s cubic-bezier(0.77, 0, 0.175, 1);
+            box-shadow: inset 0 0 60px rgba(212, 175, 55, 0.14);
+        }
+        .ljs-3d-door-left {
+            left: 0;
+            transform-origin: left center;
+            border-right: 2px solid rgba(212, 175, 55, 0.65);
+        }
+        .ljs-3d-door-right {
+            right: 0;
+            transform-origin: right center;
+            border-left: 2px solid rgba(212, 175, 55, 0.65);
+        }
+        .ljs-3d-intro.doors-open .ljs-3d-door-left {
+            transform: rotateY(-108deg);
+        }
+        .ljs-3d-intro.doors-open .ljs-3d-door-right {
+            transform: rotateY(108deg);
+        }
+        .ljs-3d-stage {
+            position: relative;
+            z-index: 3;
+            text-align: center;
+            transform-style: preserve-3d;
+            transition: transform 0.7s ease, opacity 0.5s ease;
+            padding: 1.5rem;
+        }
+        .ljs-3d-intro.doors-open .ljs-3d-stage {
+            transform: translateZ(160px) scale(1.12);
+            opacity: 0;
+        }
+        .ljs-3d-coin-wrap {
+            width: 118px;
+            height: 118px;
+            margin: 0 auto 1.4rem;
+            perspective: 900px;
+        }
+        .ljs-3d-coin {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: ljsCoinEntrance 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes ljsCoinEntrance {
+            0% { transform: translateZ(-280px) rotateY(-540deg) rotateX(28deg) scale(0.45); }
+            65% { transform: translateZ(24px) rotateY(20deg) rotateX(8deg) scale(1.06); }
+            100% { transform: translateZ(0px) rotateY(0deg) rotateX(0deg) scale(1); }
+        }
+        .ljs-3d-coin-face {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at 30% 25%, #fef08a 0%, #f59e0b 45%, #b45309 85%, #78350f 100%);
+            border: 4px solid #fef3c7;
+            box-shadow: 0 0 42px rgba(245, 158, 11, 0.65), inset 0 0 18px rgba(120, 53, 15, 0.45);
+            color: #451a03;
+            font-family: var(--font-serif);
+        }
+        .ljs-3d-coin-back {
+            transform: rotateY(180deg);
+        }
+        .ljs-3d-coin-rim {
+            position: absolute;
+            inset: 2px;
+            border-radius: 50%;
+            border: 3px dashed rgba(254, 243, 199, 0.55);
+            pointer-events: none;
+        }
+        .ljs-3d-brand-title {
+            font-family: var(--font-serif);
+            font-size: clamp(1.8rem, 4.5vw, 3rem);
+            font-weight: 900;
+            letter-spacing: 3px;
+            background: linear-gradient(135deg, #fef3c7 0%, #fbbf24 45%, #d97706 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+            animation: ljsTitleRise 0.85s ease-out both;
+        }
+        .ljs-3d-brand-sub {
+            color: #cbd5e1;
+            font-size: 0.88rem;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            margin-top: 0.45rem;
+            font-weight: 700;
+            animation: ljsTitleRise 1s ease-out 0.15s both;
+        }
+        @keyframes ljsTitleRise {
+            from { opacity: 0; transform: translateY(20px) translateZ(-40px); }
+            to { opacity: 1; transform: translateY(0) translateZ(0); }
+        }
+        .ljs-3d-skip {
+            position: absolute;
+            top: 1.25rem;
+            right: 1.25rem;
+            z-index: 5;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(212, 175, 55, 0.5);
+            color: #fef3c7;
+            padding: 0.42rem 0.95rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+        }
+        .ljs-3d-skip:hover {
+            background: rgba(212, 175, 55, 0.25);
+        }
+
+        /* Hero Interactive 3D Coin & 3D Tilt Cards */
+        .hero-3d-emblem-wrap {
+            width: 82px;
+            height: 82px;
+            margin: 0 auto 1rem;
+            perspective: 700px;
+            cursor: grab;
+        }
+        .hero-3d-emblem {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: heroCoinSpin 9s linear infinite;
+            transition: transform 0.18s ease-out;
+        }
+        .hero-3d-emblem-wrap:hover .hero-3d-emblem {
+            animation-play-state: paused;
+        }
+        @keyframes heroCoinSpin {
+            0% { transform: rotateY(0deg) rotateX(8deg); }
+            50% { transform: rotateY(180deg) rotateX(-8deg); }
+            100% { transform: rotateY(360deg) rotateX(8deg); }
+        }
+        .tilt-3d-card {
+            transform-style: preserve-3d;
+            transition: transform 0.22s ease-out, box-shadow 0.25s ease;
+            will-change: transform;
+        }
     </style>
 </head>
 <body>
+    <!-- Royal 3D Showroom Opening Intro -->
+    <div id="ljs3dIntro" class="ljs-3d-intro" aria-hidden="true" style="display: none;">
+        <div class="ljs-3d-door ljs-3d-door-left"></div>
+        <div class="ljs-3d-door ljs-3d-door-right"></div>
+        <button type="button" class="ljs-3d-skip" id="ljs3dSkipBtn">Skip →</button>
+        <div class="ljs-3d-stage">
+            <div class="ljs-3d-coin-wrap">
+                <div class="ljs-3d-coin">
+                    <div class="ljs-3d-coin-face">
+                        <div class="ljs-3d-coin-rim"></div>
+                        <div style="font-size: 1.6rem; line-height: 1;">💎</div>
+                        <div style="font-size: 1.15rem; font-weight: 900; letter-spacing: 1px;">LJS</div>
+                        <div style="font-size: 0.62rem; font-weight: 800; letter-spacing: 1.5px;">916 HALLMARK</div>
+                    </div>
+                    <div class="ljs-3d-coin-face ljs-3d-coin-back">
+                        <div class="ljs-3d-coin-rim"></div>
+                        <div style="font-size: 1.4rem;">👑</div>
+                        <div style="font-size: 0.85rem; font-weight: 900;">KUMHER</div>
+                    </div>
+                </div>
+            </div>
+            <div class="ljs-3d-brand-title">LJS JEWELLERS</div>
+            <div class="ljs-3d-brand-sub">✨ Laxmi Narayan Jewellers • Kumher ✨</div>
+        </div>
+    </div>
 
     <!-- Ambient Glowing Blobs -->
     <div class="ambient-blob blob-1"></div>
@@ -1893,6 +2092,21 @@
         </div>
 
         <div class="container hero-content">
+            <div class="hero-3d-emblem-wrap" title="LJS 916 Hallmark 3D Emblem">
+                <div class="hero-3d-emblem" id="hero3dCoin">
+                    <div class="ljs-3d-coin-face">
+                        <div class="ljs-3d-coin-rim"></div>
+                        <div style="font-size: 1.15rem; line-height: 1;">💎</div>
+                        <div style="font-size: 0.85rem; font-weight: 900;">LJS</div>
+                        <div style="font-size: 0.48rem; font-weight: 800;">916 GOLD</div>
+                    </div>
+                    <div class="ljs-3d-coin-face ljs-3d-coin-back">
+                        <div class="ljs-3d-coin-rim"></div>
+                        <div style="font-size: 1.1rem;">👑</div>
+                        <div style="font-size: 0.62rem; font-weight: 900;">TRUSTED</div>
+                    </div>
+                </div>
+            </div>
             <a href="#address-section" id="heroShopStatusBanner" class="shop-live-banner is-open">
                 <span class="shop-live-dot"></span>
                 <span id="heroShopStatusText">Showroom OPEN Today</span>
@@ -3339,6 +3553,50 @@
                 console.warn('Could not load live shop status:', err);
             }
         }
+
+        // 3D Showroom Opening Intro & 3D Tilt Cards
+        (function init3DExperience() {
+            const intro = document.getElementById('ljs3dIntro');
+            const skipBtn = document.getElementById('ljs3dSkipBtn');
+            const forceReplay = new URLSearchParams(window.location.search).get('intro') === '1';
+
+            if (intro && (forceReplay || !sessionStorage.getItem('ljs_3d_intro_seen'))) {
+                intro.style.display = 'flex';
+                sessionStorage.setItem('ljs_3d_intro_seen', '1');
+
+                const closeIntro = () => {
+                    intro.classList.add('doors-open');
+                    setTimeout(() => {
+                        intro.classList.add('is-hidden');
+                        setTimeout(() => { intro.style.display = 'none'; }, 550);
+                    }, 620);
+                };
+
+                const timer = setTimeout(closeIntro, 1550);
+                if (skipBtn) {
+                    skipBtn.addEventListener('click', () => {
+                        clearTimeout(timer);
+                        closeIntro();
+                    });
+                }
+            }
+
+            // Subtle 3D Tilt on Desktop Cards
+            if (window.matchMedia('(hover: hover)').matches) {
+                document.querySelectorAll('.rate-pill, .feature-card, .calc-card, .hours-card, .address-card-primary').forEach(card => {
+                    card.classList.add('tilt-3d-card');
+                    card.addEventListener('mousemove', (e) => {
+                        const rect = card.getBoundingClientRect();
+                        const x = (e.clientX - rect.left) / rect.width - 0.5;
+                        const y = (e.clientY - rect.top) / rect.height - 0.5;
+                        card.style.transform = `perspective(900px) rotateX(${(-y * 6).toFixed(2)}deg) rotateY(${(x * 6).toFixed(2)}deg) translateY(-3px)`;
+                    });
+                    card.addEventListener('mouseleave', () => {
+                        card.style.transform = '';
+                    });
+                });
+            }
+        })();
 
         // Initialize on load
         document.addEventListener('DOMContentLoaded', () => {
