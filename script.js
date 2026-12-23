@@ -372,29 +372,15 @@ document.addEventListener('DOMContentLoaded', () => {
                     } else if (r.type === 'RECEIVE_PAYMENT') {
                         badge = '<span class="badge" style="background:#dcfce7; color:#15803d;">💰 Receive Payment</span>';
                         desc = `Amount: <strong>₹${d.amount}</strong> | Type: ${escapeHtml(d.payment_type)}`;
-                    } else if (r.type === 'PAYMENT_REQUEST') {
-                        const isQrReq = d.request_kind === 'REQUEST_QR';
-                        badge = isQrReq
-                            ? '<span class="badge" style="background:#eff6ff; color:#1d4ed8;">📲 QR Request</span>'
-                            : '<span class="badge" style="background:#fffbeb; color:#92400e;">🏪 Shop Visit Request</span>';
-                        desc = `Item: <strong>${escapeHtml(d.description || 'Girvi')}</strong> | Amount: <strong>₹${Math.round(d.amount || 0).toLocaleString('en-IN')}</strong>` +
-                            (d.visit_time ? ` | Time: <strong>${escapeHtml(d.visit_time)}</strong>` : '') +
-                            (d.notes ? `<br><small style="color:#64748b;">Note: ${escapeHtml(d.notes)}</small>` : '');
                     }
-
-                    const waCleanPhone = (d.customer_phone || '').replace(/[^0-9]/g, '');
-                    const waReqBtn = (r.type === 'PAYMENT_REQUEST' && waCleanPhone)
-                        ? `<a href="https://wa.me/${waCleanPhone.length === 10 ? '91' + waCleanPhone : waCleanPhone}?text=${encodeURIComponent(`Namaste ${d.customer_name || ''} Ji, LJS Jewellers se aapki ₹${d.amount} payment request ke baare mein sampark kiya hai.`)}" target="_blank" class="btn-primary" style="padding: 0.4rem 0.65rem; font-size: 0.78rem; background: #25D366; color:#fff; text-decoration:none; width:auto; margin-right:0.25rem; display:inline-block;">💬 WA</a>`
-                        : '';
-                    const approveLabel = r.type === 'PAYMENT_REQUEST' ? '✅ Done' : '✅ Approve';
 
                     return `
                     <tr>
                         <td style="vertical-align: top;"><small>${formatDate(r.created_at)}</small><br><strong>${escapeHtml(r.staff_name || 'Staff')}</strong></td>
                         <td style="vertical-align: top;">${badge}</td>
                         <td style="vertical-align: top; font-size:0.9rem;">${desc}</td>
-                        <td style="vertical-align: top; text-align: right; min-width: 170px;">
-                            ${waReqBtn}<button class="btn-approve btn-primary" data-id="${r.id}" style="padding: 0.4rem 0.75rem; font-size: 0.8rem; background: var(--success); width: auto;">${approveLabel}</button>
+                        <td style="vertical-align: top; text-align: right; min-width: 140px;">
+                            <button class="btn-approve btn-primary" data-id="${r.id}" style="padding: 0.4rem 0.75rem; font-size: 0.8rem; background: var(--success); width: auto;">✅ Approve</button>
                             <button class="btn-reject btn-primary" data-id="${r.id}" style="padding: 0.4rem 0.75rem; font-size: 0.8rem; background: var(--error); width: auto; margin-left: 0.3rem;">❌ Reject</button>
                         </td>
                     </tr>
@@ -1296,7 +1282,18 @@ document.addEventListener('DOMContentLoaded', () => {
                         togglePayBtn.style.borderColor = wantAllow ? '#86efac' : '#fecaca';
                         togglePayBtn.textContent = wantAllow ? '📲 Online Pay: ON' : '🔒 Online Pay: OFF';
                         if (wantAllow && resData.settings.mode === 'off') {
-                            alert(`✅ ${customer.name} Trusted list mein add ho gaye!\n\n💡 Yaad rakhein: Abhi Global Online Pay "OFF (Request Only)" par hai. Inhe allow karne ke liye upar "Pay: Request Only" dabakar "🟡 Trusted Customers Only" select karein.`);
+                            if (confirm(`✅ ${customer.name} ko Online Pay list mein add kar diya gaya hai!\n\nAbhi Global Mode "🔴 OFF (Sabke Liye Band)" par hai. Kya aap Global Mode ko "🟡 Trusted Customers Only" par ON karna chahte hain taaki ${customer.name} online pay kar sakein?`)) {
+                                const mRes = await fetch('/api/online-pay-settings', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ mode: 'trusted' })
+                                });
+                                const mData = await mRes.json();
+                                if (mRes.ok && mData.success) {
+                                    window.onlinePaySettings = mData.settings;
+                                    if (typeof renderOnlinePayHeaderPill === 'function') renderOnlinePayHeaderPill();
+                                }
+                            }
                         }
                     } catch (err) {
                         alert('❌ Failed to update customer online pay access.');
@@ -4310,7 +4307,7 @@ _Thank you for choosing LJS Jewellers_`
                 openOnlinePayControlBtn.textContent = `🟡 Pay: Trusted (${(s.trusted_customer_ids || []).length})`;
             } else {
                 openOnlinePayControlBtn.classList.add('mode-off');
-                openOnlinePayControlBtn.textContent = '🔴 Pay: Request Only';
+                openOnlinePayControlBtn.textContent = '🔴 Online Pay: OFF';
             }
         }
         if (trustedCountSummary) {
@@ -4386,7 +4383,7 @@ _Thank you for choosing LJS Jewellers_`
                 window.onlinePaySettings = data.settings;
                 renderOnlinePayHeaderPill();
                 if (onlinePayControlModal) onlinePayControlModal.style.display = 'none';
-                const label = draftOnlineMode === 'all' ? '🟢 Sabke Liye ON' : (draftOnlineMode === 'trusted' ? '🟡 Trusted Customers Only' : '🔴 OFF (Request Only Mode)');
+                const label = draftOnlineMode === 'all' ? '🟢 Sabke Liye ON' : (draftOnlineMode === 'trusted' ? '🟡 Trusted Customers Only' : '🔴 OFF (Sabke Liye Band)');
                 alert(`✅ Online Payment Mode Updated: ${label}`);
             } catch (err) {
                 alert('❌ Failed to save online payment settings.');

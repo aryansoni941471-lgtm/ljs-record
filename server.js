@@ -1529,9 +1529,6 @@ app.post('/api/admin/approve/:id', (req, res) => {
                     );
                 }
             );
-        } else if (row.type === 'PAYMENT_REQUEST') {
-            db.run("UPDATE pending_approvals SET status = 'Approved' WHERE id = ?", [id]);
-            res.json({ message: 'Customer payment request marked as handled!' });
         } else {
             db.run("UPDATE pending_approvals SET status = 'Approved' WHERE id = ?", [id]);
             res.json({ message: 'Approved successfully!' });
@@ -3517,7 +3514,7 @@ app.post('/api/customers/:id/online-pay', async (req, res) => {
     }
 });
 
-// GET /api/portal/online-pay-access?customer_id=10 (Checks whether customer sees QR/Gateway or Request Mode)
+// GET /api/portal/online-pay-access?customer_id=10 (Checks whether customer is allowed to pay online)
 app.get('/api/portal/online-pay-access', async (req, res) => {
     const cid = req.query.customer_id ? Number(req.query.customer_id) : null;
     const settings = await getOnlinePaySettings();
@@ -3529,78 +3526,6 @@ app.get('/api/portal/online-pay-access', async (req, res) => {
         max_online_amount: settings.max_online_amount || 0,
         upi_id: allowed ? settings.upi_id : null
     });
-});
-
-// POST /api/payments/request-slot - Customer Request Mode (Shop Cash Visit OR Request Online QR)
-app.post('/api/payments/request-slot', async (req, res) => {
-    try {
-        const {
-            pawn_id,
-            customer_id,
-            customer_name,
-            customer_phone,
-            description,
-            amount,
-            request_kind = 'CASH_VISIT', // 'CASH_VISIT' | 'REQUEST_QR'
-            visit_time = '',
-            notes = ''
-        } = req.body || {};
-
-        if (!pawn_id || !amount || parseFloat(amount) <= 0) {
-            return res.status(400).json({ success: false, error: 'Valid item aur amount daalna zaroori hai.' });
-        }
-
-        const kindLabel = request_kind === 'REQUEST_QR'
-            ? '📲 Request Online QR / UPI'
-            : '🏪 Shop Cash Visit Appointment';
-        const dataJson = JSON.stringify({
-            pawn_id: parseInt(pawn_id, 10),
-            customer_id: customer_id ? parseInt(customer_id, 10) : null,
-            customer_name: customer_name || 'Customer',
-            customer_phone: customer_phone || '',
-            description: description || 'Girvi Payment',
-            amount: Math.round(parseFloat(amount)),
-            request_kind,
-            visit_time: String(visit_time || '').trim(),
-            notes: String(notes || '').trim()
-        });
-
-        const staffName = `${customer_name || 'Customer'} (${customer_phone || 'Portal'})`;
-        const createdAt = new Date().toISOString();
-
-        await dbRunPromise(
-            `INSERT INTO pending_approvals (type, staff_name, data_json, status, created_at) VALUES (?, ?, ?, 'Pending', ?)`,
-            ['PAYMENT_REQUEST', staffName, dataJson, createdAt]
-        );
-
-        if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
-            transporter.sendMail({
-                from: `"LJS Portal Request" <${process.env.EMAIL_USER}>`,
-                to: process.env.EMAIL_USER,
-                subject: `${kindLabel} • ₹${Math.round(parseFloat(amount)).toLocaleString('en-IN')} from ${customer_name || 'Customer'}`,
-                html: `
-                    <div style="font-family:Arial,sans-serif; max-width:540px; border:1.5px solid #d4af37; border-radius:10px; padding:18px;">
-                        <h3 style="margin:0 0 8px; color:#0f172a;">${kindLabel}</h3>
-                        <p style="margin:4px 0;"><strong>Customer:</strong> ${escapeOrderHtml(customer_name || 'Customer')} (${escapeOrderHtml(customer_phone || '-')})</p>
-                        <p style="margin:4px 0;"><strong>Item:</strong> ${escapeOrderHtml(description || 'Girvi Record')}</p>
-                        <p style="margin:4px 0;"><strong>Amount:</strong> ₹${Math.round(parseFloat(amount)).toLocaleString('en-IN')}</p>
-                        ${visit_time ? `<p style="margin:4px 0;"><strong>Time / Schedule:</strong> ${escapeOrderHtml(visit_time)}</p>` : ''}
-                        ${notes ? `<p style="margin:4px 0;"><strong>Note:</strong> ${escapeOrderHtml(notes)}</p>` : ''}
-                        <p style="margin-top:12px; font-size:12px; color:#64748b;">Admin Dashboard → Pending Approvals mein jaakar action lein.</p>
-                    </div>`
-            }, () => {});
-        }
-
-        res.json({
-            success: true,
-            message: request_kind === 'REQUEST_QR'
-                ? '✅ Aapki Online QR request dukandar ke paas pahunch gayi hai! Shopkeeper aapko WhatsApp/Call par payment details bhejenge.'
-                : '✅ Aapki Shop Visit request record ho gayi hai! Dukan par aakar cash jama kara dein.'
-        });
-    } catch (err) {
-        console.error('Error in /api/payments/request-slot:', err);
-        res.status(500).json({ success: false, error: 'Failed to submit request.' });
-    }
 });
 
 // -------------------------------------------------------------
@@ -3618,10 +3543,10 @@ app.post('/api/payments/submit-utr', async (req, res) => {
     const settings = await getOnlinePaySettings();
     const numAmt = parseFloat(amount || 0);
     if (!isCustomerOnlinePayAllowed(settings, customer_id)) {
-        return res.status(403).json({ error: 'Direct Online Payment abhi band hai. Kripya Shop Visit ya QR Request option use karein.' });
+        return res.status(403).json({ error: 'Online Payment abhi shopkeeper dwara band hai.' });
     }
     if (settings.max_online_amount > 0 && numAmt > settings.max_online_amount) {
-        return res.status(403).json({ error: `Online payment max limit ₹${settings.max_online_amount.toLocaleString('en-IN')} hai. Isse zyada ke liye dukan par cash jama karein.` });
+        return res.status(403).json({ error: `Online payment max limit ₹${settings.max_online_amount.toLocaleString('en-IN')} hai. Isse zyada ke liye dukan par jama karein.` });
     }
 
     const cleanUtr = String(utr_number).trim();
@@ -3666,7 +3591,7 @@ app.post('/api/phonepe/initiate-payment', async (req, res) => {
 
         const settings = await getOnlinePaySettings();
         if (!isCustomerOnlinePayAllowed(settings, customer_id)) {
-            return res.status(403).json({ error: 'Direct Online Payment abhi band hai. Kripya Shop Visit ya QR Request option use karein.' });
+            return res.status(403).json({ error: 'Online Payment abhi shopkeeper dwara band hai.' });
         }
         if (settings.max_online_amount > 0 && numAmount > settings.max_online_amount) {
             return res.status(403).json({ error: `Online payment max limit ₹${settings.max_online_amount.toLocaleString('en-IN')} hai.` });

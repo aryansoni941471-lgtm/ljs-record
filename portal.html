@@ -2235,43 +2235,13 @@
                     </div>
                 </div>
 
-                <!-- REQUEST ONLY SECTION (Shown when Direct Online Pay is OFF / Over Limit) -->
-                <div id="requestOnlyPaySection" style="display: none; background:#fffdf7; border:1.5px solid #eadfcd; padding:1rem; border-radius:1rem; margin-bottom:1.25rem;">
-                    <div style="font-size:0.85rem; font-weight:800; color:#92400e; margin-bottom:0.35rem;">
-                        🔒 Direct Online Pay Abhi Band Hai (Counter Approval Mode)
-                    </div>
-                    <p id="requestOnlySubnote" style="font-size:0.78rem; color:#475569; margin:0 0 0.85rem; line-height:1.4;">
-                        Dukan par Cash jama karne ka time book karein ya shopkeeper se Online QR/Account details mangwayein:
-                    </p>
-
-                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-bottom:0.85rem;">
-                        <button type="button" id="btnReqCashVisit" onclick="selectRequestKind('CASH_VISIT')"
-                            style="padding:0.65rem 0.5rem; border:2px solid #b45309; background:#fffbeb; color:#92400e; font-weight:800; border-radius:0.75rem; cursor:pointer; font-size:0.78rem;">
-                            🏪 Dukan Par Cash Aana Hai
-                        </button>
-                        <button type="button" id="btnReqOnlineQr" onclick="selectRequestKind('REQUEST_QR')"
-                            style="padding:0.65rem 0.5rem; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-weight:700; border-radius:0.75rem; cursor:pointer; font-size:0.78rem;">
-                            📲 Online QR Mangwayein
-                        </button>
-                    </div>
-                    <input type="hidden" id="requestKindInput" value="CASH_VISIT">
-
-                    <div id="reqVisitTimeWrap" style="margin-bottom:0.65rem;">
-                        <label style="display:block; font-size:0.76rem; font-weight:800; color:#334155; margin-bottom:3px;">Kab Aayenge? (Visit Time / Date)</label>
-                        <input type="text" id="reqVisitTimeInput" placeholder="e.g. Aaj shaam 5 baje / Kal subah 11 baje"
-                            style="width:100%; padding:0.6rem 0.75rem; border:1.5px solid #cbd5e1; border-radius:0.6rem; font-size:0.85rem; box-sizing:border-box;">
-                    </div>
-                    <div>
-                        <label style="display:block; font-size:0.76rem; font-weight:800; color:#334155; margin-bottom:3px;">Note (Optional)</label>
-                        <input type="text" id="reqPayNoteInput" placeholder="e.g. Byaaj jama karne ke liye / QR bhej dein"
-                            style="width:100%; padding:0.6rem 0.75rem; border:1.5px solid #cbd5e1; border-radius:0.6rem; font-size:0.85rem; box-sizing:border-box;">
-                    </div>
-                </div>
+                <!-- UNLOCKED NOTE (Shown only if disabled mid-way or amount exceeds max limit) -->
+                <div id="onlinePayDisabledNote" style="display: none; background:#fef2f2; border:1px solid #fecaca; color:#b91c1c; padding:0.9rem; border-radius:0.85rem; margin-bottom:1.1rem; font-size:0.84rem; font-weight:700; text-align:center;"></div>
 
                 <!-- Submit Button -->
                 <button type="submit" id="btnSubmitPayment"
                     style="width:100%; background:linear-gradient(135deg, #16a34a, #15803d); color:white; font-weight:800; padding:0.85rem; border-radius:var(--radius-pill); border:none; cursor:pointer; font-size:1rem; box-shadow:0 4px 14px rgba(22,163,74,0.35); display:flex; align-items:center; justify-content:center; gap:0.5rem;">
-                    <span id="btnSubmitText">✅ Submit</span>
+                    <span id="btnSubmitText">✅ Submit UTR Payment for Verification</span>
                 </button>
             </form>
         </div>
@@ -3081,32 +3051,10 @@ https://laxminarayanjwellers.vercel.app/portal`;
 
         let portalOnlineAccess = { mode: 'off', allowed: false, max_online_amount: 0, upi_id: null };
 
-        window.selectRequestKind = function (kind) {
-            const k = kind === 'REQUEST_QR' ? 'REQUEST_QR' : 'CASH_VISIT';
-            document.getElementById('requestKindInput').value = k;
-            const btnCash = document.getElementById('btnReqCashVisit');
-            const btnQr = document.getElementById('btnReqOnlineQr');
-            const visitWrap = document.getElementById('reqVisitTimeWrap');
-            const btnSubmitText = document.getElementById('btnSubmitText');
-            const btnSubmit = document.getElementById('btnSubmitPayment');
-
-            if (k === 'CASH_VISIT') {
-                btnCash.style.border = '2px solid #b45309'; btnCash.style.background = '#fffbeb'; btnCash.style.color = '#92400e';
-                btnQr.style.border = '1px solid #cbd5e1'; btnQr.style.background = '#ffffff'; btnQr.style.color = '#334155';
-                if (visitWrap) visitWrap.style.display = 'block';
-                if (btnSubmitText) btnSubmitText.innerText = '🏪 Book Shop Cash Visit';
-            } else {
-                btnQr.style.border = '2px solid #2563eb'; btnQr.style.background = '#eff6ff'; btnQr.style.color = '#1d4ed8';
-                btnCash.style.border = '1px solid #cbd5e1'; btnCash.style.background = '#ffffff'; btnCash.style.color = '#334155';
-                if (visitWrap) visitWrap.style.display = 'none';
-                if (btnSubmitText) btnSubmitText.innerText = '📲 Send Online QR Request';
-            }
-            if (btnSubmit) btnSubmit.style.background = 'linear-gradient(135deg, #0f172a, #1e293b)';
-        };
-
         function applyOnlinePayModalView() {
             const directSec = document.getElementById('directOnlinePaySection');
-            const reqSec = document.getElementById('requestOnlyPaySection');
+            const disNote = document.getElementById('onlinePayDisabledNote');
+            const btnSubmit = document.getElementById('btnSubmitPayment');
             const limitBanner = document.getElementById('onlineLimitBanner');
             const upiSpan = document.getElementById('shopUpiIdText');
             const amt = parseFloat(document.getElementById('payAmountInput').value || 0);
@@ -3115,7 +3063,8 @@ https://laxminarayanjwellers.vercel.app/portal`;
 
             if (portalOnlineAccess.allowed && !overLimit) {
                 if (directSec) directSec.style.display = 'block';
-                if (reqSec) reqSec.style.display = 'none';
+                if (disNote) disNote.style.display = 'none';
+                if (btnSubmit) btnSubmit.style.display = 'flex';
                 if (upiSpan && portalOnlineAccess.upi_id) upiSpan.textContent = portalOnlineAccess.upi_id;
                 if (limitBanner) {
                     if (maxLim > 0) {
@@ -3128,14 +3077,13 @@ https://laxminarayanjwellers.vercel.app/portal`;
                 togglePaymentMethodView();
             } else {
                 if (directSec) directSec.style.display = 'none';
-                if (reqSec) reqSec.style.display = 'block';
-                const subNote = document.getElementById('requestOnlySubnote');
-                if (subNote) {
-                    subNote.textContent = overLimit
-                        ? `⚠️ ₹${maxLim.toLocaleString('en-IN')} se zyada direct online allow nahi hai. Dukan par Cash visit book karein ya QR request bhejein:`
-                        : 'Dukan par Cash jama karne ka time book karein ya shopkeeper se Online QR/Account details mangwayein:';
+                if (btnSubmit) btnSubmit.style.display = 'none';
+                if (disNote) {
+                    disNote.style.display = 'block';
+                    disNote.textContent = overLimit
+                        ? `⚠️ ₹${maxLim.toLocaleString('en-IN')} se zyada online payment allow nahi hai. Kripya amount kam karein ya dukan par jama karein.`
+                        : '🔒 Online payment abhi aapke account ke liye band hai. Kripya dukan par jama karein.';
                 }
-                selectRequestKind(document.getElementById('requestKindInput').value || 'CASH_VISIT');
             }
         }
 
@@ -3251,48 +3199,13 @@ https://laxminarayanjwellers.vercel.app/portal`;
             }
 
             const maxLim = Number(portalOnlineAccess.max_online_amount || 0);
-            const isDirectAllowed = portalOnlineAccess.allowed && !(maxLim > 0 && amount > maxLim);
-
-            if (!isDirectAllowed) {
-                const reqKind = document.getElementById('requestKindInput').value || 'CASH_VISIT';
-                const visitTime = document.getElementById('reqVisitTimeInput').value.trim();
-                const reqNote = document.getElementById('reqPayNoteInput').value.trim();
-
-                alertEl.innerText = '⏳ Submitting your payment request to shopkeeper...';
-                alertEl.style.background = '#f0f9ff';
-                alertEl.style.color = '#0284c7';
+            if (!portalOnlineAccess.allowed || (maxLim > 0 && amount > maxLim)) {
+                alertEl.innerText = maxLim > 0 && amount > maxLim
+                    ? `⚠️ ₹${maxLim.toLocaleString('en-IN')} se zyada online payment allow nahi hai.`
+                    : '🔒 Online payment abhi aapke account ke liye band hai.';
+                alertEl.style.background = '#fef2f2';
+                alertEl.style.color = '#dc2626';
                 alertEl.style.display = 'block';
-
-                try {
-                    const res = await fetch('/api/payments/request-slot', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            pawn_id: currentPaymentData.pawnId,
-                            customer_id: currentPaymentData.customerId,
-                            customer_name: currentPaymentData.customerName,
-                            customer_phone: currentPaymentData.customerPhone,
-                            description: currentPaymentData.description,
-                            amount,
-                            request_kind: reqKind,
-                            visit_time: visitTime,
-                            notes: reqNote
-                        })
-                    });
-                    const data = await res.json();
-                    if (res.ok && data.success) {
-                        alert(data.message);
-                        closePaymentModal();
-                    } else {
-                        alertEl.innerText = '❌ Error: ' + (data.error || 'Request failed');
-                        alertEl.style.background = '#fef2f2';
-                        alertEl.style.color = '#dc2626';
-                    }
-                } catch (err) {
-                    alertEl.innerText = '❌ Server se connect nahi ho pa raha hai.';
-                    alertEl.style.background = '#fef2f2';
-                    alertEl.style.color = '#dc2626';
-                }
                 return;
             }
 
@@ -3763,6 +3676,17 @@ https://laxminarayanjwellers.vercel.app/portal`;
                 if (pUser) pUser.textContent = c.username || c.phone || '-';
                 if (pDob) pDob.textContent = c.dob ? formatDate(c.dob) : 'Not Set';
 
+                // Fetch live Online Payment access for this customer and refresh pawn cards
+                fetch(`/api/portal/online-pay-access?customer_id=${encodeURIComponent(c.id || '')}`)
+                    .then(r => r.json())
+                    .then(acc => {
+                        if (acc && acc.success) {
+                            portalOnlineAccess = acc;
+                            const sInp = document.getElementById('portalAmountSearchInput');
+                            if (typeof updatePortalView === 'function') updatePortalView(sInp ? sInp.value : '');
+                        }
+                    }).catch(() => {});
+
                 // Calculate & Render Credit Score
                 let totalPayments = 0;
                 let releasedCount = 0;
@@ -3919,9 +3843,9 @@ https://laxminarayanjwellers.vercel.app/portal`;
                                     </div>
                                 </div>
 
-                                ${p.status === 'Active' ? `
+                                ${(p.status === 'Active' && portalOnlineAccess && portalOnlineAccess.allowed) ? `
                                     <button class="pay-online-btn" onclick="openPaymentModal(${p.id}, '${escapeHtml(p.description)}', ${p.amount}, ${p.calculated_interest}, ${p.baki})" style="width:100%; margin-top:0.75rem; background: linear-gradient(135deg, #2563eb, #1d4ed8); color:white; font-weight:800; padding:0.65rem 1rem; border-radius: var(--radius-pill); border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:0.5rem; font-size:0.9rem; box-shadow: 0 4px 12px rgba(37,99,235,0.3); transition: transform 0.15s ease;">
-                                        💳 Pay / Request Payment
+                                        💳 Make Online Payment
                                     </button>
                                 ` : ''}
 
