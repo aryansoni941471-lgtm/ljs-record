@@ -2929,7 +2929,15 @@ function returnCustomerPortalData(customer, res) {
                 return res.json({
                     role: 'customer',
                     active: true,
-                    customer: { id: customer.id, name: customer.name, phone: customer.phone, username: customer.username },
+                    customer: {
+                        id: customer.id,
+                        name: customer.name,
+                        phone: customer.phone,
+                        username: customer.username,
+                        email: customer.email || '',
+                        dob: customer.dob || '',
+                        dateAdded: customer.dateAdded || customer.dateadded || ''
+                    },
                     pawns: [],
                     bills: customerBills,
                     totalPrincipal: 0,
@@ -3012,7 +3020,10 @@ function returnCustomerPortalData(customer, res) {
                         id: customer.id,
                         name: customer.name,
                         phone: customer.phone,
-                        username: customer.username
+                        username: customer.username,
+                        email: customer.email || '',
+                        dob: customer.dob || '',
+                        dateAdded: customer.dateAdded || customer.dateadded || ''
                     },
                     pawns: formattedPawns,
                     bills: customerBills,
@@ -3277,6 +3288,87 @@ app.put('/api/customers/:id/portal-status', (req, res) => {
     db.run('UPDATE customers SET portal_active = ? WHERE id = ?', [status, id], function(err) {
         if (err) return res.status(500).json({ error: err.message });
         res.json({ success: true, portal_active: status });
+    });
+});
+
+// POST Customer Portal Self-Service Password / PIN Update
+app.post('/api/portal/change-password', authRateLimit, (req, res) => {
+    const { customer_id, phone, current_password, new_password } = req.body || {};
+
+    if (!customer_id || !current_password || !new_password) {
+        return res.status(400).json({ success: false, error: 'Current password aur naya password dono daalna zaroori hai.' });
+    }
+
+    const cleanNew = String(new_password).trim();
+    if (cleanNew.length < 4 || cleanNew.length > 50) {
+        return res.status(400).json({ success: false, error: 'Naya password kam se kam 4 aur maximum 50 characters ka hona chahiye.' });
+    }
+
+    db.get('SELECT * FROM customers WHERE id = ?', [customer_id], async (err, customer) => {
+        if (err || !customer) {
+            return res.status(404).json({ success: false, error: 'Customer account nahi mila.' });
+        }
+
+        // Verify phone matches the account to prevent tampering
+        const reqPhone = String(phone || '').replace(/[^0-9]/g, '');
+        const dbPhone = String(customer.phone || '').replace(/[^0-9]/g, '');
+        if (reqPhone && dbPhone && reqPhone !== dbPhone && !dbPhone.endsWith(reqPhone) && !reqPhone.endsWith(dbPhone)) {
+            return res.status(403).json({ success: false, error: 'Unauthorized account mismatch.' });
+        }
+
+        if (customer.portal_active === 0) {
+            return res.status(403).json({ success: false, error: 'Your Portal Access is deactivated.' });
+        }
+
+        if (!verifyPassword(current_password, customer.password)) {
+            return res.status(401).json({ success: false, error: 'Purana Password / PIN galat hai. Kripya sahi password daalein.' });
+        }
+
+        const hashed = hashPassword(cleanNew);
+        db.run('UPDATE customers SET password = ? WHERE id = ?', [hashed, customer.id], async function (updErr) {
+            if (updErr) {
+                console.error('[Portal Change Password Error]:', updErr);
+                return res.status(500).json({ success: false, error: 'Database error while updating password.' });
+            }
+
+            // Send security notification email if customer has an email
+            let emailNotified = false;
+            const cleanEmail = (customer.email || '').trim();
+            if (cleanEmail && cleanEmail.includes('@') && cleanEmail.toUpperCase() !== 'N/A' && process.env.EMAIL_USER && process.env.EMAIL_PASS) {
+                try {
+                    await new Promise((resolve) => {
+                        transporter.sendMail({
+                            from: `"LJS Jewellers Security" <${process.env.EMAIL_USER}>`,
+                            to: cleanEmail,
+                            subject: '🔐 Security Alert: Your LJS Portal Password Was Updated',
+                            html: `
+                                <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; border: 1.5px solid #d4af37; border-radius: 12px; overflow: hidden;">
+                                    <div style="background: #0f172a; color: #fbbf24; padding: 18px 22px; text-align: center;">
+                                        <h2 style="margin: 0; font-size: 18px;">🔐 LJS JEWELLERS • ACCOUNT SECURITY</h2>
+                                    </div>
+                                    <div style="padding: 20px 22px; color: #0f172a; font-size: 14px; line-height: 1.6;">
+                                        <p>Namaste <strong>${customer.name}</strong> Ji,</p>
+                                        <p>Aapke <strong>LJS Customer Portal</strong> ka Password / Secret PIN abhi update kiya gaya hai (${new Date().toLocaleString('en-IN')}).</p>
+                                        <p style="background: #fffbeb; border: 1px solid #fde68a; padding: 10px 12px; border-radius: 8px; color: #78350f; font-size: 13px;">
+                                            Agar yeh change aapne nahi kiya hai, toh turant hamare store par sampark karein: <strong>+91 92169 53892 / +91 94147 13892</strong>.
+                                        </p>
+                                    </div>
+                                </div>`
+                        }, (mailErr) => {
+                            if (!mailErr) emailNotified = true;
+                            resolve();
+                        });
+                    });
+                } catch (e) {}
+            }
+
+            console.log(`[Portal Security] Password updated by customer ${customer.name} (id=${customer.id})`);
+            res.json({
+                success: true,
+                emailNotified,
+                message: '✅ Aapka naya password save ho gaya hai! Agli baar naye password se login karein.'
+            });
+        });
     });
 });
 

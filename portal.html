@@ -1484,6 +1484,9 @@
                 <button id="navTabOrders" class="nav-tab-btn" onclick="switchPortalTab('orders')">
                     💍 Advance Orders <span id="navOrdersCountBadge" class="nav-badge">0</span>
                 </button>
+                <button id="navTabProfile" class="nav-tab-btn" onclick="switchPortalTab('profile')">
+                    👤 Profile
+                </button>
             </div>
         </div>
     </header>
@@ -1830,6 +1833,95 @@
                 </div>
 
                 <div id="portalOrdersListContainer"></div>
+            </div>
+
+            <!-- View 5: Customer Profile & Update Password View -->
+            <div id="portalProfileView" style="display: none;">
+                <!-- Profile Details Card -->
+                <div style="background: linear-gradient(135deg, #ffffff 0%, #fffdf7 100%); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 1.25rem; border: 1.5px solid var(--card-border); box-shadow: var(--shadow-md);">
+                    <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; padding-bottom: 1rem; border-bottom: 1px solid #eadfcd; margin-bottom: 1rem;">
+                        <div style="width: 58px; height: 58px; border-radius: 50%; background: var(--gold-gradient); color: #0f172a; font-size: 1.65rem; display: flex; align-items: center; justify-content: center; font-weight: 800; box-shadow: 0 4px 12px rgba(212,175,55,0.3);">
+                            👤
+                        </div>
+                        <div style="flex: 1;">
+                            <div id="profName" style="font-family: var(--font-heading); font-size: 1.3rem; font-weight: 800; color: var(--navy-header);">-</div>
+                            <div style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 2px;">
+                                Verified LJS Jewellers Customer &nbsp;•&nbsp; <span style="color: #059669; font-weight: 800;">● Active</span>
+                            </div>
+                        </div>
+                        <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: var(--radius-pill); padding: 0.4rem 0.9rem; font-size: 0.82rem; font-weight: 800; color: #92400e;">
+                            🎯 Credit Score: <span id="profScore">700</span> / 900
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.85rem; font-size: 0.86rem;">
+                        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.75rem 0.9rem;">
+                            <div style="font-size: 0.7rem; text-transform: uppercase; font-weight: 800; color: var(--text-muted);">Mobile Number</div>
+                            <div id="profPhone" style="font-weight: 800; color: var(--navy-header); margin-top: 3px;">-</div>
+                        </div>
+                        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.75rem 0.9rem;">
+                            <div style="font-size: 0.7rem; text-transform: uppercase; font-weight: 800; color: var(--text-muted);">Email Address</div>
+                            <div id="profEmail" style="font-weight: 700; color: var(--navy-header); margin-top: 3px; word-break: break-all;">-</div>
+                        </div>
+                        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.75rem 0.9rem;">
+                            <div style="font-size: 0.7rem; text-transform: uppercase; font-weight: 800; color: var(--text-muted);">Portal Username</div>
+                            <div id="profUsername" style="font-weight: 700; color: var(--navy-header); margin-top: 3px;">-</div>
+                        </div>
+                        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.75rem 0.9rem;">
+                            <div style="font-size: 0.7rem; text-transform: uppercase; font-weight: 800; color: var(--text-muted);">Date of Birth</div>
+                            <div id="profDob" style="font-weight: 700; color: var(--navy-header); margin-top: 3px;">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Update Password / Secret PIN Card -->
+                <div style="background: #ffffff; border-radius: var(--radius-lg); padding: 1.5rem; border: 1.5px solid var(--card-border); box-shadow: var(--shadow-md);">
+                    <h3 style="margin: 0 0 0.3rem; font-family: var(--font-heading); font-size: 1.15rem; color: var(--navy-header); display: flex; align-items: center; gap: 0.45rem;">
+                        <span>🔐</span> Update Login Password / PIN
+                    </h3>
+                    <p style="margin: 0 0 1.1rem; font-size: 0.82rem; color: var(--text-secondary);">
+                        Apni pasand ka naya password ya secret PIN set karein (kam se kam 4 characters — number ya letters kuch bhi rakh sakte hain).
+                    </p>
+
+                    <div id="profilePwdAlert" style="display: none; padding: 0.75rem 1rem; border-radius: 10px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem;"></div>
+
+                    <form id="portalChangePasswordForm" onsubmit="submitPortalPasswordUpdate(event)">
+                        <div class="form-group">
+                            <label for="profCurrentPwd">Purana Password / Secret PIN *</label>
+                            <div class="input-wrapper" style="position: relative;">
+                                <span class="input-icon">🔑</span>
+                                <input type="password" id="profCurrentPwd" class="form-input" required placeholder="Abhi jo password/PIN hai wo daalein" style="padding-right: 2.75rem;">
+                                <button type="button" onclick="togglePwdField('profCurrentPwd', this)" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; cursor: pointer; font-size: 1rem;" title="Show/Hide">👁️</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="profNewPwd">Naya Password / PIN (Min 4 characters) *</label>
+                            <div class="input-wrapper" style="position: relative;">
+                                <span class="input-icon">✨</span>
+                                <input type="password" id="profNewPwd" class="form-input" required minlength="4" maxlength="50" placeholder="Apni pasand ka naya password daalein" style="padding-right: 2.75rem;">
+                                <button type="button" onclick="togglePwdField('profNewPwd', this)" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; cursor: pointer; font-size: 1rem;" title="Show/Hide">👁️</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="profConfirmPwd">Confirm Naya Password *</label>
+                            <div class="input-wrapper" style="position: relative;">
+                                <span class="input-icon">✅</span>
+                                <input type="password" id="profConfirmPwd" class="form-input" required minlength="4" maxlength="50" placeholder="Wahi naya password dobara daalein" style="padding-right: 2.75rem;">
+                                <button type="button" onclick="togglePwdField('profConfirmPwd', this)" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; cursor: pointer; font-size: 1rem;" title="Show/Hide">👁️</button>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="btnUpdatePortalPwd" class="btn-submit" style="margin-top: 0.5rem;">
+                            💾 Save New Password
+                        </button>
+                    </form>
+
+                    <div style="margin-top: 1rem; padding: 0.75rem 0.9rem; background: #fbf8f1; border: 1px dashed #d6c8ad; border-radius: 10px; font-size: 0.78rem; color: #78350f;">
+                        💡 <strong>Tip:</strong> Password change hone par aapke registered email par confirmation alert jayega. Agar kabhi password bhool jayein, toh LJS Jewellers counter (+91 92169 53892) se naya PIN reset karwa sakte hain.
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -2271,13 +2363,15 @@
             const tabTxn = document.getElementById('navTabTxn');
             const tabBills = document.getElementById('navTabBills');
             const tabOrders = document.getElementById('navTabOrders');
+            const tabProfile = document.getElementById('navTabProfile');
             const viewDash = document.getElementById('portalDashboardView');
             const viewTxn = document.getElementById('portalTxnView');
             const viewBills = document.getElementById('portalBillsView');
             const viewOrders = document.getElementById('portalOrdersView');
+            const viewProfile = document.getElementById('portalProfileView');
 
-            [tabDash, tabTxn, tabBills, tabOrders].forEach(t => t && t.classList.remove('active'));
-            [viewDash, viewTxn, viewBills, viewOrders].forEach(v => v && (v.style.display = 'none'));
+            [tabDash, tabTxn, tabBills, tabOrders, tabProfile].forEach(t => t && t.classList.remove('active'));
+            [viewDash, viewTxn, viewBills, viewOrders, viewProfile].forEach(v => v && (v.style.display = 'none'));
 
             if (tabName === 'transactions') {
                 if (tabTxn) tabTxn.classList.add('active');
@@ -2296,6 +2390,12 @@
                 if (viewOrders) {
                     viewOrders.style.display = 'block';
                     viewOrders.style.animation = 'fadeIn 0.25s ease';
+                }
+            } else if (tabName === 'profile') {
+                if (tabProfile) tabProfile.classList.add('active');
+                if (viewProfile) {
+                    viewProfile.style.display = 'block';
+                    viewProfile.style.animation = 'fadeIn 0.25s ease';
                 }
             } else {
                 if (tabDash) tabDash.classList.add('active');
@@ -3268,10 +3368,23 @@ https://laxminarayanjwellers.vercel.app/portal`;
 
             function renderLedger(data) {
                 const c = data.customer || {};
+                window.currentPortalCustomer = c;
                 const pawns = (data.pawns || []).filter(p => p.is_portal_visible !== 0 && p.is_portal_visible !== false && p.is_portal_visible !== '0');
 
                 document.getElementById('custName').textContent = c.name || 'Valued Customer';
                 document.getElementById('custPhone').textContent = `📞 ${c.phone || ''}`;
+
+                // Populate Profile View details
+                const pName = document.getElementById('profName');
+                const pPhone = document.getElementById('profPhone');
+                const pEmail = document.getElementById('profEmail');
+                const pUser = document.getElementById('profUsername');
+                const pDob = document.getElementById('profDob');
+                if (pName) pName.textContent = c.name || 'Valued Customer';
+                if (pPhone) pPhone.textContent = c.phone || 'N/A';
+                if (pEmail) pEmail.textContent = (c.email && c.email !== 'N/A') ? c.email : 'Not Registered';
+                if (pUser) pUser.textContent = c.username || c.phone || '-';
+                if (pDob) pDob.textContent = c.dob ? formatDate(c.dob) : 'Not Set';
 
                 // Calculate & Render Credit Score
                 let totalPayments = 0;
@@ -3303,6 +3416,8 @@ https://laxminarayanjwellers.vercel.app/portal`;
                 const barEl = document.getElementById('scoreProgressBar');
 
                 if (scoreEl) scoreEl.textContent = calculatedScore;
+                const profScoreEl = document.getElementById('profScore');
+                if (profScoreEl) profScoreEl.textContent = calculatedScore;
 
                 let scorePct = Math.round((calculatedScore / 900) * 100);
                 if (barEl) barEl.style.width = scorePct + '%';
@@ -3869,6 +3984,81 @@ https://laxminarayanjwellers.vercel.app/portal`;
             document.body.classList.add('printing-order');
             window.print();
             setTimeout(() => document.body.classList.remove('printing-order'), 500);
+        };
+
+        window.togglePwdField = function (inputId, btn) {
+            const el = document.getElementById(inputId);
+            if (!el) return;
+            if (el.type === 'password') {
+                el.type = 'text';
+                if (btn) btn.textContent = '🙈';
+            } else {
+                el.type = 'password';
+                if (btn) btn.textContent = '👁️';
+            }
+        };
+
+        window.submitPortalPasswordUpdate = async function (e) {
+            e.preventDefault();
+            const c = window.currentPortalCustomer;
+            if (!c || !c.id) {
+                alert('Session expired. Please login again.');
+                return;
+            }
+            const curPwd = document.getElementById('profCurrentPwd').value;
+            const newPwd = document.getElementById('profNewPwd').value;
+            const cnfPwd = document.getElementById('profConfirmPwd').value;
+            const alertBox = document.getElementById('profilePwdAlert');
+            const btn = document.getElementById('btnUpdatePortalPwd');
+
+            const showAlert = (msg, ok) => {
+                if (!alertBox) return;
+                alertBox.style.display = 'block';
+                alertBox.style.background = ok ? '#ecfdf5' : '#fef2f2';
+                alertBox.style.border = ok ? '1px solid #6ee7b7' : '1px solid #fca5a5';
+                alertBox.style.color = ok ? '#065f46' : '#b91c1c';
+                alertBox.textContent = msg;
+            };
+
+            if (newPwd.trim().length < 4) {
+                showAlert('❌ Naya password kam se kam 4 characters ka hona chahiye.', false);
+                return;
+            }
+            if (newPwd !== cnfPwd) {
+                showAlert('❌ Naya password aur Confirm password match nahi kar rahe!', false);
+                return;
+            }
+            if (curPwd === newPwd) {
+                showAlert('⚠️ Naya password purane password se alag rakhein.', false);
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = '⏳ Updating Password...';
+            try {
+                const res = await fetch('/api/portal/change-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        customer_id: c.id,
+                        phone: c.phone || '',
+                        current_password: curPwd,
+                        new_password: newPwd.trim()
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    showAlert('❌ ' + (data.error || 'Password update failed.'), false);
+                    return;
+                }
+                document.getElementById('portalChangePasswordForm').reset();
+                showAlert(data.message || '✅ Password successfully updated!', true);
+            } catch (err) {
+                showAlert('❌ Connection error. Please try again.', false);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '💾 Save New Password';
+            }
         };
 
         // 3D Opening Intro & 3D Card Tilt on Customer App
