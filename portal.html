@@ -165,6 +165,11 @@
             border-color: var(--gold-primary);
             background: #fffdf7;
         }
+        .portal-tile-btn.active {
+            border-color: var(--gold-primary);
+            background: linear-gradient(135deg, #fffdf7 0%, #fef3c7 100%);
+            box-shadow: 0 6px 16px rgba(212, 175, 55, 0.22);
+        }
         .portal-tile-icon {
             width: 42px;
             height: 42px;
@@ -1590,7 +1595,10 @@
             <!-- Navbar Buttons (Visible after customer login) -->
             <div id="navTabsContainer" class="nav-tabs-header" style="display: none;">
                 <button id="navTabDashboard" class="nav-tab-btn active" onclick="switchPortalTab('dashboard')">
-                    💎 Khata Records
+                    🏠 Home
+                </button>
+                <button id="navTabKhata" class="nav-tab-btn" onclick="switchPortalTab('khata')">
+                    💎 Girvi Khata
                 </button>
                 <button id="navTabTxn" class="nav-tab-btn" onclick="switchPortalTab('transactions')">
                     📋 Transactions <span id="navTxnCountBadge" class="nav-badge">0</span>
@@ -1768,22 +1776,22 @@
 
             <!-- 4 Easy Quick-Access Tiles -->
             <div class="portal-quick-tiles">
-                <button type="button" class="portal-tile-btn" onclick="switchPortalTab('dashboard')">
+                <button type="button" id="tileBtnKhata" class="portal-tile-btn" onclick="switchPortalTab('khata')">
                     <span class="portal-tile-icon">💎</span>
                     <span class="portal-tile-title">Girvi Khata</span>
                     <span class="portal-tile-sub" id="tilePawnsCount">0 Items</span>
                 </button>
-                <button type="button" class="portal-tile-btn" onclick="switchPortalTab('bills')">
+                <button type="button" id="tileBtnBills" class="portal-tile-btn" onclick="switchPortalTab('bills')">
                     <span class="portal-tile-icon" style="background:#eff6ff; border-color:#bfdbfe;">🧾</span>
                     <span class="portal-tile-title">Purchase Bills</span>
                     <span class="portal-tile-sub" id="tileBillsCount" style="background:#dbeafe; color:#1d4ed8;">0 Bills</span>
                 </button>
-                <button type="button" class="portal-tile-btn" onclick="switchPortalTab('orders')">
+                <button type="button" id="tileBtnOrders" class="portal-tile-btn" onclick="switchPortalTab('orders')">
                     <span class="portal-tile-icon" style="background:#fefce8; border-color:#fef08a;">💍</span>
                     <span class="portal-tile-title">Shaadi Orders</span>
                     <span class="portal-tile-sub" id="tileOrdersCount">0 Orders</span>
                 </button>
-                <button type="button" class="portal-tile-btn" onclick="switchPortalTab('transactions')">
+                <button type="button" id="tileBtnTxn" class="portal-tile-btn" onclick="switchPortalTab('transactions')">
                     <span class="portal-tile-icon" style="background:#f0fdf4; border-color:#bbf7d0;">📋</span>
                     <span class="portal-tile-title">Payments</span>
                     <span class="portal-tile-sub" id="tileTxnCount" style="background:#dcfce7; color:#15803d;">0 Txns</span>
@@ -1844,6 +1852,20 @@
                     </div>
                 </div>
 
+                <!-- Prompt Card to Open Girvi Khata List -->
+                <div style="background: linear-gradient(135deg, #fffdf7 0%, #ffffff 100%); border: 1.5px solid #eadfcd; border-radius: var(--radius-lg); padding: 1.15rem 1.25rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; box-shadow: var(--shadow-md);">
+                    <div>
+                        <div style="font-weight: 800; color: var(--navy-header); font-size: 0.98rem;">💎 Pledged Jewellery &amp; Loan Records</div>
+                        <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px;">Apne saare girvi items aur byaaj ka poora hisab dekhne ke liye click karein</div>
+                    </div>
+                    <button type="button" onclick="switchPortalTab('khata')" style="background: var(--gold-gradient); color: #0f172a; font-weight: 800; font-size: 0.86rem; padding: 0.6rem 1.2rem; border-radius: var(--radius-pill); border: none; cursor: pointer; box-shadow: 0 4px 12px rgba(212,175,55,0.28);">
+                        📂 Open Girvi Khata →
+                    </button>
+                </div>
+            </div>
+
+            <!-- View 1B: Dedicated Girvi Khata & Pledged Jewellery List (Opens on Click) -->
+            <div id="portalKhataView" style="display: none;">
                 <!-- Amount Search Filter -->
                 <div class="filter-card">
                     <div class="filter-card-title">
@@ -1857,8 +1879,9 @@
                 </div>
 
                 <!-- Records List Header -->
-                <div class="section-header">
-                    <span>💎 Pledged Jewellery & Loan Records</span>
+                <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                    <span>💎 Pledged Jewellery &amp; Loan Records</span>
+                    <button type="button" onclick="switchPortalTab('dashboard')" style="background: #fffdf7; color: #92400e; border: 1px solid #eadfcd; border-radius: 999px; padding: 0.3rem 0.75rem; font-size: 0.76rem; font-weight: 800; cursor: pointer;">← Back to Home</button>
                 </div>
 
                 <div id="pawnsListContainer"></div>
@@ -2096,6 +2119,10 @@
     <!-- Mobile App Fixed Bottom Navigation Bar (< 900px, visible after login) -->
     <nav id="portalMobileBottomNav" class="portal-mobile-bottom-nav" aria-label="Portal Mobile Navigation">
         <button type="button" class="pm-nav-btn active" data-ptab="dashboard" onclick="switchPortalTab('dashboard')">
+            <span class="pm-ico">🏠</span>
+            <span>Home</span>
+        </button>
+        <button type="button" class="pm-nav-btn" data-ptab="khata" onclick="switchPortalTab('khata')">
             <span class="pm-ico">💎</span>
             <span>Khata</span>
         </button>
@@ -2106,10 +2133,6 @@
         <button type="button" class="pm-nav-btn" data-ptab="orders" onclick="switchPortalTab('orders')">
             <span class="pm-ico">💍</span>
             <span>Orders</span>
-        </button>
-        <button type="button" class="pm-nav-btn" data-ptab="transactions" onclick="switchPortalTab('transactions')">
-            <span class="pm-ico">📋</span>
-            <span>Hisab</span>
         </button>
         <button type="button" class="pm-nav-btn" data-ptab="profile" onclick="switchPortalTab('profile')">
             <span class="pm-ico">👤</span>
@@ -2531,33 +2554,50 @@
 
         window.switchPortalTab = function (tabName) {
             const tabDash = document.getElementById('navTabDashboard');
+            const tabKhata = document.getElementById('navTabKhata');
             const tabTxn = document.getElementById('navTabTxn');
             const tabBills = document.getElementById('navTabBills');
             const tabOrders = document.getElementById('navTabOrders');
             const tabProfile = document.getElementById('navTabProfile');
             const viewDash = document.getElementById('portalDashboardView');
+            const viewKhata = document.getElementById('portalKhataView');
             const viewTxn = document.getElementById('portalTxnView');
             const viewBills = document.getElementById('portalBillsView');
             const viewOrders = document.getElementById('portalOrdersView');
             const viewProfile = document.getElementById('portalProfileView');
 
-            [tabDash, tabTxn, tabBills, tabOrders, tabProfile].forEach(t => t && t.classList.remove('active'));
-            [viewDash, viewTxn, viewBills, viewOrders, viewProfile].forEach(v => v && (v.style.display = 'none'));
+            [tabDash, tabKhata, tabTxn, tabBills, tabOrders, tabProfile].forEach(t => t && t.classList.remove('active'));
+            [viewDash, viewKhata, viewTxn, viewBills, viewOrders, viewProfile].forEach(v => v && (v.style.display = 'none'));
+            document.querySelectorAll('.portal-tile-btn').forEach(b => b.classList.remove('active'));
 
-            if (tabName === 'transactions') {
+            if (tabName === 'khata') {
+                if (tabKhata) tabKhata.classList.add('active');
+                const tile = document.getElementById('tileBtnKhata');
+                if (tile) tile.classList.add('active');
+                if (viewKhata) {
+                    viewKhata.style.display = 'block';
+                    viewKhata.style.animation = 'fadeIn 0.25s ease';
+                }
+            } else if (tabName === 'transactions') {
                 if (tabTxn) tabTxn.classList.add('active');
+                const tile = document.getElementById('tileBtnTxn');
+                if (tile) tile.classList.add('active');
                 if (viewTxn) {
                     viewTxn.style.display = 'block';
                     viewTxn.style.animation = 'fadeIn 0.25s ease';
                 }
             } else if (tabName === 'bills') {
                 if (tabBills) tabBills.classList.add('active');
+                const tile = document.getElementById('tileBtnBills');
+                if (tile) tile.classList.add('active');
                 if (viewBills) {
                     viewBills.style.display = 'block';
                     viewBills.style.animation = 'fadeIn 0.25s ease';
                 }
             } else if (tabName === 'orders') {
                 if (tabOrders) tabOrders.classList.add('active');
+                const tile = document.getElementById('tileBtnOrders');
+                if (tile) tile.classList.add('active');
                 if (viewOrders) {
                     viewOrders.style.display = 'block';
                     viewOrders.style.animation = 'fadeIn 0.25s ease';
@@ -2575,7 +2615,7 @@
                     viewDash.style.animation = 'fadeIn 0.25s ease';
                 }
             }
-            const activeKey = ['transactions', 'bills', 'orders', 'profile'].includes(tabName) ? tabName : 'dashboard';
+            const activeKey = ['khata', 'transactions', 'bills', 'orders', 'profile'].includes(tabName) ? tabName : 'dashboard';
             document.querySelectorAll('#portalMobileBottomNav .pm-nav-btn').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.ptab === activeKey);
             });
