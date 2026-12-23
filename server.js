@@ -3291,6 +3291,36 @@ app.put('/api/customers/:id/portal-status', (req, res) => {
     });
 });
 
+// GET Customer Portal Profile Refresh (keeps Email / DOB / Name synced for existing sessions)
+app.get('/api/portal/profile', (req, res) => {
+    const { customer_id, phone } = req.query;
+    if (!customer_id) {
+        return res.status(400).json({ success: false, error: 'Customer ID required.' });
+    }
+    db.get('SELECT * FROM customers WHERE id = ?', [customer_id], (err, customer) => {
+        if (err || !customer) {
+            return res.status(404).json({ success: false, error: 'Customer not found.' });
+        }
+        const reqPhone = String(phone || '').replace(/[^0-9]/g, '');
+        const dbPhone = String(customer.phone || '').replace(/[^0-9]/g, '');
+        if (reqPhone && dbPhone && reqPhone !== dbPhone && !dbPhone.endsWith(reqPhone) && !reqPhone.endsWith(dbPhone)) {
+            return res.status(403).json({ success: false, error: 'Unauthorized.' });
+        }
+        res.json({
+            success: true,
+            customer: {
+                id: customer.id,
+                name: customer.name,
+                phone: customer.phone,
+                username: customer.username,
+                email: customer.email || '',
+                dob: customer.dob || '',
+                dateAdded: customer.dateAdded || customer.dateadded || ''
+            }
+        });
+    });
+});
+
 // POST Customer Portal Self-Service Password / PIN Update
 app.post('/api/portal/change-password', authRateLimit, (req, res) => {
     const { customer_id, phone, current_password, new_password } = req.body || {};

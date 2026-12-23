@@ -1913,7 +1913,7 @@
                             </div>
                         </div>
 
-                        <button type="submit" id="btnUpdatePortalPwd" class="btn-submit" style="margin-top: 0.5rem;">
+                        <button type="submit" id="btnUpdatePortalPwd" class="btn-login" style="margin-top: 0.5rem;">
                             💾 Save New Password
                         </button>
                     </form>
@@ -3774,6 +3774,36 @@ https://laxminarayanjwellers.vercel.app/portal`;
                             }
                         })
                         .catch(err => console.log('[Portal] Background orders refresh:', err));
+
+                    if (c.id) {
+                        fetch(`/api/portal/profile?customer_id=${encodeURIComponent(c.id)}&phone=${encodeURIComponent(c.phone || '')}`)
+                            .then(r => r.json())
+                            .then(res => {
+                                if (res.success && res.customer) {
+                                    const fresh = res.customer;
+                                    window.currentPortalCustomer = Object.assign({}, window.currentPortalCustomer || {}, fresh);
+                                    const pName = document.getElementById('profName');
+                                    const pPhone = document.getElementById('profPhone');
+                                    const pEmail = document.getElementById('profEmail');
+                                    const pUser = document.getElementById('profUsername');
+                                    const pDob = document.getElementById('profDob');
+                                    if (pName) pName.textContent = fresh.name || 'Valued Customer';
+                                    if (pPhone) pPhone.textContent = fresh.phone || 'N/A';
+                                    if (pEmail) pEmail.textContent = (fresh.email && fresh.email !== 'N/A') ? fresh.email : 'Not Registered';
+                                    if (pUser) pUser.textContent = fresh.username || fresh.phone || '-';
+                                    if (pDob) pDob.textContent = fresh.dob ? formatDate(fresh.dob) : 'Not Set';
+                                    try {
+                                        const savedStr = localStorage.getItem('ljs_customer_session');
+                                        if (savedStr) {
+                                            const parsed = JSON.parse(savedStr);
+                                            parsed.customer = Object.assign({}, parsed.customer || {}, fresh);
+                                            localStorage.setItem('ljs_customer_session', JSON.stringify(parsed));
+                                        }
+                                    } catch (e) {}
+                                }
+                            })
+                            .catch(err => console.log('[Portal] Background profile refresh:', err));
+                    }
                 }
 
                 const navTabs = document.getElementById('navTabsContainer');
