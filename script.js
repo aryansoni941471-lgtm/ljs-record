@@ -372,15 +372,29 @@ document.addEventListener('DOMContentLoaded', () => {
                     } else if (r.type === 'RECEIVE_PAYMENT') {
                         badge = '<span class="badge" style="background:#dcfce7; color:#15803d;">💰 Receive Payment</span>';
                         desc = `Amount: <strong>₹${d.amount}</strong> | Type: ${escapeHtml(d.payment_type)}`;
+                    } else if (r.type === 'PAYMENT_REQUEST') {
+                        const isQrReq = d.request_kind === 'REQUEST_QR';
+                        badge = isQrReq
+                            ? '<span class="badge" style="background:#eff6ff; color:#1d4ed8;">📲 QR Request</span>'
+                            : '<span class="badge" style="background:#fffbeb; color:#92400e;">🏪 Shop Visit Request</span>';
+                        desc = `Item: <strong>${escapeHtml(d.description || 'Girvi')}</strong> | Amount: <strong>₹${Math.round(d.amount || 0).toLocaleString('en-IN')}</strong>` +
+                            (d.visit_time ? ` | Time: <strong>${escapeHtml(d.visit_time)}</strong>` : '') +
+                            (d.notes ? `<br><small style="color:#64748b;">Note: ${escapeHtml(d.notes)}</small>` : '');
                     }
+
+                    const waCleanPhone = (d.customer_phone || '').replace(/[^0-9]/g, '');
+                    const waReqBtn = (r.type === 'PAYMENT_REQUEST' && waCleanPhone)
+                        ? `<a href="https://wa.me/${waCleanPhone.length === 10 ? '91' + waCleanPhone : waCleanPhone}?text=${encodeURIComponent(`Namaste ${d.customer_name || ''} Ji, LJS Jewellers se aapki ₹${d.amount} payment request ke baare mein sampark kiya hai.`)}" target="_blank" class="btn-primary" style="padding: 0.4rem 0.65rem; font-size: 0.78rem; background: #25D366; color:#fff; text-decoration:none; width:auto; margin-right:0.25rem; display:inline-block;">💬 WA</a>`
+                        : '';
+                    const approveLabel = r.type === 'PAYMENT_REQUEST' ? '✅ Done' : '✅ Approve';
 
                     return `
                     <tr>
                         <td style="vertical-align: top;"><small>${formatDate(r.created_at)}</small><br><strong>${escapeHtml(r.staff_name || 'Staff')}</strong></td>
                         <td style="vertical-align: top;">${badge}</td>
                         <td style="vertical-align: top; font-size:0.9rem;">${desc}</td>
-                        <td style="vertical-align: top; text-align: right; min-width: 140px;">
-                            <button class="btn-approve btn-primary" data-id="${r.id}" style="padding: 0.4rem 0.75rem; font-size: 0.8rem; background: var(--success); width: auto;">✅ Approve</button>
+                        <td style="vertical-align: top; text-align: right; min-width: 170px;">
+                            ${waReqBtn}<button class="btn-approve btn-primary" data-id="${r.id}" style="padding: 0.4rem 0.75rem; font-size: 0.8rem; background: var(--success); width: auto;">${approveLabel}</button>
                             <button class="btn-reject btn-primary" data-id="${r.id}" style="padding: 0.4rem 0.75rem; font-size: 0.8rem; background: var(--error); width: auto; margin-left: 0.3rem;">❌ Reject</button>
                         </td>
                     </tr>
@@ -1230,7 +1244,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const score = customer.credit_score || 700;
         const scoreBadge = getScoreBadgeHtml(score);
         if (fullPinBadge) {
-            fullPinBadge.innerHTML = `<span class="badge" style="background:#e0f2fe; color:#0369a1; font-weight:700; font-family:sans-serif; font-size:0.8rem;">🔒 PIN Encrypted</span> &nbsp;<button id="resetCustomerPinBtn" class="btn-action" style="background:#fffbeb; color:#b45309; border:1px solid #fef3c7; font-weight:800; padding:0.25rem 0.6rem; border-radius:4px; cursor:pointer;" title="Reset Secret 6-Digit PIN">🔑 Reset PIN</button> &nbsp;&nbsp; ${scoreBadge}`;
+            const isTrustedPay = (window.onlinePaySettings && Array.isArray(window.onlinePaySettings.trusted_customer_ids))
+                ? window.onlinePaySettings.trusted_customer_ids.includes(Number(customer.id))
+                : false;
+            const globalMode = (window.onlinePaySettings && window.onlinePaySettings.mode) || 'off';
+            const payToggleLabel = isTrustedPay ? '📲 Online Pay: ON' : '🔒 Online Pay: OFF';
+            const payToggleBg = isTrustedPay ? '#dcfce7' : '#fef2f2';
+            const payToggleCol = isTrustedPay ? '#15803d' : '#b91c1c';
+            const payToggleBorder = isTrustedPay ? '#86efac' : '#fecaca';
+
+            fullPinBadge.innerHTML = `<span class="badge" style="background:#e0f2fe; color:#0369a1; font-weight:700; font-family:sans-serif; font-size:0.8rem;">🔒 PIN Encrypted</span> &nbsp;<button id="resetCustomerPinBtn" class="btn-action" style="background:#fffbeb; color:#b45309; border:1px solid #fef3c7; font-weight:800; padding:0.25rem 0.6rem; border-radius:4px; cursor:pointer;" title="Reset Secret 6-Digit PIN">🔑 Reset PIN</button> &nbsp;<button id="toggleCustOnlinePayBtn" class="btn-action" style="background:${payToggleBg}; color:${payToggleCol}; border:1px solid ${payToggleBorder}; font-weight:800; padding:0.25rem 0.65rem; border-radius:6px; cursor:pointer;" title="Allow or block direct Online QR Payment for this customer (${globalMode === 'off' ? 'Note: Global mode is OFF/Request Only' : 'Active in Trusted/All mode'})">${payToggleLabel}</button> &nbsp;&nbsp; ${scoreBadge}`;
             const resetBtn = document.getElementById('resetCustomerPinBtn');
             if (resetBtn) {
                 resetBtn.onclick = async () => {
@@ -1246,6 +1269,39 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
                     } catch (e) {
                         alert('Error resetting PIN.');
+                    }
+                };
+            }
+            const togglePayBtn = document.getElementById('toggleCustOnlinePayBtn');
+            if (togglePayBtn) {
+                togglePayBtn.onclick = async () => {
+                    const currentlyOn = (window.onlinePaySettings && Array.isArray(window.onlinePaySettings.trusted_customer_ids))
+                        ? window.onlinePaySettings.trusted_customer_ids.includes(Number(customer.id))
+                        : false;
+                    const wantAllow = !currentlyOn;
+                    togglePayBtn.disabled = true;
+                    togglePayBtn.textContent = '⏳ Saving...';
+                    try {
+                        const res = await fetch(`${API_URL}/customers/${customer.id}/online-pay`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ allowed: wantAllow })
+                        });
+                        const resData = await res.json();
+                        if (!res.ok || !resData.success) throw new Error(resData.error || 'Failed');
+                        window.onlinePaySettings = resData.settings;
+                        if (typeof renderOnlinePayHeaderPill === 'function') renderOnlinePayHeaderPill();
+                        togglePayBtn.style.background = wantAllow ? '#dcfce7' : '#fef2f2';
+                        togglePayBtn.style.color = wantAllow ? '#15803d' : '#b91c1c';
+                        togglePayBtn.style.borderColor = wantAllow ? '#86efac' : '#fecaca';
+                        togglePayBtn.textContent = wantAllow ? '📲 Online Pay: ON' : '🔒 Online Pay: OFF';
+                        if (wantAllow && resData.settings.mode === 'off') {
+                            alert(`✅ ${customer.name} Trusted list mein add ho gaye!\n\n💡 Yaad rakhein: Abhi Global Online Pay "OFF (Request Only)" par hai. Inhe allow karne ke liye upar "Pay: Request Only" dabakar "🟡 Trusted Customers Only" select karein.`);
+                        }
+                    } catch (err) {
+                        alert('❌ Failed to update customer online pay access.');
+                    } finally {
+                        togglePayBtn.disabled = false;
                     }
                 };
             }
@@ -4222,6 +4278,126 @@ _Thank you for choosing LJS Jewellers_`
     }
 
     loadShopStatus();
+
+    // ============================================
+    // 💳 GLOBAL ONLINE PAYMENT CONTROL (OFF / TRUSTED / ALL)
+    // ============================================
+    window.onlinePaySettings = {
+        mode: 'off',
+        max_online_amount: 0,
+        trusted_customer_ids: [],
+        upi_id: '9216953892-2@ybl'
+    };
+    const openOnlinePayControlBtn = document.getElementById('openOnlinePayControlBtn');
+    const onlinePayControlModal = document.getElementById('onlinePayControlModal');
+    const closeOnlinePayControlModal = document.getElementById('closeOnlinePayControlModal');
+    const btnCancelOnlinePayControl = document.getElementById('btnCancelOnlinePayControl');
+    const btnSaveOnlinePayControl = document.getElementById('btnSaveOnlinePayControl');
+    const inputMaxOnlineAmount = document.getElementById('inputMaxOnlineAmount');
+    const inputShopUpiId = document.getElementById('inputShopUpiId');
+    const trustedCountSummary = document.getElementById('trustedCountSummary');
+    let draftOnlineMode = 'off';
+
+    function renderOnlinePayHeaderPill() {
+        const s = window.onlinePaySettings || { mode: 'off', trusted_customer_ids: [] };
+        if (openOnlinePayControlBtn) {
+            openOnlinePayControlBtn.classList.remove('mode-off', 'mode-trusted', 'mode-all');
+            if (s.mode === 'all') {
+                openOnlinePayControlBtn.classList.add('mode-all');
+                openOnlinePayControlBtn.textContent = '🟢 Pay: All ON';
+            } else if (s.mode === 'trusted') {
+                openOnlinePayControlBtn.classList.add('mode-trusted');
+                openOnlinePayControlBtn.textContent = `🟡 Pay: Trusted (${(s.trusted_customer_ids || []).length})`;
+            } else {
+                openOnlinePayControlBtn.classList.add('mode-off');
+                openOnlinePayControlBtn.textContent = '🔴 Pay: Request Only';
+            }
+        }
+        if (trustedCountSummary) {
+            const cnt = (s.trusted_customer_ids || []).length;
+            trustedCountSummary.textContent = `👥 Trusted Customers Allowed: ${cnt} (Customer Khaata mein jakar kisi ko bhi ON/OFF karein)`;
+        }
+    }
+    window.renderOnlinePayHeaderPill = renderOnlinePayHeaderPill;
+
+    function highlightOnlineModeButtons() {
+        document.querySelectorAll('#onlinePayControlModal .online-mode-option').forEach(btn => {
+            btn.classList.remove('active-off', 'active-trusted', 'active-all');
+            if (btn.dataset.mode === draftOnlineMode) {
+                btn.classList.add(`active-${draftOnlineMode}`);
+            }
+        });
+    }
+
+    async function loadOnlinePaySettings() {
+        try {
+            const res = await fetch('/api/online-pay-settings');
+            if (!res.ok) return;
+            const data = await res.json();
+            if (data && data.settings) {
+                window.onlinePaySettings = data.settings;
+                renderOnlinePayHeaderPill();
+            }
+        } catch (e) {
+            console.error('Error loading online pay settings:', e);
+        }
+    }
+
+    if (openOnlinePayControlBtn && onlinePayControlModal) {
+        openOnlinePayControlBtn.addEventListener('click', () => {
+            const s = window.onlinePaySettings || {};
+            draftOnlineMode = s.mode || 'off';
+            if (inputMaxOnlineAmount) inputMaxOnlineAmount.value = s.max_online_amount || 0;
+            if (inputShopUpiId) inputShopUpiId.value = s.upi_id || '9216953892-2@ybl';
+            renderOnlinePayHeaderPill();
+            highlightOnlineModeButtons();
+            onlinePayControlModal.style.display = 'flex';
+        });
+    }
+    if (closeOnlinePayControlModal && onlinePayControlModal) {
+        closeOnlinePayControlModal.onclick = () => { onlinePayControlModal.style.display = 'none'; };
+    }
+    if (btnCancelOnlinePayControl && onlinePayControlModal) {
+        btnCancelOnlinePayControl.onclick = () => { onlinePayControlModal.style.display = 'none'; };
+    }
+    document.querySelectorAll('#onlinePayControlModal .online-mode-option').forEach(btn => {
+        btn.addEventListener('click', () => {
+            draftOnlineMode = btn.dataset.mode || 'off';
+            highlightOnlineModeButtons();
+        });
+    });
+
+    if (btnSaveOnlinePayControl) {
+        btnSaveOnlinePayControl.addEventListener('click', async () => {
+            btnSaveOnlinePayControl.disabled = true;
+            btnSaveOnlinePayControl.textContent = '⏳ Saving...';
+            try {
+                const res = await fetch('/api/online-pay-settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        mode: draftOnlineMode,
+                        max_online_amount: parseFloat(inputMaxOnlineAmount ? inputMaxOnlineAmount.value : 0) || 0,
+                        upi_id: (inputShopUpiId ? inputShopUpiId.value : '').trim()
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) throw new Error(data.error || 'Failed');
+                window.onlinePaySettings = data.settings;
+                renderOnlinePayHeaderPill();
+                if (onlinePayControlModal) onlinePayControlModal.style.display = 'none';
+                const label = draftOnlineMode === 'all' ? '🟢 Sabke Liye ON' : (draftOnlineMode === 'trusted' ? '🟡 Trusted Customers Only' : '🔴 OFF (Request Only Mode)');
+                alert(`✅ Online Payment Mode Updated: ${label}`);
+            } catch (err) {
+                alert('❌ Failed to save online payment settings.');
+            } finally {
+                btnSaveOnlinePayControl.disabled = false;
+                btnSaveOnlinePayControl.textContent = '💾 Save Online Pay Control';
+            }
+        });
+    }
+
+    loadOnlinePaySettings();
 
     // Auto-switch to tab if specified in URL Hash or Query Param (e.g. admin.html#billing or ?tab=billing)
     const initialUrlHash = (window.location.hash || '').toLowerCase();

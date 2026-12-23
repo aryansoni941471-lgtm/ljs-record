@@ -409,6 +409,59 @@ body {
     }
 }
 
+/* Header Online Pay Control Pill & Modal Cards */
+.hdr-pay-pill {
+    padding: 0.44rem 0.85rem;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+    border: 1.5px solid #ef4444;
+    background: #fef2f2;
+    color: #991b1b;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    transition: var(--transition-fast);
+}
+.hdr-pay-pill.mode-trusted {
+    border-color: #f59e0b;
+    background: #fffbeb;
+    color: #92400e;
+}
+.hdr-pay-pill.mode-all {
+    border-color: #10b981;
+    background: #ecfdf5;
+    color: #065f46;
+}
+.hdr-pay-pill:hover { transform: translateY(-1px); }
+
+.online-pay-mode-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+.online-mode-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    text-align: left;
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    border: 2px solid #e2e8f0;
+    background: #ffffff;
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: var(--transition-fast);
+}
+.online-mode-option .om-icon { font-size: 1.3rem; line-height: 1.2; }
+.online-mode-option .om-text strong { display: block; font-size: 0.9rem; color: #0f172a; }
+.online-mode-option .om-text small { display: block; font-size: 0.76rem; color: #64748b; margin-top: 2px; line-height: 1.35; }
+.online-mode-option.active-off { border-color: #ef4444; background: #fef2f2; }
+.online-mode-option.active-trusted { border-color: #f59e0b; background: #fffbeb; }
+.online-mode-option.active-all { border-color: #10b981; background: #ecfdf5; }
+
 /* Unified Single Top Live Rates Strip inside Header */
 .top-single-rates-strip {
     width: 100%;

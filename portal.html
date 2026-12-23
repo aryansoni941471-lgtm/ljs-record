@@ -2180,60 +2180,98 @@
                         style="width:100%; padding:0.75rem; border:1.5px solid #cbd5e1; border-radius:0.75rem; font-size:1.1rem; font-weight:800; color:#0f172a; box-sizing:border-box;">
                 </div>
 
-                <!-- Payment Method Dropdown -->
-                <div style="margin-bottom:1.25rem;">
-                    <label
-                        style="display:block; font-size:0.85rem; font-weight:700; color:#334155; margin-bottom:0.4rem;">Payment
-                        Ka Tarika Select Karein:</label>
-                    <select id="paymentMethodSelect" onchange="togglePaymentMethodView()"
-                        style="width:100%; padding:0.75rem; border:1.5px solid #cbd5e1; border-radius:0.75rem; font-size:0.9rem; font-weight:700; color:#0f172a; background:white; cursor:pointer;">
-                        <option value="UPI_QR">📲 Direct Bank UPI QR (0% Fee - Upload UTR)</option>
-                        <option value="PHONEPE_PG">⚡ PhonePe Online Gateway (Automated)</option>
-                    </select>
-                </div>
+                <!-- DIRECT ONLINE PAY SECTION (Shown ONLY when shopkeeper allows) -->
+                <div id="directOnlinePaySection" style="display: none;">
+                    <div id="onlineLimitBanner" style="display:none; background:#fffbeb; border:1px solid #fde68a; color:#92400e; padding:0.55rem 0.85rem; border-radius:0.75rem; font-size:0.78rem; font-weight:700; margin-bottom:1rem;"></div>
 
-                <!-- VIEW 1: Manual UPI QR + UTR Input -->
-                <div id="viewUpiQr"
-                    style="display:block; background:#f0fdf4; border:1px solid #bbf7d0; padding:1.25rem; border-radius:1rem; text-align:center; margin-bottom:1.25rem;">
-                    <div
-                        style="font-size:0.8rem; font-weight:800; color:#166534; margin-bottom:0.5rem; text-transform:uppercase; letter-spacing:0.05em;">
-                        Scan & Pay via GPay / PhonePe / Paytm</div>
-                    <div
-                        style="background:white; padding:0.75rem; border-radius:1rem; display:inline-block; box-shadow:0 4px 10px rgba(0,0,0,0.05); margin-bottom:0.75rem;">
-                        <img id="upiQrImg" src="/upi-qr.png" alt="UPI QR Code" style="width:170px; height:170px; display:block;">
-                    </div>
-                    <div style="font-size:0.85rem; font-weight:800; color:#15803d; margin-bottom:0.25rem;">UPI ID: <span
-                            id="shopUpiIdText">9216953892-2@ybl</span></div>
-                    <div style="font-size:0.75rem; color:#166534; margin-bottom:1rem;">⚡ 0% Extra Charges • Direct Bank
-                        Transfer</div>
-
-                    <div
-                        style="text-align:left; background:white; padding:0.75rem; border-radius:0.75rem; border:1px solid #dcfce7;">
+                    <!-- Payment Method Dropdown -->
+                    <div style="margin-bottom:1.25rem;">
                         <label
-                            style="display:block; font-size:0.78rem; font-weight:800; color:#166534; margin-bottom:0.3rem;">Payment
-                            hone ke baad 12-Digit UTR / Ref No daalein *</label>
-                        <input type="text" id="utrNumberInput" placeholder="e.g. 423456789012" maxlength="20"
-                            style="width:100%; padding:0.6rem; border:1.5px solid #86efac; border-radius:0.5rem; font-size:0.95rem; font-weight:800; font-family:monospace; color:#0f172a; box-sizing:border-box;">
+                            style="display:block; font-size:0.85rem; font-weight:700; color:#334155; margin-bottom:0.4rem;">Payment
+                            Ka Tarika Select Karein:</label>
+                        <select id="paymentMethodSelect" onchange="togglePaymentMethodView()"
+                            style="width:100%; padding:0.75rem; border:1.5px solid #cbd5e1; border-radius:0.75rem; font-size:0.9rem; font-weight:700; color:#0f172a; background:white; cursor:pointer;">
+                            <option value="UPI_QR">📲 Direct Bank UPI QR (0% Fee - Upload UTR)</option>
+                            <option value="PHONEPE_PG">⚡ PhonePe Online Gateway (Automated)</option>
+                        </select>
+                    </div>
+
+                    <!-- VIEW 1: Manual UPI QR + UTR Input -->
+                    <div id="viewUpiQr"
+                        style="display:block; background:#f0fdf4; border:1px solid #bbf7d0; padding:1.25rem; border-radius:1rem; text-align:center; margin-bottom:1.25rem;">
+                        <div
+                            style="font-size:0.8rem; font-weight:800; color:#166534; margin-bottom:0.5rem; text-transform:uppercase; letter-spacing:0.05em;">
+                            Scan & Pay via GPay / PhonePe / Paytm</div>
+                        <div
+                            style="background:white; padding:0.75rem; border-radius:1rem; display:inline-block; box-shadow:0 4px 10px rgba(0,0,0,0.05); margin-bottom:0.75rem;">
+                            <img id="upiQrImg" src="/upi-qr.png" alt="UPI QR Code" style="width:170px; height:170px; display:block;">
+                        </div>
+                        <div style="font-size:0.85rem; font-weight:800; color:#15803d; margin-bottom:0.25rem;">UPI ID: <span
+                                id="shopUpiIdText">9216953892-2@ybl</span></div>
+                        <div style="font-size:0.75rem; color:#166534; margin-bottom:1rem;">⚡ 0% Extra Charges • Direct Bank
+                            Transfer</div>
+
+                        <div
+                            style="text-align:left; background:white; padding:0.75rem; border-radius:0.75rem; border:1px solid #dcfce7;">
+                            <label
+                                style="display:block; font-size:0.78rem; font-weight:800; color:#166534; margin-bottom:0.3rem;">Payment
+                                hone ke baad 12-Digit UTR / Ref No daalein *</label>
+                            <input type="text" id="utrNumberInput" placeholder="e.g. 423456789012" maxlength="20"
+                                style="width:100%; padding:0.6rem; border:1.5px solid #86efac; border-radius:0.5rem; font-size:0.95rem; font-weight:800; font-family:monospace; color:#0f172a; box-sizing:border-box;">
+                        </div>
+                    </div>
+
+                    <!-- VIEW 2: PhonePe Gateway Info -->
+                    <div id="viewPhonePePg"
+                        style="display:none; background:#f0f9ff; border:1px solid #bae6fd; padding:1rem; border-radius:1rem; margin-bottom:1.25rem;">
+                        <div
+                            style="display:flex; align-items:center; gap:0.5rem; color:#0369a1; font-weight:800; font-size:0.85rem; margin-bottom:0.4rem;">
+                            <span>⚡ PhonePe Official Checkout</span>
+                        </div>
+                        <p style="margin:0; font-size:0.78rem; color:#0284c7; line-height:1.4;">
+                            Click karte hi aap PhonePe Payment Gateway par redirect ho jayenge. Payment successful hote hi
+                            your payment will be verified and credited promptly.
+                        </p>
                     </div>
                 </div>
 
-                <!-- VIEW 2: PhonePe Gateway Info -->
-                <div id="viewPhonePePg"
-                    style="display:none; background:#f0f9ff; border:1px solid #bae6fd; padding:1rem; border-radius:1rem; margin-bottom:1.25rem;">
-                    <div
-                        style="display:flex; align-items:center; gap:0.5rem; color:#0369a1; font-weight:800; font-size:0.85rem; margin-bottom:0.4rem;">
-                        <span>⚡ PhonePe Official Checkout</span>
+                <!-- REQUEST ONLY SECTION (Shown when Direct Online Pay is OFF / Over Limit) -->
+                <div id="requestOnlyPaySection" style="display: none; background:#fffdf7; border:1.5px solid #eadfcd; padding:1rem; border-radius:1rem; margin-bottom:1.25rem;">
+                    <div style="font-size:0.85rem; font-weight:800; color:#92400e; margin-bottom:0.35rem;">
+                        🔒 Direct Online Pay Abhi Band Hai (Counter Approval Mode)
                     </div>
-                    <p style="margin:0; font-size:0.78rem; color:#0284c7; line-height:1.4;">
-                        Click karte hi aap PhonePe Payment Gateway par redirect ho jayenge. Payment successful hote hi
-                        your payment will be verified and credited promptly.
+                    <p id="requestOnlySubnote" style="font-size:0.78rem; color:#475569; margin:0 0 0.85rem; line-height:1.4;">
+                        Dukan par Cash jama karne ka time book karein ya shopkeeper se Online QR/Account details mangwayein:
                     </p>
+
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-bottom:0.85rem;">
+                        <button type="button" id="btnReqCashVisit" onclick="selectRequestKind('CASH_VISIT')"
+                            style="padding:0.65rem 0.5rem; border:2px solid #b45309; background:#fffbeb; color:#92400e; font-weight:800; border-radius:0.75rem; cursor:pointer; font-size:0.78rem;">
+                            🏪 Dukan Par Cash Aana Hai
+                        </button>
+                        <button type="button" id="btnReqOnlineQr" onclick="selectRequestKind('REQUEST_QR')"
+                            style="padding:0.65rem 0.5rem; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-weight:700; border-radius:0.75rem; cursor:pointer; font-size:0.78rem;">
+                            📲 Online QR Mangwayein
+                        </button>
+                    </div>
+                    <input type="hidden" id="requestKindInput" value="CASH_VISIT">
+
+                    <div id="reqVisitTimeWrap" style="margin-bottom:0.65rem;">
+                        <label style="display:block; font-size:0.76rem; font-weight:800; color:#334155; margin-bottom:3px;">Kab Aayenge? (Visit Time / Date)</label>
+                        <input type="text" id="reqVisitTimeInput" placeholder="e.g. Aaj shaam 5 baje / Kal subah 11 baje"
+                            style="width:100%; padding:0.6rem 0.75rem; border:1.5px solid #cbd5e1; border-radius:0.6rem; font-size:0.85rem; box-sizing:border-box;">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:0.76rem; font-weight:800; color:#334155; margin-bottom:3px;">Note (Optional)</label>
+                        <input type="text" id="reqPayNoteInput" placeholder="e.g. Byaaj jama karne ke liye / QR bhej dein"
+                            style="width:100%; padding:0.6rem 0.75rem; border:1.5px solid #cbd5e1; border-radius:0.6rem; font-size:0.85rem; box-sizing:border-box;">
+                    </div>
                 </div>
 
                 <!-- Submit Button -->
                 <button type="submit" id="btnSubmitPayment"
                     style="width:100%; background:linear-gradient(135deg, #16a34a, #15803d); color:white; font-weight:800; padding:0.85rem; border-radius:var(--radius-pill); border:none; cursor:pointer; font-size:1rem; box-shadow:0 4px 14px rgba(22,163,74,0.35); display:flex; align-items:center; justify-content:center; gap:0.5rem;">
-                    <span id="btnSubmitText">✅ Submit UTR Payment for Verification</span>
+                    <span id="btnSubmitText">✅ Submit</span>
                 </button>
             </form>
         </div>
@@ -3041,7 +3079,67 @@ https://laxminarayanjwellers.vercel.app/portal`;
             customerId: null
         };
 
-        window.openPaymentModal = function (pawnId, desc, principal, interest, netBaki) {
+        let portalOnlineAccess = { mode: 'off', allowed: false, max_online_amount: 0, upi_id: null };
+
+        window.selectRequestKind = function (kind) {
+            const k = kind === 'REQUEST_QR' ? 'REQUEST_QR' : 'CASH_VISIT';
+            document.getElementById('requestKindInput').value = k;
+            const btnCash = document.getElementById('btnReqCashVisit');
+            const btnQr = document.getElementById('btnReqOnlineQr');
+            const visitWrap = document.getElementById('reqVisitTimeWrap');
+            const btnSubmitText = document.getElementById('btnSubmitText');
+            const btnSubmit = document.getElementById('btnSubmitPayment');
+
+            if (k === 'CASH_VISIT') {
+                btnCash.style.border = '2px solid #b45309'; btnCash.style.background = '#fffbeb'; btnCash.style.color = '#92400e';
+                btnQr.style.border = '1px solid #cbd5e1'; btnQr.style.background = '#ffffff'; btnQr.style.color = '#334155';
+                if (visitWrap) visitWrap.style.display = 'block';
+                if (btnSubmitText) btnSubmitText.innerText = '🏪 Book Shop Cash Visit';
+            } else {
+                btnQr.style.border = '2px solid #2563eb'; btnQr.style.background = '#eff6ff'; btnQr.style.color = '#1d4ed8';
+                btnCash.style.border = '1px solid #cbd5e1'; btnCash.style.background = '#ffffff'; btnCash.style.color = '#334155';
+                if (visitWrap) visitWrap.style.display = 'none';
+                if (btnSubmitText) btnSubmitText.innerText = '📲 Send Online QR Request';
+            }
+            if (btnSubmit) btnSubmit.style.background = 'linear-gradient(135deg, #0f172a, #1e293b)';
+        };
+
+        function applyOnlinePayModalView() {
+            const directSec = document.getElementById('directOnlinePaySection');
+            const reqSec = document.getElementById('requestOnlyPaySection');
+            const limitBanner = document.getElementById('onlineLimitBanner');
+            const upiSpan = document.getElementById('shopUpiIdText');
+            const amt = parseFloat(document.getElementById('payAmountInput').value || 0);
+            const maxLim = Number(portalOnlineAccess.max_online_amount || 0);
+            const overLimit = portalOnlineAccess.allowed && maxLim > 0 && amt > maxLim;
+
+            if (portalOnlineAccess.allowed && !overLimit) {
+                if (directSec) directSec.style.display = 'block';
+                if (reqSec) reqSec.style.display = 'none';
+                if (upiSpan && portalOnlineAccess.upi_id) upiSpan.textContent = portalOnlineAccess.upi_id;
+                if (limitBanner) {
+                    if (maxLim > 0) {
+                        limitBanner.style.display = 'block';
+                        limitBanner.textContent = `🛡️ Online Pay Max Limit: ₹${maxLim.toLocaleString('en-IN')} per transaction`;
+                    } else {
+                        limitBanner.style.display = 'none';
+                    }
+                }
+                togglePaymentMethodView();
+            } else {
+                if (directSec) directSec.style.display = 'none';
+                if (reqSec) reqSec.style.display = 'block';
+                const subNote = document.getElementById('requestOnlySubnote');
+                if (subNote) {
+                    subNote.textContent = overLimit
+                        ? `⚠️ ₹${maxLim.toLocaleString('en-IN')} se zyada direct online allow nahi hai. Dukan par Cash visit book karein ya QR request bhejein:`
+                        : 'Dukan par Cash jama karne ka time book karein ya shopkeeper se Online QR/Account details mangwayein:';
+                }
+                selectRequestKind(document.getElementById('requestKindInput').value || 'CASH_VISIT');
+            }
+        }
+
+        window.openPaymentModal = async function (pawnId, desc, principal, interest, netBaki) {
             const sessionStr = localStorage.getItem('ljs_customer_session');
             let custName = '', custPhone = '', custId = null;
             if (sessionStr) {
@@ -3064,9 +3162,18 @@ https://laxminarayanjwellers.vercel.app/portal`;
 
             const defaultAmount = Math.max(1, Math.round(interest > 0 ? interest : netBaki));
             document.getElementById('payAmountInput').value = defaultAmount;
+            document.getElementById('payAmountInput').oninput = applyOnlinePayModalView;
+
+            try {
+                const res = await fetch(`/api/portal/online-pay-access?customer_id=${encodeURIComponent(custId || '')}`);
+                if (res.ok) {
+                    const acc = await res.json();
+                    if (acc && acc.success) portalOnlineAccess = acc;
+                }
+            } catch (e) {}
 
             selectAmountOption('full');
-            togglePaymentMethodView();
+            applyOnlinePayModalView();
 
             document.getElementById('modalPayAlert').style.display = 'none';
             document.getElementById('paymentModal').style.display = 'flex';
@@ -3092,6 +3199,7 @@ https://laxminarayanjwellers.vercel.app/portal`;
 
                 const defaultAmt = Math.max(1, Math.round(currentPaymentData.interestDue > 0 ? currentPaymentData.interestDue : currentPaymentData.netBaki));
                 input.value = defaultAmt;
+                applyOnlinePayModalView();
             } else {
                 btnCustom.style.background = '#eff6ff';
                 btnCustom.style.borderColor = '#2563eb';
@@ -3131,7 +3239,6 @@ https://laxminarayanjwellers.vercel.app/portal`;
 
         window.handlePaymentSubmit = async function (e) {
             e.preventDefault();
-            const method = document.getElementById('paymentMethodSelect').value;
             const amount = parseFloat(document.getElementById('payAmountInput').value || 0);
             const alertEl = document.getElementById('modalPayAlert');
 
@@ -3142,6 +3249,54 @@ https://laxminarayanjwellers.vercel.app/portal`;
                 alertEl.style.display = 'block';
                 return;
             }
+
+            const maxLim = Number(portalOnlineAccess.max_online_amount || 0);
+            const isDirectAllowed = portalOnlineAccess.allowed && !(maxLim > 0 && amount > maxLim);
+
+            if (!isDirectAllowed) {
+                const reqKind = document.getElementById('requestKindInput').value || 'CASH_VISIT';
+                const visitTime = document.getElementById('reqVisitTimeInput').value.trim();
+                const reqNote = document.getElementById('reqPayNoteInput').value.trim();
+
+                alertEl.innerText = '⏳ Submitting your payment request to shopkeeper...';
+                alertEl.style.background = '#f0f9ff';
+                alertEl.style.color = '#0284c7';
+                alertEl.style.display = 'block';
+
+                try {
+                    const res = await fetch('/api/payments/request-slot', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            pawn_id: currentPaymentData.pawnId,
+                            customer_id: currentPaymentData.customerId,
+                            customer_name: currentPaymentData.customerName,
+                            customer_phone: currentPaymentData.customerPhone,
+                            description: currentPaymentData.description,
+                            amount,
+                            request_kind: reqKind,
+                            visit_time: visitTime,
+                            notes: reqNote
+                        })
+                    });
+                    const data = await res.json();
+                    if (res.ok && data.success) {
+                        alert(data.message);
+                        closePaymentModal();
+                    } else {
+                        alertEl.innerText = '❌ Error: ' + (data.error || 'Request failed');
+                        alertEl.style.background = '#fef2f2';
+                        alertEl.style.color = '#dc2626';
+                    }
+                } catch (err) {
+                    alertEl.innerText = '❌ Server se connect nahi ho pa raha hai.';
+                    alertEl.style.background = '#fef2f2';
+                    alertEl.style.color = '#dc2626';
+                }
+                return;
+            }
+
+            const method = document.getElementById('paymentMethodSelect').value;
 
             if (method === 'UPI_QR') {
                 const utr = document.getElementById('utrNumberInput').value.trim();
@@ -3766,7 +3921,7 @@ https://laxminarayanjwellers.vercel.app/portal`;
 
                                 ${p.status === 'Active' ? `
                                     <button class="pay-online-btn" onclick="openPaymentModal(${p.id}, '${escapeHtml(p.description)}', ${p.amount}, ${p.calculated_interest}, ${p.baki})" style="width:100%; margin-top:0.75rem; background: linear-gradient(135deg, #2563eb, #1d4ed8); color:white; font-weight:800; padding:0.65rem 1rem; border-radius: var(--radius-pill); border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:0.5rem; font-size:0.9rem; box-shadow: 0 4px 12px rgba(37,99,235,0.3); transition: transform 0.15s ease;">
-                                        💳 Make Online Payment
+                                        💳 Pay / Request Payment
                                     </button>
                                 ` : ''}
 

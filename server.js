@@ -1529,6 +1529,9 @@ app.post('/api/admin/approve/:id', (req, res) => {
                     );
                 }
             );
+        } else if (row.type === 'PAYMENT_REQUEST') {
+            db.run("UPDATE pending_approvals SET status = 'Approved' WHERE id = ?", [id]);
+            res.json({ message: 'Customer payment request marked as handled!' });
         } else {
             db.run("UPDATE pending_approvals SET status = 'Approved' WHERE id = ?", [id]);
             res.json({ message: 'Approved successfully!' });
@@ -3403,22 +3406,229 @@ app.post('/api/portal/change-password', authRateLimit, (req, res) => {
 });
 
 // -------------------------------------------------------------
+// ONLINE PAYMENT CONTROL (OFF / TRUSTED ONLY / ALL + REQUEST MODE)
+// -------------------------------------------------------------
+let cachedOnlinePaySettings = {
+    mode: 'off', // 'off' (Request Only), 'trusted' (Trusted Customers Only), 'all' (Everyone ON)
+    max_online_amount: 0, // 0 = no limit
+    trusted_customer_ids: [],
+    upi_id: process.env.SHOP_UPI_ID || '9216953892-2@ybl',
+    updated_at: null
+};
+
+async function getOnlinePaySettings() {
+    try {
+        const rows = await dbAllPromise(`SELECT key, value FROM settings WHERE key IN ('online_pay_settings_json')`, []);
+        if (rows && rows.length > 0 && rows[0].value) {
+            const parsed = JSON.parse(rows[0].value);
+            cachedOnlinePaySettings = Object.assign({}, cachedOnlinePaySettings, parsed, {
+                mode: ['off', 'trusted', 'all'].includes(parsed.mode) ? parsed.mode : 'off',
+                max_online_amount: Math.max(0, Math.round(parseFloat(parsed.max_online_amount || 0) || 0)),
+                trusted_customer_ids: Array.isArray(parsed.trusted_customer_ids)
+                    ? parsed.trusted_customer_ids.map(x => Number(x)).filter(n => !isNaN(n))
+                    : [],
+                upi_id: (parsed.upi_id && String(parsed.upi_id).trim()) || cachedOnlinePaySettings.upi_id
+            });
+        }
+    } catch (e) {}
+    return cachedOnlinePaySettings;
+}
+
+async function saveOnlinePaySettings(nextObj) {
+    const clean = {
+        mode: ['off', 'trusted', 'all'].includes(nextObj.mode) ? nextObj.mode : 'off',
+        max_online_amount: Math.max(0, Math.round(parseFloat(nextObj.max_online_amount || 0) || 0)),
+        trusted_customer_ids: Array.isArray(nextObj.trusted_customer_ids)
+            ? [...new Set(nextObj.trusted_customer_ids.map(x => Number(x)).filter(n => !isNaN(n)))]
+            : [],
+        upi_id: (nextObj.upi_id && String(nextObj.upi_id).trim()) || process.env.SHOP_UPI_ID || '9216953892-2@ybl',
+        updated_at: new Date().toISOString()
+    };
+    const jsonVal = JSON.stringify(clean);
+    await dbRunPromise(
+        `INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = ?`,
+        ['online_pay_settings_json', jsonVal, jsonVal]
+    );
+    cachedOnlinePaySettings = clean;
+    return clean;
+}
+
+function isCustomerOnlinePayAllowed(settings, customerId) {
+    if (!settings) return false;
+    if (settings.mode === 'all') return true;
+    if (settings.mode === 'trusted' && customerId) {
+        return settings.trusted_customer_ids.includes(Number(customerId));
+    }
+    return false;
+}
+
+// GET /api/online-pay-settings (Admin UI)
+app.get('/api/online-pay-settings', async (req, res) => {
+    const settings = await getOnlinePaySettings();
+    res.json({ success: true, settings });
+});
+
+// POST /api/online-pay-settings (Admin updates global mode / max limit / upi_id)
+app.post('/api/online-pay-settings', async (req, res) => {
+    try {
+        const current = await getOnlinePaySettings();
+        const b = req.body || {};
+        const saved = await saveOnlinePaySettings({
+            mode: b.mode !== undefined ? b.mode : current.mode,
+            max_online_amount: b.max_online_amount !== undefined ? b.max_online_amount : current.max_online_amount,
+            trusted_customer_ids: Array.isArray(b.trusted_customer_ids) ? b.trusted_customer_ids : current.trusted_customer_ids,
+            upi_id: b.upi_id !== undefined ? b.upi_id : current.upi_id
+        });
+        res.json({ success: true, settings: saved });
+    } catch (err) {
+        console.error('Error saving online pay settings:', err);
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+// POST /api/customers/:id/online-pay (Toggle individual Trusted Customer Online Pay)
+app.post('/api/customers/:id/online-pay', async (req, res) => {
+    try {
+        const cid = Number(req.params.id);
+        if (!cid || isNaN(cid)) {
+            return res.status(400).json({ success: false, error: 'Valid Customer ID required.' });
+        }
+        const current = await getOnlinePaySettings();
+        const wantAllow = Boolean(req.body && req.body.allowed);
+        let list = [...(current.trusted_customer_ids || [])];
+        if (wantAllow) {
+            if (!list.includes(cid)) list.push(cid);
+        } else {
+            list = list.filter(x => Number(x) !== cid);
+        }
+        const saved = await saveOnlinePaySettings({
+            ...current,
+            trusted_customer_ids: list
+        });
+        res.json({
+            success: true,
+            customer_id: cid,
+            allowed: wantAllow,
+            settings: saved
+        });
+    } catch (err) {
+        console.error('Error toggling customer online pay:', err);
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+// GET /api/portal/online-pay-access?customer_id=10 (Checks whether customer sees QR/Gateway or Request Mode)
+app.get('/api/portal/online-pay-access', async (req, res) => {
+    const cid = req.query.customer_id ? Number(req.query.customer_id) : null;
+    const settings = await getOnlinePaySettings();
+    const allowed = isCustomerOnlinePayAllowed(settings, cid);
+    res.json({
+        success: true,
+        mode: settings.mode,
+        allowed,
+        max_online_amount: settings.max_online_amount || 0,
+        upi_id: allowed ? settings.upi_id : null
+    });
+});
+
+// POST /api/payments/request-slot - Customer Request Mode (Shop Cash Visit OR Request Online QR)
+app.post('/api/payments/request-slot', async (req, res) => {
+    try {
+        const {
+            pawn_id,
+            customer_id,
+            customer_name,
+            customer_phone,
+            description,
+            amount,
+            request_kind = 'CASH_VISIT', // 'CASH_VISIT' | 'REQUEST_QR'
+            visit_time = '',
+            notes = ''
+        } = req.body || {};
+
+        if (!pawn_id || !amount || parseFloat(amount) <= 0) {
+            return res.status(400).json({ success: false, error: 'Valid item aur amount daalna zaroori hai.' });
+        }
+
+        const kindLabel = request_kind === 'REQUEST_QR'
+            ? '📲 Request Online QR / UPI'
+            : '🏪 Shop Cash Visit Appointment';
+        const dataJson = JSON.stringify({
+            pawn_id: parseInt(pawn_id, 10),
+            customer_id: customer_id ? parseInt(customer_id, 10) : null,
+            customer_name: customer_name || 'Customer',
+            customer_phone: customer_phone || '',
+            description: description || 'Girvi Payment',
+            amount: Math.round(parseFloat(amount)),
+            request_kind,
+            visit_time: String(visit_time || '').trim(),
+            notes: String(notes || '').trim()
+        });
+
+        const staffName = `${customer_name || 'Customer'} (${customer_phone || 'Portal'})`;
+        const createdAt = new Date().toISOString();
+
+        await dbRunPromise(
+            `INSERT INTO pending_approvals (type, staff_name, data_json, status, created_at) VALUES (?, ?, ?, 'Pending', ?)`,
+            ['PAYMENT_REQUEST', staffName, dataJson, createdAt]
+        );
+
+        if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
+            transporter.sendMail({
+                from: `"LJS Portal Request" <${process.env.EMAIL_USER}>`,
+                to: process.env.EMAIL_USER,
+                subject: `${kindLabel} • ₹${Math.round(parseFloat(amount)).toLocaleString('en-IN')} from ${customer_name || 'Customer'}`,
+                html: `
+                    <div style="font-family:Arial,sans-serif; max-width:540px; border:1.5px solid #d4af37; border-radius:10px; padding:18px;">
+                        <h3 style="margin:0 0 8px; color:#0f172a;">${kindLabel}</h3>
+                        <p style="margin:4px 0;"><strong>Customer:</strong> ${escapeOrderHtml(customer_name || 'Customer')} (${escapeOrderHtml(customer_phone || '-')})</p>
+                        <p style="margin:4px 0;"><strong>Item:</strong> ${escapeOrderHtml(description || 'Girvi Record')}</p>
+                        <p style="margin:4px 0;"><strong>Amount:</strong> ₹${Math.round(parseFloat(amount)).toLocaleString('en-IN')}</p>
+                        ${visit_time ? `<p style="margin:4px 0;"><strong>Time / Schedule:</strong> ${escapeOrderHtml(visit_time)}</p>` : ''}
+                        ${notes ? `<p style="margin:4px 0;"><strong>Note:</strong> ${escapeOrderHtml(notes)}</p>` : ''}
+                        <p style="margin-top:12px; font-size:12px; color:#64748b;">Admin Dashboard → Pending Approvals mein jaakar action lein.</p>
+                    </div>`
+            }, () => {});
+        }
+
+        res.json({
+            success: true,
+            message: request_kind === 'REQUEST_QR'
+                ? '✅ Aapki Online QR request dukandar ke paas pahunch gayi hai! Shopkeeper aapko WhatsApp/Call par payment details bhejenge.'
+                : '✅ Aapki Shop Visit request record ho gayi hai! Dukan par aakar cash jama kara dein.'
+        });
+    } catch (err) {
+        console.error('Error in /api/payments/request-slot:', err);
+        res.status(500).json({ success: false, error: 'Failed to submit request.' });
+    }
+});
+
+// -------------------------------------------------------------
 // ONLINE PAYMENT ENDPOINTS (PhonePe PG + Manual UPI QR with UTR)
 // -------------------------------------------------------------
 
 // 1. Submit Manual UPI QR Payment with UTR for Admin Approval
-app.post('/api/payments/submit-utr', (req, res) => {
+app.post('/api/payments/submit-utr', async (req, res) => {
     const { pawn_id, customer_id, customer_name, customer_phone, amount, utr_number, notes } = req.body;
     
     if (!pawn_id || !amount || !utr_number) {
         return res.status(400).json({ error: 'Pawn ID, amount, and 12-digit UTR/Txn number are required.' });
     }
 
+    const settings = await getOnlinePaySettings();
+    const numAmt = parseFloat(amount || 0);
+    if (!isCustomerOnlinePayAllowed(settings, customer_id)) {
+        return res.status(403).json({ error: 'Direct Online Payment abhi band hai. Kripya Shop Visit ya QR Request option use karein.' });
+    }
+    if (settings.max_online_amount > 0 && numAmt > settings.max_online_amount) {
+        return res.status(403).json({ error: `Online payment max limit ₹${settings.max_online_amount.toLocaleString('en-IN')} hai. Isse zyada ke liye dukan par cash jama karein.` });
+    }
+
     const cleanUtr = String(utr_number).trim();
     const dataJson = JSON.stringify({
         pawn_id: parseInt(pawn_id),
         customer_id: customer_id ? parseInt(customer_id) : null,
-        amount: parseFloat(amount),
+        amount: numAmt,
         payment_type: `Online UPI (UTR: ${cleanUtr})`,
         utr_number: cleanUtr,
         notes: notes || 'Submitted from Customer Portal UPI QR'
@@ -3452,6 +3662,14 @@ app.post('/api/phonepe/initiate-payment', async (req, res) => {
 
         if (!pawn_id || numAmount <= 0) {
             return res.status(400).json({ error: 'Valid Pawn ID and amount required.' });
+        }
+
+        const settings = await getOnlinePaySettings();
+        if (!isCustomerOnlinePayAllowed(settings, customer_id)) {
+            return res.status(403).json({ error: 'Direct Online Payment abhi band hai. Kripya Shop Visit ya QR Request option use karein.' });
+        }
+        if (settings.max_online_amount > 0 && numAmount > settings.max_online_amount) {
+            return res.status(403).json({ error: `Online payment max limit ₹${settings.max_online_amount.toLocaleString('en-IN')} hai.` });
         }
 
         const merchantId = process.env.PHONEPE_MERCHANT_ID || 'PGTESTPAYUAT';

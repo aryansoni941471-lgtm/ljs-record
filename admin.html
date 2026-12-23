@@ -115,6 +115,11 @@
                         </button>
                     </div>
 
+                    <!-- Global Online Payment Control Switch -->
+                    <button type="button" id="openOnlinePayControlBtn" class="hdr-pay-pill mode-off" title="Control who can see UPI QR / Online Payment on Customer Portal">
+                        🔴 Pay: Request Only
+                    </button>
+
                     <a href="/" class="hdr-pill-web">
                         🏠 Website
                     </a>
@@ -1033,6 +1038,69 @@
             </div>
             <div id="pawnEmptyState" class="empty-state" style="display: none;">
                 <p>No pawn receipts found for this customer.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Global Online Payment Control (OFF / Trusted / All + Limit) -->
+    <div id="onlinePayControlModal" class="modal">
+        <div class="modal-content" style="max-width: 620px; border-top: 4px solid #ef4444; background: linear-gradient(to bottom, #ffffff, #fffdf8);">
+            <span class="close-modal" id="closeOnlinePayControlModal">&times;</span>
+            <h2 style="font-size: 1.2rem; font-weight: 800; color: var(--navy-header); margin: 0 0 0.25rem; display: flex; align-items: center; gap: 0.5rem;">
+                <span>💳</span> Customer Online Payment Control (Number-1 Guard)
+            </h2>
+            <p style="margin: 0 0 1rem; font-size: 0.82rem; color: #64748b;">
+                Decide karein ki Customer Portal par seedha UPI QR / PhonePe dikhana hai ya sirf aapki marzi (Request) se pay ho.
+            </p>
+
+            <div class="online-pay-mode-list">
+                <button type="button" class="online-mode-option active-off" data-mode="off">
+                    <span class="om-icon">🔴</span>
+                    <span class="om-text">
+                        <strong>Direct Online OFF (Request Only Mode) <span style="background:#fef3c7; color:#92400e; padding:1px 7px; border-radius:999px; font-size:0.7rem;">Recommended</span></strong>
+                        <small>Kisi bhi customer ko UPI QR ya PhonePe apne aap nahi dikhega! Customer sirf Shop Visit ya QR Request bhej payega.</small>
+                    </span>
+                </button>
+
+                <button type="button" class="online-mode-option" data-mode="trusted">
+                    <span class="om-icon">🟡</span>
+                    <span class="om-text">
+                        <strong>Trusted Customers Only</strong>
+                        <small>Sirf unhi customers ko Online QR dikhega jinke Customer Khaata mein aapne "Online Pay: ON" kiya hai.</small>
+                    </span>
+                </button>
+
+                <button type="button" class="online-mode-option" data-mode="all">
+                    <span class="om-icon">🟢</span>
+                    <span class="om-text">
+                        <strong>Sabke Liye ON</strong>
+                        <small>Sabhi portal customers direct UPI QR / PhonePe se payment request submit kar sakenge.</small>
+                    </span>
+                </button>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin-top: 1rem; padding: 0.85rem; background: #fbf8f1; border: 1px solid #eadfcd; border-radius: 12px;">
+                <div>
+                    <label for="inputMaxOnlineAmount" style="font-size: 0.75rem; font-weight: 800; color: #78350f; display: block; margin-bottom: 4px;">
+                        🛡️ Max Online Limit (₹) <small style="font-weight: 600;">(0 = No Limit)</small>
+                    </label>
+                    <input type="number" id="inputMaxOnlineAmount" min="0" step="500" class="form-input" placeholder="e.g. 5000" style="font-weight: 800;">
+                </div>
+                <div>
+                    <label for="inputShopUpiId" style="font-size: 0.75rem; font-weight: 800; color: #78350f; display: block; margin-bottom: 4px;">
+                        📲 Active UPI ID (When Allowed)
+                    </label>
+                    <input type="text" id="inputShopUpiId" class="form-input" placeholder="e.g. 9216953892-2@ybl" style="font-weight: 700;">
+                </div>
+            </div>
+
+            <div id="trustedCountSummary" style="margin-top: 0.75rem; font-size: 0.8rem; font-weight: 700; color: #334155;">
+                👥 Trusted Customers Allowed: 0 (Customer Khaata mein jakar kisi ko bhi ON/OFF karein)
+            </div>
+
+            <div style="margin-top: 1rem; display: flex; justify-content: flex-end; gap: 0.65rem;">
+                <button type="button" id="btnCancelOnlinePayControl" class="btn" style="background: #f1f5f9; color: #334155; padding: 9px 16px; border: 1px solid #cbd5e1; border-radius: 10px; font-weight: 700; cursor: pointer;">Cancel</button>
+                <button type="button" id="btnSaveOnlinePayControl" class="btn" style="background: var(--navy-header); color: #fff; padding: 9px 20px; border: none; border-radius: 10px; font-weight: 800; cursor: pointer;">💾 Save Online Pay Control</button>
             </div>
         </div>
     </div>
