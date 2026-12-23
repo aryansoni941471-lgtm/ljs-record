@@ -81,12 +81,13 @@
         }
 
         .header-content {
-            max-width: 650px;
+            max-width: 980px;
             margin: 0 auto;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 0.75rem;
+            flex-wrap: wrap;
         }
 
         .brand-box {
@@ -128,8 +129,124 @@
         /* Main Container */
         .container {
             max-width: 650px;
-            margin: 2rem auto;
-            padding: 0 1.2rem;
+            margin: 1.5rem auto;
+            padding: 0 1.1rem;
+            transition: max-width 0.25s ease;
+        }
+        .container.is-logged-in {
+            max-width: 980px;
+        }
+
+        /* Quick-Access 4 Category Tiles (PhonePe/App Style) */
+        .portal-quick-tiles {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 1.2rem;
+        }
+        .portal-tile-btn {
+            background: #ffffff;
+            border: 1.5px solid #eadfcd;
+            border-radius: 14px;
+            padding: 0.85rem 0.6rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.3rem;
+            cursor: pointer;
+            font-family: var(--font-body);
+            box-shadow: 0 4px 12px rgba(133, 98, 22, 0.06);
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+        .portal-tile-btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--gold-primary);
+            background: #fffdf7;
+        }
+        .portal-tile-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+        }
+        .portal-tile-title {
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: var(--navy-header);
+        }
+        .portal-tile-sub {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--gold-dark);
+            background: #fef3c7;
+            padding: 1px 8px;
+            border-radius: 999px;
+        }
+        @media (max-width: 680px) {
+            .portal-quick-tiles {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        /* Mobile App Bottom Navigation Bar */
+        .portal-mobile-bottom-nav {
+            display: none;
+        }
+        @media (max-width: 900px) {
+            body {
+                padding-bottom: 5.5rem;
+            }
+            .portal-mobile-bottom-nav.is-visible {
+                display: flex;
+                align-items: stretch;
+                justify-content: space-around;
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                z-index: 9990;
+                background: rgba(255, 253, 248, 0.98);
+                backdrop-filter: blur(12px);
+                border-top: 1.5px solid rgba(212, 175, 55, 0.45);
+                box-shadow: 0 -4px 20px rgba(133, 98, 22, 0.14);
+                padding: 0.35rem 0.25rem calc(0.35rem + env(safe-area-inset-bottom, 0px));
+            }
+            .pm-nav-btn {
+                flex: 1;
+                border: none;
+                background: transparent;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 2px;
+                padding: 0.35rem 0.2rem;
+                color: #64748b;
+                font-family: var(--font-body);
+                font-size: 0.68rem;
+                font-weight: 700;
+                cursor: pointer;
+                border-radius: 10px;
+            }
+            .pm-nav-btn .pm-ico {
+                font-size: 1.15rem;
+                line-height: 1;
+            }
+            .pm-nav-btn.active {
+                color: #92400e;
+                background: #fffbeb;
+                font-weight: 800;
+            }
+            .whatsapp-float {
+                bottom: 76px !important;
+            }
         }
 
         /* LOGIN VIEW STYLES (Clean White Theme) */
@@ -1635,11 +1752,41 @@
                     <div class="cust-avatar">👤</div>
                     <div>
                         <div id="custName" class="cust-name">Customer Name</div>
-                        <div id="custPhone" class="cust-phone">📞 9876543210</div>
+                        <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-top:2px;">
+                            <span id="custPhone" class="cust-phone">📞 9876543210</span>
+                            <span id="portalLiveRatesHint" style="font-size:0.72rem; font-weight:800; color:#92400e; background:#fffbeb; border:1px solid #fde68a; padding:2px 8px; border-radius:999px;">✨ 22K: Loading...</span>
+                        </div>
                     </div>
                 </div>
-                <button id="logoutBtn" class="btn-logout">
-                    🚪 Logout
+                <div style="display:flex; gap:0.45rem; align-items:center; flex-wrap:wrap;">
+                    <button type="button" onclick="switchPortalTab('profile')" style="background:#fffdf7; color:#92400e; border:1px solid rgba(212,175,55,0.55); border-radius:999px; padding:0.42rem 0.85rem; font-size:0.78rem; font-weight:800; cursor:pointer;">👤 Profile</button>
+                    <button id="logoutBtn" class="btn-logout">
+                        🚪 Logout
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4 Easy Quick-Access Tiles -->
+            <div class="portal-quick-tiles">
+                <button type="button" class="portal-tile-btn" onclick="switchPortalTab('dashboard')">
+                    <span class="portal-tile-icon">💎</span>
+                    <span class="portal-tile-title">Girvi Khata</span>
+                    <span class="portal-tile-sub" id="tilePawnsCount">0 Items</span>
+                </button>
+                <button type="button" class="portal-tile-btn" onclick="switchPortalTab('bills')">
+                    <span class="portal-tile-icon" style="background:#eff6ff; border-color:#bfdbfe;">🧾</span>
+                    <span class="portal-tile-title">Purchase Bills</span>
+                    <span class="portal-tile-sub" id="tileBillsCount" style="background:#dbeafe; color:#1d4ed8;">0 Bills</span>
+                </button>
+                <button type="button" class="portal-tile-btn" onclick="switchPortalTab('orders')">
+                    <span class="portal-tile-icon" style="background:#fefce8; border-color:#fef08a;">💍</span>
+                    <span class="portal-tile-title">Shaadi Orders</span>
+                    <span class="portal-tile-sub" id="tileOrdersCount">0 Orders</span>
+                </button>
+                <button type="button" class="portal-tile-btn" onclick="switchPortalTab('transactions')">
+                    <span class="portal-tile-icon" style="background:#f0fdf4; border-color:#bbf7d0;">📋</span>
+                    <span class="portal-tile-title">Payments</span>
+                    <span class="portal-tile-sub" id="tileTxnCount" style="background:#dcfce7; color:#15803d;">0 Txns</span>
                 </button>
             </div>
 
@@ -1941,10 +2088,34 @@
     </div>
 
     <!-- Floating WhatsApp Support Button -->
-    <a href="https://wa.me/919876543210?text=Hello%20LJS%20Jewellers,%20I%20have%20an%20inquiry%20regarding%20my%20account."
+    <a href="https://wa.me/919216953892?text=Namaste%20LJS%20Jewellers%2C%20mujhe%20apne%20account%20ke%20baare%20mein%20puchhna%20tha."
         target="_blank" class="whatsapp-float" id="whatsappSupportBtn">
         <span>💬 Shopkeeper WhatsApp</span>
     </a>
+
+    <!-- Mobile App Fixed Bottom Navigation Bar (< 900px, visible after login) -->
+    <nav id="portalMobileBottomNav" class="portal-mobile-bottom-nav" aria-label="Portal Mobile Navigation">
+        <button type="button" class="pm-nav-btn active" data-ptab="dashboard" onclick="switchPortalTab('dashboard')">
+            <span class="pm-ico">💎</span>
+            <span>Khata</span>
+        </button>
+        <button type="button" class="pm-nav-btn" data-ptab="bills" onclick="switchPortalTab('bills')">
+            <span class="pm-ico">🧾</span>
+            <span>Bills</span>
+        </button>
+        <button type="button" class="pm-nav-btn" data-ptab="orders" onclick="switchPortalTab('orders')">
+            <span class="pm-ico">💍</span>
+            <span>Orders</span>
+        </button>
+        <button type="button" class="pm-nav-btn" data-ptab="transactions" onclick="switchPortalTab('transactions')">
+            <span class="pm-ico">📋</span>
+            <span>Hisab</span>
+        </button>
+        <button type="button" class="pm-nav-btn" data-ptab="profile" onclick="switchPortalTab('profile')">
+            <span class="pm-ico">👤</span>
+            <span>Profile</span>
+        </button>
+    </nav>
 
     <!-- Payment Modal -->
     <div id="paymentModal"
@@ -2404,6 +2575,10 @@
                     viewDash.style.animation = 'fadeIn 0.25s ease';
                 }
             }
+            const activeKey = ['transactions', 'bills', 'orders', 'profile'].includes(tabName) ? tabName : 'dashboard';
+            document.querySelectorAll('#portalMobileBottomNav .pm-nav-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.ptab === activeKey);
+            });
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
@@ -2479,6 +2654,8 @@
             const totalCount = portalBillsData.length;
             if (countBadge) countBadge.textContent = `${totalCount} ${totalCount === 1 ? 'Invoice' : 'Invoices'}`;
             if (navBadge) navBadge.textContent = totalCount;
+            const tileBillsEl = document.getElementById('tileBillsCount');
+            if (tileBillsEl) tileBillsEl.textContent = `${totalCount} ${totalCount === 1 ? 'Bill' : 'Bills'}`;
 
             const totalPurchased = portalBillsData.reduce((acc, b) => acc + (parseFloat(b.grand_total) || 0), 0);
             const totalPaid = portalBillsData.reduce((acc, b) => {
@@ -3358,6 +3535,10 @@ https://laxminarayanjwellers.vercel.app/portal`;
                 localStorage.removeItem('ljs_session_role');
                 const navTabs = document.getElementById('navTabsContainer');
                 if (navTabs) navTabs.style.display = 'none';
+                const portalCont = document.getElementById('portalContainer');
+                if (portalCont) portalCont.classList.remove('is-logged-in');
+                const mobNav = document.getElementById('portalMobileBottomNav');
+                if (mobNav) mobNav.classList.remove('is-visible');
                 ledgerView.style.display = 'none';
                 loginView.style.display = 'block';
                 document.getElementById('loginStep2').style.display = 'none';
@@ -3370,6 +3551,24 @@ https://laxminarayanjwellers.vercel.app/portal`;
                 const c = data.customer || {};
                 window.currentPortalCustomer = c;
                 const pawns = (data.pawns || []).filter(p => p.is_portal_visible !== 0 && p.is_portal_visible !== false && p.is_portal_visible !== '0');
+
+                const portalCont = document.getElementById('portalContainer');
+                if (portalCont) portalCont.classList.add('is-logged-in');
+                const mobNav = document.getElementById('portalMobileBottomNav');
+                if (mobNav) mobNav.classList.add('is-visible');
+
+                const tilePawnsEl = document.getElementById('tilePawnsCount');
+                if (tilePawnsEl) tilePawnsEl.textContent = `${pawns.length} ${pawns.length === 1 ? 'Item' : 'Items'}`;
+                const totalTxns = pawns.reduce((acc, p) => acc + ((p.payments || []).length), 0);
+                const tileTxnEl = document.getElementById('tileTxnCount');
+                if (tileTxnEl) tileTxnEl.textContent = `${totalTxns} ${totalTxns === 1 ? 'Txn' : 'Txns'}`;
+
+                fetch('/api/rates').then(r => r.json()).then(rData => {
+                    const hint = document.getElementById('portalLiveRatesHint');
+                    if (hint && rData && rData.success) {
+                        hint.textContent = `✨ 22K: ₹${Math.round(rData.gold_rate_22k || 0).toLocaleString('en-IN')}/g • Silver: ₹${Math.round(rData.silver_rate || 0).toLocaleString('en-IN')}/g`;
+                    }
+                }).catch(() => {});
 
                 document.getElementById('custName').textContent = c.name || 'Valued Customer';
                 document.getElementById('custPhone').textContent = `📞 ${c.phone || ''}`;
@@ -3832,6 +4031,8 @@ https://laxminarayanjwellers.vercel.app/portal`;
 
             if (badge) badge.textContent = `${portalOrdersData.length} ${portalOrdersData.length === 1 ? 'Order' : 'Orders'}`;
             if (navBadge) navBadge.textContent = portalOrdersData.length;
+            const tileOrdersEl = document.getElementById('tileOrdersCount');
+            if (tileOrdersEl) tileOrdersEl.textContent = `${portalOrdersData.length} ${portalOrdersData.length === 1 ? 'Order' : 'Orders'}`;
 
             const activeOrders = portalOrdersData.filter(o => o.status !== 'Cancelled');
             const totSum = activeOrders.reduce((s, o) => s + (parseFloat(o.total_amount) || 0), 0);
