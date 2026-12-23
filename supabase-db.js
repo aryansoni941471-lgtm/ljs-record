@@ -73,6 +73,23 @@ if (supabaseUrl && supabaseKey) {
     console.error('CRITICAL: SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY/SUPABASE_KEY missing in environment variables.');
 }
 
+function isTransientJwtClockError(err) {
+    if (!err) return false;
+    return err.code === 'PGRST303' || /JWT issued at future/i.test(String(err.message || ''));
+}
+
+async function withJwtSkewRetry(fn) {
+    try {
+        return await fn();
+    } catch (err) {
+        if (isTransientJwtClockError(err)) {
+            await new Promise(r => setTimeout(r, 450));
+            return await fn();
+        }
+        throw err;
+    }
+}
+
 const db = {
     serialize: function(cb) {
         if (cb) cb();
@@ -84,7 +101,7 @@ const db = {
             params = [];
         }
         try {
-            const rows = await handleQuery(sql, params);
+            const rows = await withJwtSkewRetry(() => handleQuery(sql, params));
             if (cb) cb(null, rows || []);
         } catch (err) {
             console.error('Supabase DB Error (all):', err, 'SQL:', sql);
@@ -98,7 +115,7 @@ const db = {
             params = [];
         }
         try {
-            const rows = await handleQuery(sql, params);
+            const rows = await withJwtSkewRetry(() => handleQuery(sql, params));
             const row = (rows && rows.length > 0) ? rows[0] : null;
             if (cb) cb(null, row);
         } catch (err) {
@@ -113,7 +130,7 @@ const db = {
             params = [];
         }
         try {
-            const result = await handleRun(sql, params);
+            const result = await withJwtSkewRetry(() => handleRun(sql, params));
             const context = { lastID: result.lastID || 0, changes: result.changes || 1 };
             if (cb) cb.call(context, null);
         } catch (err) {
