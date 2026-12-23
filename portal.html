@@ -1592,27 +1592,9 @@
                 </div>
             </div>
 
-            <!-- Navbar Buttons (Visible after customer login) -->
-            <div id="navTabsContainer" class="nav-tabs-header" style="display: none;">
-                <button id="navTabDashboard" class="nav-tab-btn active" onclick="switchPortalTab('dashboard')">
-                    🏠 Home
-                </button>
-                <button id="navTabKhata" class="nav-tab-btn" onclick="switchPortalTab('khata')">
-                    💎 Girvi Khata
-                </button>
-                <button id="navTabTxn" class="nav-tab-btn" onclick="switchPortalTab('transactions')">
-                    📋 Transactions <span id="navTxnCountBadge" class="nav-badge">0</span>
-                </button>
-                <button id="navTabBills" class="nav-tab-btn" onclick="switchPortalTab('bills')">
-                    🧾 Purchase Bills <span id="navBillsCountBadge" class="nav-badge">0</span>
-                </button>
-                <button id="navTabOrders" class="nav-tab-btn" onclick="switchPortalTab('orders')">
-                    💍 Advance Orders <span id="navOrdersCountBadge" class="nav-badge">0</span>
-                </button>
-                <button id="navTabProfile" class="nav-tab-btn" onclick="switchPortalTab('profile')">
-                    👤 Profile
-                </button>
-            </div>
+            <a href="/" style="background:#fffdf7; color:#92400e; border:1px solid rgba(212,175,55,0.45); border-radius:999px; padding:0.42rem 0.9rem; font-size:0.78rem; font-weight:800; text-decoration:none; display:inline-flex; align-items:center; gap:0.35rem;">
+                🏪 Main Website
+            </a>
         </div>
     </header>
 
@@ -1767,6 +1749,7 @@
                     </div>
                 </div>
                 <div style="display:flex; gap:0.45rem; align-items:center; flex-wrap:wrap;">
+                    <button type="button" onclick="switchPortalTab('dashboard')" style="background:#f8fafc; color:#0f172a; border:1px solid #cbd5e1; border-radius:999px; padding:0.42rem 0.85rem; font-size:0.78rem; font-weight:800; cursor:pointer;">🏠 Home</button>
                     <button type="button" onclick="switchPortalTab('profile')" style="background:#fffdf7; color:#92400e; border:1px solid rgba(212,175,55,0.55); border-radius:999px; padding:0.42rem 0.85rem; font-size:0.78rem; font-weight:800; cursor:pointer;">👤 Profile</button>
                     <button id="logoutBtn" class="btn-logout">
                         🚪 Logout
