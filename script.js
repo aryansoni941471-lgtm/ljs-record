@@ -75,6 +75,28 @@ document.addEventListener('DOMContentLoaded', () => {
     let customers = [];
     let filteredCustomers = [];
     let currentRole = 'staff';
+
+    // Automatically tag mutating /api/ requests with current actor role for Audit Log accuracy
+    if (!window.__ljsFetchWrapped) {
+        window.__ljsFetchWrapped = true;
+        const _origFetch = window.fetch.bind(window);
+        window.fetch = function(input, init) {
+            try {
+                const url = typeof input === 'string' ? input : (input && input.url) || '';
+                const method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+                if (url.includes('/api/') && ['POST', 'PUT', 'DELETE'].includes(method)) {
+                    const nextInit = Object.assign({}, init || {});
+                    const hdrs = new Headers(nextInit.headers || {});
+                    if (!hdrs.has('X-Actor-Role')) {
+                        hdrs.set('X-Actor-Role', currentRole || localStorage.getItem('user_role') || 'staff');
+                    }
+                    nextInit.headers = hdrs;
+                    return _origFetch(input, nextInit);
+                }
+            } catch (e) {}
+            return _origFetch(input, init);
+        };
+    }
     let selectedGateRole = 'admin';
     let isDataInitialized = false;
 
@@ -266,6 +288,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const highRiskBox = document.querySelector('.high-risk-box');
         const overdueBox = document.querySelector('.overdue-box');
         const navInterestLedgerBtn = document.getElementById('navInterestLedgerBtn');
+        const navAuditLogBtn = document.getElementById('navAuditLogBtn');
         const aiTriggerBtn = document.getElementById('aiAssistantTriggerBtn');
 
         if (aiTriggerBtn) {
@@ -278,6 +301,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (highRiskBox) highRiskBox.style.display = 'none';
             if (overdueBox) overdueBox.style.display = 'none';
             if (navInterestLedgerBtn) navInterestLedgerBtn.style.display = 'none';
+            if (navAuditLogBtn) navAuditLogBtn.style.display = 'none';
             
             // Hide delete buttons in staff mode
             document.querySelectorAll('.delete-btn').forEach(btn => btn.style.display = 'none');
@@ -287,6 +311,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (highRiskBox) highRiskBox.style.display = 'block';
             if (overdueBox) overdueBox.style.display = 'block';
             if (navInterestLedgerBtn) navInterestLedgerBtn.style.display = 'inline-flex';
+            if (navAuditLogBtn) navAuditLogBtn.style.display = 'inline-flex';
 
             // Show delete buttons in admin mode
             document.querySelectorAll('.delete-btn').forEach(btn => btn.style.display = 'inline-block');

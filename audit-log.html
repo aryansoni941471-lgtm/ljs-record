@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1280">
+    <title>LJS Jewellers — Security Activity &amp; Audit Log (Owner Only)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-ivory: #fbf8f1;
+            --surface: #ffffff;
+            --navy: #0f172a;
+            --gold: #d4af37;
+            --gold-deep: #b45309;
+            --border: #e7dcc8;
+            --muted: #64748b;
+            --danger: #dc2626;
+            --danger-bg: #fef2f2;
+            --warn: #b45309;
+            --warn-bg: #fffbeb;
+            --info: #0369a1;
+            --info-bg: #e0f2fe;
+            --ok: #15803d;
+            --ok-bg: #dcfce7;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: radial-gradient(circle at top right, #fef6e4 0%, var(--bg-ivory) 45%, #f6f0e2 100%);
+            color: var(--navy);
+            min-height: 100vh;
+        }
+        .topbar {
+            background: rgba(255, 255, 255, 0.94);
+            border-bottom: 1.5px solid var(--border);
+            padding: 0.85rem 1.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            backdrop-filter: blur(10px);
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            border: 1.5px solid var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.15);
+        }
+        .brand h1 {
+            margin: 0;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.35rem;
+            color: var(--navy);
+            letter-spacing: 0.01em;
+        }
+        .brand p {
+            margin: 2px 0 0;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--gold-deep);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            flex-wrap: wrap;
+        }
+        .btn {
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--navy);
+            font-weight: 700;
+            font-size: 0.82rem;
+            padding: 0.52rem 0.9rem;
+            border-radius: 10px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: all 0.18s ease;
+        }
+        .btn:hover { background: #fef9ee; border-color: var(--gold); transform: translateY(-1px); }
+        .btn-primary {
+            background: var(--navy);
+            color: #fbbf24;
+            border-color: var(--navy);
+        }
+        .btn-primary:hover { background: #1e293b; color: #fde68a; }
+        .btn-danger {
+            background: var(--danger-bg);
+            color: var(--danger);
+            border-color: #fecaca;
+        }
+        .btn-danger:hover { background: #fee2e2; }
+        .wrap {
+            max-width: 1240px;
+            margin: 1.4rem auto 3rem;
+            padding: 0 1.25rem;
+        }
+        .owner-banner {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #fef3c7;
+            border: 1.5px solid var(--gold);
+            border-radius: 16px;
+            padding: 1rem 1.35rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.12);
+        }
+        .owner-banner h2 { margin: 0; font-size: 1.05rem; color: #fde68a; }
+        .owner-banner p { margin: 3px 0 0; font-size: 0.8rem; color: #cbd5e1; }
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.9rem;
+            margin-bottom: 1.15rem;
+        }
+        .kpi-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-top: 3px solid var(--gold);
+            border-radius: 14px;
+            padding: 1rem 1.15rem;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+        }
+        .kpi-card.kpi-crit { border-top-color: var(--danger); }
+        .kpi-card.kpi-staff { border-top-color: var(--info); }
+        .kpi-card.kpi-today { border-top-color: var(--ok); }
+        .kpi-label {
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+        }
+        .kpi-val {
+            font-size: 1.75rem;
+            font-weight: 900;
+            margin-top: 0.25rem;
+            color: var(--navy);
+        }
+        .filters-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 0.9rem 1rem;
+            display: grid;
+            grid-template-columns: 1.8fr 1fr 0.9fr auto;
+            gap: 0.75rem;
+            align-items: center;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+        }
+        .field {
+            width: 100%;
+            padding: 0.56rem 0.8rem;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-family: inherit;
+            color: var(--navy);
+            background: #fffdf8;
+        }
+        .field:focus { outline: none; border-color: var(--gold); background: #fff; }
+        .table-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.84rem;
+        }
+        thead th {
+            background: #faf5e8;
+            color: #78350f;
+            font-weight: 800;
+            text-align: left;
+            padding: 0.8rem 0.9rem;
+            border-bottom: 1.5px solid var(--border);
+            font-size: 0.74rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+        tbody tr { border-bottom: 1px solid #f1ece1; transition: background 0.15s; }
+        tbody tr:hover { background: #fffbf2; }
+        tbody tr.sev-critical { background: #fef7f7; }
+        tbody td { padding: 0.72rem 0.9rem; vertical-align: top; }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 0.2rem 0.55rem;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+        .b-admin { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+        .b-staff { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+        .b-customer { background: #f3e8ff; color: #6b21a8; border: 1px solid #e9d5ff; }
+        .b-info { background: var(--info-bg); color: var(--info); }
+        .b-warning { background: var(--warn-bg); color: var(--warn); border: 1px solid #fde68a; }
+        .b-critical { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
+        .cat-pill {
+            display: inline-block;
+            background: #f1f5f9;
+            color: #334155;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 0.18rem 0.5rem;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+        .time-main { font-weight: 700; color: var(--navy); white-space: nowrap; }
+        .time-sub { font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
+        .empty {
+            text-align: center;
+            padding: 3rem 1.5rem;
+            color: var(--muted);
+            font-weight: 600;
+        }
+        /* Owner PIN Gate */
+        .gate-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+        }
+        .gate-card {
+            background: linear-gradient(to bottom, #ffffff, #fffdf8);
+            border: 2px solid var(--gold);
+            border-radius: 18px;
+            width: 100%;
+            max-width: 420px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+        }
+        .gate-card h2 {
+            margin: 0.5rem 0 0.3rem;
+            font-family: 'Playfair Display', serif;
+            color: var(--navy);
+        }
+        .gate-card p { margin: 0 0 1.2rem; color: var(--muted); font-size: 0.85rem; }
+        .gate-err {
+            color: var(--danger);
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-top: 0.65rem;
+            min-height: 18px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Owner-Only Security Gate -->
+    <div id="ownerGate" class="gate-overlay" style="display:none;">
+        <div class="gate-card">
+            <div style="font-size:2.4rem;">🕵️</div>
+            <h2>Admin Owner Access Only</h2>
+            <p>Yeh Security Activity &amp; Audit Log sirf <strong>Admin Owner</strong> ke liye private hai. Apna Master Admin PIN daalein.</p>
+            <input type="password" id="gatePinInput" class="field" placeholder="Enter Master Admin PIN" style="text-align:center; font-weight:800; letter-spacing:0.15em; font-size:1rem;">
+            <button type="button" id="gateUnlockBtn" class="btn btn-primary" style="width:100%; justify-content:center; margin-top:0.85rem; padding:0.7rem;">🔓 Unlock Audit Log</button>
+            <div id="gateErr" class="gate-err"></div>
+            <div style="margin-top:0.9rem;">
+                <a href="admin.html" class="btn" style="font-size:0.78rem;">← Back to Admin Panel</a>
+            </div>
+        </div>
+    </div>
+
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-icon">🕵️</div>
+            <div>
+                <h1>Security Activity &amp; Audit Log</h1>
+                <p>LJS Jewellers • Private Owner Oversight</p>
+            </div>
+        </div>
+        <div class="top-actions">
+            <a href="admin.html" class="btn">← Dashboard</a>
+            <button type="button" id="refreshLogsBtn" class="btn">🔄 Refresh</button>
+            <button type="button" id="exportCsvBtn" class="btn btn-primary">📥 Export CSV</button>
+            <button type="button" id="clearLogsBtn" class="btn btn-danger">🗑️ Clear Old Logs</button>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <div class="owner-banner">
+            <div>
+                <h2>🔒 100% Transparency — Kisne Kab Kya Edit/Delete Kiya</h2>
+                <p>Har bill, payment, gold/silver rate change, girvi entry/release, portal ON/OFF aur login ka exact IST date, time aur IP record yahan auto-save hota hai (passwords/PINs kabhi store nahi hote).</p>
+            </div>
+            <span class="badge b-admin" style="font-size:0.78rem; padding:0.35rem 0.75rem;">👑 Admin Owner Only</span>
+        </div>
+
+        <section class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">Total Recorded Events</div>
+                <div id="kpiTotal" class="kpi-val">0</div>
+            </div>
+            <div class="kpi-card kpi-today">
+                <div class="kpi-label">Today's Activity (IST)</div>
+                <div id="kpiToday" class="kpi-val" style="color:var(--ok);">0</div>
+            </div>
+            <div class="kpi-card kpi-crit">
+                <div class="kpi-label">Critical / Deletes</div>
+                <div id="kpiCritical" class="kpi-val" style="color:var(--danger);">0</div>
+            </div>
+            <div class="kpi-card kpi-staff">
+                <div class="kpi-label">Staff Counter Actions</div>
+                <div id="kpiStaff" class="kpi-val" style="color:var(--info);">0</div>
+            </div>
+        </section>
+
+        <section class="filters-card">
+            <input type="text" id="filterSearch" class="field" placeholder="🔍 Search customer, bill, item, rate, action...">
+            <select id="filterCategory" class="field">
+                <option value="all">All Categories</option>
+                <option value="Rate Change">Rate Change</option>
+                <option value="Portal/Pay Control">Portal / Pay Control</option>
+                <option value="Bills">Bills</option>
+                <option value="Customers">Customers</option>
+                <option value="Girvi / Pawns">Girvi / Pawns</option>
+                <option value="Payments">Payments</option>
+                <option value="Shaadi Orders">Shaadi Orders</option>
+                <option value="Shop Status">Shop Status</option>
+                <option value="Staff Approvals">Staff Approvals</option>
+                <option value="Security">Security</option>
+            </select>
+            <select id="filterActor" class="field">
+                <option value="all">All Users</option>
+                <option value="admin">👑 Admin Owner</option>
+                <option value="staff">👨‍💼 Staff Counter</option>
+                <option value="customer">👤 Customer</option>
+            </select>
+            <button type="button" id="applyFiltersBtn" class="btn btn-primary">Filter</button>
+        </section>
+
+        <section class="table-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date &amp; Time (IST)</th>
+                        <th>Who (Role)</th>
+                        <th>Category</th>
+                        <th>Action</th>
+                        <th>Details</th>
+                        <th>Severity</th>
+                        <th>IP</th>
+                    </tr>
+                </thead>
+                <tbody id="auditTableBody">
+                    <tr><td colspan="7" class="empty">Loading security activity logs...</td></tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <script>
+        let currentLogs = [];
+
+        function formatIst(iso) {
+            try {
+                const d = new Date(iso);
+                return {
+                    date: d.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric' }),
+                    time: d.toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true })
+                };
+            } catch {
+                return { date: '-', time: '-' };
+            }
+        }
+
+        function esc(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+        }
+
+        function actorBadge(actor) {
+            const a = String(actor || 'admin').toLowerCase();
+            if (a === 'staff') return '<span class="badge b-staff">👨‍💼 Staff</span>';
+            if (a === 'customer') return '<span class="badge b-customer">👤 Customer</span>';
+            return '<span class="badge b-admin">👑 Admin</span>';
+        }
+
+        function severityBadge(sev) {
+            const s = String(sev || 'info').toLowerCase();
+            if (s === 'critical') return '<span class="badge b-critical">🚨 Critical</span>';
+            if (s === 'warning') return '<span class="badge b-warning">⚠️ Important</span>';
+            return '<span class="badge b-info">ℹ️ Info</span>';
+        }
+
+        function renderLogs(logs) {
+            const tbody = document.getElementById('auditTableBody');
+            if (!logs || logs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="empty">No matching activity records found yet.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = logs.map(l => {
+                const dt = formatIst(l.ts);
+                const rowCls = l.severity === 'critical' ? 'sev-critical' : '';
+                return `<tr class="${rowCls}">
+                    <td><div class="time-main">${esc(dt.date)}</div><div class="time-sub">${esc(dt.time)}</div></td>
+                    <td>${actorBadge(l.actor)}</td>
+                    <td><span class="cat-pill">${esc(l.category)}</span></td>
+                    <td style="font-weight:700;">${esc(l.action)}</td>
+                    <td style="color:#334155; max-width:340px; word-break:break-word;">${esc(l.details || '-')}</td>
+                    <td>${severityBadge(l.severity)}</td>
+                    <td style="font-family:monospace; font-size:0.75rem; color:#64748b;">${esc(l.ip || '-')}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        async function loadLogs() {
+            const q = new URLSearchParams({
+                limit: '300',
+                category: document.getElementById('filterCategory').value || 'all',
+                actor: document.getElementById('filterActor').value || 'all',
+                search: (document.getElementById('filterSearch').value || '').trim()
+            });
+            try {
+                const res = await fetch('/api/audit-logs?' + q.toString());
+                const data = await res.json();
+                if (!res.ok || !data.success) throw new Error(data.error || 'Failed to load logs');
+                currentLogs = data.logs || [];
+                const st = data.stats || {};
+                document.getElementById('kpiTotal').textContent = st.total || 0;
+                document.getElementById('kpiToday').textContent = st.today || 0;
+                document.getElementById('kpiCritical').textContent = st.critical || 0;
+                document.getElementById('kpiStaff').textContent = st.staff || 0;
+                renderLogs(currentLogs);
+            } catch (err) {
+                document.getElementById('auditTableBody').innerHTML = `<tr><td colspan="7" class="empty" style="color:#dc2626;">Error loading logs: ${esc(err.message)}</td></tr>`;
+            }
+        }
+
+        function exportCsv() {
+            if (!currentLogs.length) return alert('Export karne ke liye koi logs nahi hain.');
+            const headers = ['Date (IST)', 'Time (IST)', 'Actor', 'Category', 'Action', 'Details', 'Severity', 'IP', 'Method', 'Path'];
+            const rows = currentLogs.map(l => {
+                const dt = formatIst(l.ts);
+                return [dt.date, dt.time, l.actor, l.category, l.action, l.details, l.severity, l.ip, l.method, l.path]
+                    .map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(',');
+            });
+            const csv = [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `LJS_Audit_Log_${new Date().toISOString().slice(0,10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        async function checkOwnerAccess() {
+            try {
+                const sess = JSON.parse(localStorage.getItem('ljs_admin_session') || 'null');
+                const role = localStorage.getItem('user_role') || (sess && sess.role) || 'staff';
+                if (sess && sess.token && role === 'admin') {
+                    const vr = await fetch('/api/auth/verify', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ token: sess.token })
+                    });
+                    if (vr.ok) {
+                        document.getElementById('ownerGate').style.display = 'none';
+                        loadLogs();
+                        return;
+                    }
+                }
+            } catch (e) {}
+            document.getElementById('ownerGate').style.display = 'flex';
+        }
+
+        document.getElementById('gateUnlockBtn').addEventListener('click', async () => {
+            const pin = (document.getElementById('gatePinInput').value || '').trim();
+            const errEl = document.getElementById('gateErr');
+            errEl.textContent = '';
+            if (!pin) { errEl.textContent = 'Kripya Master Admin PIN daalein.'; return; }
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pin })
+                });
+                const data = await res.json();
+                if (res.ok && data.success && data.role === 'admin') {
+                    localStorage.setItem('ljs_admin_session', JSON.stringify({ token: data.token, role: 'admin', expiresAt: data.expiresAt }));
+                    localStorage.setItem('user_role', 'admin');
+                    document.getElementById('ownerGate').style.display = 'none';
+                    loadLogs();
+                } else {
+                    errEl.textContent = 'Sirf Admin Owner PIN hi valid hai (Staff PIN allowed nahi).';
+                }
+            } catch (e) {
+                errEl.textContent = 'Server connection error.';
+            }
+        });
+
+        document.getElementById('gatePinInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') document.getElementById('gateUnlockBtn').click();
+        });
+
+        document.getElementById('refreshLogsBtn').addEventListener('click', loadLogs);
+        document.getElementById('applyFiltersBtn').addEventListener('click', loadLogs);
+        document.getElementById('filterCategory').addEventListener('change', loadLogs);
+        document.getElementById('filterActor').addEventListener('change', loadLogs);
+        document.getElementById('filterSearch').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadLogs(); });
+        document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
+
+        document.getElementById('clearLogsBtn').addEventListener('click', async () => {
+            if (!confirm('⚠️ Kya aap purane saare Audit Logs clear karna chahte hain? (Clear hone ka event khud bhi log mein save rahega.)')) return;
+            try {
+                const res = await fetch('/api/audit-logs/clear', { method: 'POST', headers: { 'X-Actor-Role': 'admin' } });
+                const data = await res.json();
+                if (res.ok && data.success) loadLogs();
+                else alert('Failed to clear logs.');
+            } catch (e) {
+                alert('Error clearing logs.');
+            }
+        });
+
+        checkOwnerAccess();
+    </script>
+</body>
+</html>

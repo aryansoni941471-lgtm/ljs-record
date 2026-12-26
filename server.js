@@ -289,6 +289,381 @@ app.get('/orders', (req, res) => {
     res.sendFile(path.join(__dirname, 'orders.html'));
 });
 
+app.get('/audit-log', (req, res) => {
+    res.sendFile(path.join(__dirname, 'audit-log.html'));
+});
+
+// ============================================
+// ADMIN SECURITY ACTIVITY / AUDIT LOG ENGINE
+// ============================================
+const AUDIT_LOGS_KEY = 'admin_audit_logs_json';
+const AUDIT_LOGS_MAX = 500;
+let cachedAuditLogs = [];
+
+async function getAuditLogsFromDB() {
+    try {
+        const rows = await dbAllPromise(`SELECT key, value FROM settings WHERE key IN ('admin_audit_logs_json')`, []);
+        if (rows && rows.length > 0 && rows[0].value) {
+            const parsed = JSON.parse(rows[0].value);
+            if (Array.isArray(parsed)) {
+                cachedAuditLogs = parsed;
+                return parsed;
+            }
+        }
+    } catch (e) {
+        console.error('[Audit Log Load Error]:', e.message);
+    }
+    return cachedAuditLogs;
+}
+
+async function saveAuditLogsToDB(logs) {
+    const trimmed = Array.isArray(logs) ? logs.slice(0, AUDIT_LOGS_MAX) : [];
+    const jsonVal = JSON.stringify(trimmed);
+    await dbRunPromise(
+        `INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = ?`,
+        [AUDIT_LOGS_KEY, jsonVal, jsonVal]
+    );
+    cachedAuditLogs = trimmed;
+    return trimmed;
+}
+
+function getClientIp(req) {
+    const xff = req.headers['x-forwarded-for'];
+    if (xff) return String(xff).split(',')[0].trim();
+    return (req.ip || req.socket?.remoteAddress || 'unknown').replace('::ffff:', '');
+}
+
+function sanitizeAuditDetails(obj) {
+    if (!obj || typeof obj !== 'object') return '';
+    const sensitive = /password|pin|otp|token|secret|captcha|aadhar|card/i;
+    const parts = [];
+    for (const [k, v] of Object.entries(obj)) {
+        if (sensitive.test(k)) continue;
+        if (v === undefined || v === null || v === '') continue;
+        let valStr = '';
+        if (Array.isArray(v)) {
+            valStr = `${v.length} item(s)`;
+        } else if (typeof v === 'object') {
+            continue;
+        } else {
+            valStr = String(v).trim().slice(0, 80);
+        }
+        parts.push(`${k}: ${valStr}`);
+        if (parts.length >= 6) break;
+    }
+    return parts.join(' | ');
+}
+
+function describeAuditEvent(method, pathOnly, reqBody, resBody) {
+    const m = method.toUpperCase();
+    const p = pathOnly;
+    const b = reqBody || {};
+    const r = resBody && typeof resBody === 'object' ? resBody : {};
+
+    // Skip read-only / noisy / internal endpoints
+    if (m === 'GET' || m === 'HEAD' || m === 'OPTIONS') return null;
+    if (p.startsWith('/api/audit-logs') && p !== '/api/audit-logs/clear') return null;
+    if (p === '/api/auth/verify' || p === '/api/admin/assistant') return null;
+    if (p === '/api/portal/resend-otp' || p === '/api/portal/verify-otp') return null;
+
+    if (p === '/api/auth/login') {
+        return { category: 'Security', action: 'Admin / Staff Login', severity: 'info', actorOverride: r.role || 'admin', details: `Role: ${r.role || 'unknown'}` };
+    }
+    if (p === '/api/portal/change-password') {
+        return { category: 'Security', action: 'Customer Changed Portal Password', severity: 'warning', actorOverride: 'customer', details: `Customer ID: #${b.customer_id || '?'}` };
+    }
+    if (p === '/api/daily-rates' && m === 'POST') {
+        return {
+            category: 'Rate Change',
+            action: 'Gold & Silver Rate Updated',
+            severity: 'warning',
+            details: `24K: ₹${b.gold24k || b.gold_24k || '-'} | 22K: ₹${b.gold22k || b.gold_22k || '-'} | 20K: ₹${b.gold20k || b.gold_20k || '-'} | 18K: ₹${b.gold18k || b.gold_18k || '-'} | Silver: ₹${b.silver || '-'}`
+        };
+    }
+    if (p === '/api/daily-rates/broadcast') {
+        return { category: 'Rate Change', action: 'Daily Rate Email Broadcast Sent', severity: 'info', details: r.message || 'Broadcast sent to registered customers' };
+    }
+    if (p === '/api/settings/rate') {
+        return { category: 'Rate Change', action: 'Default Interest Rate Updated', severity: 'warning', details: `New Rate: ${b.rate || b.interest_rate || '-'}%` };
+    }
+    if (p === '/api/shop-status' && m === 'POST') {
+        return {
+            category: 'Shop Status',
+            action: b.is_open ? 'Shop Marked OPEN' : 'Shop Marked CLOSED',
+            severity: 'info',
+            details: b.custom_message ? `Msg: "${String(b.custom_message).slice(0, 90)}"` : 'Status toggled'
+        };
+    }
+    if (p === '/api/online-pay-settings' && m === 'POST') {
+        return {
+            category: 'Portal/Pay Control',
+            action: 'Global Online Pay Mode Changed',
+            severity: 'warning',
+            details: `Mode: ${String(b.mode || (r.settings && r.settings.mode) || '-').toUpperCase()}${b.max_online_amount !== undefined ? ` | Max Limit: ₹${b.max_online_amount}` : ''}`
+        };
+    }
+    let match;
+    if ((match = p.match(/^\/api\/customers\/(\d+)\/online-pay$/))) {
+        return {
+            category: 'Portal/Pay Control',
+            action: b.allowed ? 'Customer Online Pay ON' : 'Customer Online Pay OFF',
+            severity: 'info',
+            details: `Customer ID: #${match[1]}`
+        };
+    }
+    if (p === '/api/portal-access-settings' && m === 'POST') {
+        return {
+            category: 'Portal/Pay Control',
+            action: 'Global Portal Access Mode Changed',
+            severity: 'warning',
+            details: `Mode: ${String(b.mode || (r.settings && r.settings.mode) || '-').toUpperCase()}`
+        };
+    }
+    if ((match = p.match(/^\/api\/customers\/(\d+)\/portal-access$/))) {
+        return {
+            category: 'Portal/Pay Control',
+            action: b.allowed ? 'Customer Portal Access ON' : 'Customer Portal Access OFF',
+            severity: 'warning',
+            details: `Customer ID: #${match[1]}`
+        };
+    }
+    if ((match = p.match(/^\/api\/customers\/(\d+)\/portal-status$/))) {
+        const isOn = b.portal_active === 1 || b.portal_active === true;
+        return {
+            category: 'Portal/Pay Control',
+            action: isOn ? 'Customer Portal Activated' : 'Customer Portal Deactivated',
+            severity: 'warning',
+            details: `Customer ID: #${match[1]}`
+        };
+    }
+    if ((match = p.match(/^\/api\/customers\/(\d+)\/reset-pin$/))) {
+        return { category: 'Security', action: 'Customer Login PIN Reset', severity: 'warning', details: `Customer ID: #${match[1]}` };
+    }
+    if (p === '/api/customers' && m === 'POST') {
+        return { category: 'Customers', action: 'New Customer Added', severity: 'info', details: `${b.name || 'Customer'} (${b.phone || 'N/A'})` };
+    }
+    if ((match = p.match(/^\/api\/customers\/(\d+)$/)) && m === 'DELETE') {
+        return { category: 'Customers', action: 'Customer Record Deleted', severity: 'critical', details: `Deleted Customer ID: #${match[1]}` };
+    }
+    if ((match = p.match(/^\/api\/customers\/(\d+)\/pawn$/)) && m === 'POST') {
+        return {
+            category: 'Girvi / Pawns',
+            action: 'New Girvi (Pawn) Added',
+            severity: 'info',
+            details: `Customer #${match[1]} | Item: ${b.description || b.item_name || '-'} | ₹${b.amount || b.principal_amount || '-'}`
+        };
+    }
+    if ((match = p.match(/^\/api\/customers\/(\d+)\/pawn\/(\d+)\/release$/))) {
+        return {
+            category: 'Girvi / Pawns',
+            action: 'Girvi Item Released',
+            severity: 'warning',
+            details: `Customer #${match[1]} | Pawn #${match[2]}${b.interestPaid ? ` | Interest: ₹${b.interestPaid}` : ''}`
+        };
+    }
+    if ((match = p.match(/^\/api\/customers\/(\d+)\/pawn\/(\d+)\/melt$/))) {
+        return {
+            category: 'Girvi / Pawns',
+            action: 'Girvi Item Marked Melted',
+            severity: 'critical',
+            details: `Customer #${match[1]} | Pawn #${match[2]}`
+        };
+    }
+    if ((match = p.match(/^\/api\/customers\/(\d+)\/pawn\/(\d+)\/renew$/))) {
+        return {
+            category: 'Girvi / Pawns',
+            action: 'Girvi Pawn Renewed',
+            severity: 'warning',
+            details: `Customer #${match[1]} | Pawn #${match[2]}`
+        };
+    }
+    if ((match = p.match(/^\/api\/pawns\/(\d+)\/portal-visibility$/))) {
+        return {
+            category: 'Girvi / Pawns',
+            action: 'Pawn Portal Visibility Changed',
+            severity: 'info',
+            details: `Pawn #${match[1]} | ${sanitizeAuditDetails(b)}`
+        };
+    }
+    if ((match = p.match(/^\/api\/pawns\/(\d+)\/payments$/)) && m === 'POST') {
+        return {
+            category: 'Payments',
+            action: 'Girvi Payment Recorded',
+            severity: 'info',
+            details: `Pawn #${match[1]} | Amount: ₹${b.amount || b.payment_amount || '-'} | Type: ${b.payment_type || b.type || '-'}`
+        };
+    }
+    if (p === '/api/bills' && m === 'POST') {
+        return {
+            category: 'Bills',
+            action: 'New Jewellery Bill Created',
+            severity: 'info',
+            details: `Customer: ${b.customer_name || '-'} | Total: ₹${b.grand_total || b.total_amount || '-'}`
+        };
+    }
+    if ((match = p.match(/^\/api\/bills\/(\d+)$/)) && m === 'DELETE') {
+        return { category: 'Bills', action: 'Jewellery Bill Deleted', severity: 'critical', details: `Deleted Bill ID: #${match[1]}` };
+    }
+    if (p === '/api/orders' && m === 'POST') {
+        return {
+            category: 'Shaadi Orders',
+            action: 'New Shaadi / Advance Order Created',
+            severity: 'info',
+            details: `Customer: ${b.customer_name || '-'} | Est: ₹${b.estimated_total || '-'} | Adv: ₹${b.advance_paid || 0}`
+        };
+    }
+    if ((match = p.match(/^\/api\/orders\/(\d+)$/)) && m === 'PUT') {
+        return { category: 'Shaadi Orders', action: 'Shaadi Order Updated', severity: 'info', details: `Order #${match[1]} | ${sanitizeAuditDetails(b)}` };
+    }
+    if ((match = p.match(/^\/api\/orders\/(\d+)$/)) && m === 'DELETE') {
+        return { category: 'Shaadi Orders', action: 'Shaadi Order Deleted', severity: 'critical', details: `Deleted Order #${match[1]}` };
+    }
+    if ((match = p.match(/^\/api\/orders\/(\d+)\/payments$/)) && m === 'POST') {
+        return { category: 'Shaadi Orders', action: 'Order Jama Payment Added', severity: 'info', details: `Order #${match[1]} | Amount: ₹${b.amount || '-'}` };
+    }
+    if ((match = p.match(/^\/api\/orders\/(\d+)\/payments\/(\d+)$/)) && m === 'DELETE') {
+        return { category: 'Shaadi Orders', action: 'Order Jama Payment Deleted', severity: 'critical', details: `Order #${match[1]} | Payment #${match[2]}` };
+    }
+    if (p === '/api/staff/submit') {
+        return { category: 'Staff Approvals', action: 'Staff Submitted Entry for Approval', severity: 'info', details: sanitizeAuditDetails(b) };
+    }
+    if ((match = p.match(/^\/api\/admin\/approve\/(\d+)$/))) {
+        return { category: 'Staff Approvals', action: 'Admin Approved Staff Entry', severity: 'info', details: `Approval ID: #${match[1]}` };
+    }
+    if ((match = p.match(/^\/api\/admin\/reject\/(\d+)$/))) {
+        return { category: 'Staff Approvals', action: 'Admin Rejected Staff Entry', severity: 'warning', details: `Approval ID: #${match[1]}` };
+    }
+    return null;
+}
+
+async function appendAuditLog(entry) {
+    try {
+        const logs = await getAuditLogsFromDB();
+        const item = {
+            id: Date.now() + '-' + Math.floor(Math.random() * 1000),
+            ts: new Date().toISOString(),
+            actor: entry.actor || 'admin',
+            category: entry.category || 'General',
+            action: entry.action || 'Action',
+            severity: entry.severity || 'info',
+            details: String(entry.details || '').slice(0, 260),
+            method: entry.method || '',
+            path: entry.path || '',
+            ip: entry.ip || ''
+        };
+        const next = [item, ...logs].slice(0, AUDIT_LOGS_MAX);
+        await saveAuditLogsToDB(next);
+        return item;
+    } catch (e) {
+        console.error('[Audit Log Write Error]:', e.message);
+        return null;
+    }
+}
+
+// Middleware: automatically log all key mutating API actions (only on success)
+app.use((req, res, next) => {
+    const method = req.method.toUpperCase();
+    if (!['POST', 'PUT', 'DELETE'].includes(method)) return next();
+    const pathOnly = (req.originalUrl || req.url || '').split('?')[0];
+    if (!pathOnly.startsWith('/api/')) return next();
+    if (pathOnly.startsWith('/api/audit-logs')) return next();
+
+    const origJson = res.json.bind(res);
+    let logged = false;
+    res.json = function (body) {
+        const statusCode = res.statusCode || 200;
+        if (!logged && statusCode < 400) {
+            const desc = describeAuditEvent(method, pathOnly, req.body, body);
+            if (desc) {
+                logged = true;
+                const headerRole = String(req.headers['x-actor-role'] || '').toLowerCase();
+                const actor = desc.actorOverride || (headerRole === 'staff' ? 'staff' : (headerRole === 'customer' ? 'customer' : 'admin'));
+                const writePromise = appendAuditLog({
+                    actor,
+                    category: desc.category,
+                    action: desc.action,
+                    severity: desc.severity,
+                    details: desc.details,
+                    method,
+                    path: pathOnly,
+                    ip: getClientIp(req)
+                });
+                const timeoutPromise = new Promise(resolve => setTimeout(resolve, 1200));
+                Promise.race([writePromise, timeoutPromise]).finally(() => {
+                    origJson(body);
+                });
+                return res;
+            }
+        }
+        return origJson(body);
+    };
+    next();
+});
+
+// GET /api/audit-logs (Admin Owner Security Activity Log)
+app.get('/api/audit-logs', async (req, res) => {
+    try {
+        const all = await getAuditLogsFromDB();
+        const limit = Math.min(Math.max(parseInt(req.query.limit || '200', 10) || 200, 1), AUDIT_LOGS_MAX);
+        const category = String(req.query.category || '').trim();
+        const actor = String(req.query.actor || '').trim().toLowerCase();
+        const search = String(req.query.search || '').trim().toLowerCase();
+
+        let filtered = all;
+        if (category && category !== 'all') {
+            filtered = filtered.filter(l => String(l.category || '').toLowerCase() === category.toLowerCase());
+        }
+        if (actor && actor !== 'all') {
+            filtered = filtered.filter(l => String(l.actor || '').toLowerCase() === actor);
+        }
+        if (search) {
+            filtered = filtered.filter(l =>
+                String(l.action || '').toLowerCase().includes(search) ||
+                String(l.details || '').toLowerCase().includes(search) ||
+                String(l.category || '').toLowerCase().includes(search) ||
+                String(l.actor || '').toLowerCase().includes(search)
+            );
+        }
+
+        const todayStr = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+        const stats = {
+            total: all.length,
+            today: all.filter(l => {
+                try { return new Date(l.ts).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }) === todayStr; }
+                catch { return false; }
+            }).length,
+            critical: all.filter(l => l.severity === 'critical').length,
+            staff: all.filter(l => l.actor === 'staff').length
+        };
+
+        res.json({ success: true, stats, logs: filtered.slice(0, limit) });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+// POST /api/audit-logs/clear (Owner clears old logs — keeps a record of the clear event itself!)
+app.post('/api/audit-logs/clear', async (req, res) => {
+    try {
+        const entry = {
+            id: Date.now() + '-' + Math.floor(Math.random() * 1000),
+            ts: new Date().toISOString(),
+            actor: 'admin',
+            category: 'Security',
+            action: 'Audit Log Cleared by Admin Owner',
+            severity: 'critical',
+            details: 'Previous activity logs were cleared',
+            method: 'POST',
+            path: '/api/audit-logs/clear',
+            ip: getClientIp(req)
+        };
+        await saveAuditLogsToDB([entry]);
+        res.json({ success: true, logs: [entry] });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
 // ============================================
 // AUTHENTICATION & ACCESS CONTROL ENDPOINTS
 // ============================================
