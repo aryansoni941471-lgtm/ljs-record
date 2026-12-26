@@ -1239,7 +1239,22 @@ document.addEventListener('DOMContentLoaded', () => {
             const payToggleCol = isTrustedPay ? '#15803d' : '#b91c1c';
             const payToggleBorder = isTrustedPay ? '#86efac' : '#fecaca';
 
-            fullPinBadge.innerHTML = `<span class="badge" style="background:#e0f2fe; color:#0369a1; font-weight:700; font-family:sans-serif; font-size:0.8rem;">🔒 PIN Encrypted</span> &nbsp;<button id="resetCustomerPinBtn" class="btn-action" style="background:#fffbeb; color:#b45309; border:1px solid #fef3c7; font-weight:800; padding:0.25rem 0.6rem; border-radius:4px; cursor:pointer;" title="Reset Secret 6-Digit PIN">🔑 Reset PIN</button> &nbsp;<button id="toggleCustOnlinePayBtn" class="btn-action" style="background:${payToggleBg}; color:${payToggleCol}; border:1px solid ${payToggleBorder}; font-weight:800; padding:0.25rem 0.65rem; border-radius:6px; cursor:pointer;" title="Allow or block direct Online QR Payment for this customer (${globalMode === 'off' ? 'Note: Global mode is OFF/Request Only' : 'Active in Trusted/All mode'})">${payToggleLabel}</button> &nbsp;&nbsp; ${scoreBadge}`;
+            const pSettings = window.portalAccessSettings || { mode: 'all', allowed_customer_ids: [], blocked_customer_ids: [] };
+            const cidNum = Number(customer.id);
+            let isPortalCustOn = true;
+            if (pSettings.mode === 'selected') {
+                isPortalCustOn = Array.isArray(pSettings.allowed_customer_ids) && pSettings.allowed_customer_ids.includes(cidNum);
+            } else if (pSettings.mode === 'off') {
+                isPortalCustOn = Array.isArray(pSettings.allowed_customer_ids) && pSettings.allowed_customer_ids.includes(cidNum);
+            } else {
+                isPortalCustOn = !(Array.isArray(pSettings.blocked_customer_ids) && pSettings.blocked_customer_ids.includes(cidNum)) && customer.portal_active !== 0;
+            }
+            const portalToggleLabel = isPortalCustOn ? '🔓 Portal: ON' : '🔒 Portal: OFF';
+            const portalToggleBg = isPortalCustOn ? '#e0f2fe' : '#fef2f2';
+            const portalToggleCol = isPortalCustOn ? '#0369a1' : '#b91c1c';
+            const portalToggleBorder = isPortalCustOn ? '#7dd3fc' : '#fecaca';
+
+            fullPinBadge.innerHTML = `<span class="badge" style="background:#e0f2fe; color:#0369a1; font-weight:700; font-family:sans-serif; font-size:0.8rem;">🔒 PIN Encrypted</span> &nbsp;<button id="resetCustomerPinBtn" class="btn-action" style="background:#fffbeb; color:#b45309; border:1px solid #fef3c7; font-weight:800; padding:0.25rem 0.6rem; border-radius:4px; cursor:pointer;" title="Reset Secret 6-Digit PIN">🔑 Reset PIN</button> &nbsp;<button id="toggleCustOnlinePayBtn" class="btn-action" style="background:${payToggleBg}; color:${payToggleCol}; border:1px solid ${payToggleBorder}; font-weight:800; padding:0.25rem 0.65rem; border-radius:6px; cursor:pointer;" title="Allow or block direct Online QR Payment for this customer (${globalMode === 'off' ? 'Note: Global mode is OFF' : 'Active in Trusted/All mode'})">${payToggleLabel}</button> &nbsp;<button id="toggleCustPortalAccessBtn" class="btn-action" style="background:${portalToggleBg}; color:${portalToggleCol}; border:1px solid ${portalToggleBorder}; font-weight:800; padding:0.25rem 0.65rem; border-radius:6px; cursor:pointer;" title="Allow or block Customer Portal login for this customer">${portalToggleLabel}</button> &nbsp;&nbsp; ${scoreBadge}`;
             const resetBtn = document.getElementById('resetCustomerPinBtn');
             if (resetBtn) {
                 resetBtn.onclick = async () => {
@@ -1299,6 +1314,53 @@ document.addEventListener('DOMContentLoaded', () => {
                         alert('❌ Failed to update customer online pay access.');
                     } finally {
                         togglePayBtn.disabled = false;
+                    }
+                };
+            }
+            const togglePortalBtn = document.getElementById('toggleCustPortalAccessBtn');
+            if (togglePortalBtn) {
+                togglePortalBtn.onclick = async () => {
+                    const ps = window.portalAccessSettings || { mode: 'all', allowed_customer_ids: [], blocked_customer_ids: [] };
+                    const cidNum = Number(customer.id);
+                    const currentlyOn = (ps.mode === 'selected' || ps.mode === 'off')
+                        ? (Array.isArray(ps.allowed_customer_ids) && ps.allowed_customer_ids.includes(cidNum))
+                        : (!(Array.isArray(ps.blocked_customer_ids) && ps.blocked_customer_ids.includes(cidNum)) && customer.portal_active !== 0);
+                    const wantAllow = !currentlyOn;
+                    togglePortalBtn.disabled = true;
+                    togglePortalBtn.textContent = '⏳ Saving...';
+                    try {
+                        const res = await fetch(`${API_URL}/customers/${customer.id}/portal-access`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ allowed: wantAllow })
+                        });
+                        const resData = await res.json();
+                        if (!res.ok || !resData.success) throw new Error(resData.error || 'Failed');
+                        customer.portal_active = wantAllow ? 1 : 0;
+                        window.portalAccessSettings = resData.settings;
+                        if (typeof renderPortalAccessHeaderPill === 'function') renderPortalAccessHeaderPill();
+                        togglePortalBtn.style.background = wantAllow ? '#e0f2fe' : '#fef2f2';
+                        togglePortalBtn.style.color = wantAllow ? '#0369a1' : '#b91c1c';
+                        togglePortalBtn.style.borderColor = wantAllow ? '#7dd3fc' : '#fecaca';
+                        togglePortalBtn.textContent = wantAllow ? '🔓 Portal: ON' : '🔒 Portal: OFF';
+                        if (wantAllow && resData.settings.mode === 'off') {
+                            if (confirm(`✅ ${customer.name} ko Portal Allowed list mein add kar diya gaya hai!\n\nAbhi Global Mode "🔴 Portal OFF (Sabke Liye Band)" par hai. Kya aap Global Mode ko "🟡 Sirf Selected Customers" par ON karna chahte hain taaki ${customer.name} portal khol sakein?`)) {
+                                const mRes = await fetch('/api/portal-access-settings', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ mode: 'selected' })
+                                });
+                                const mData = await mRes.json();
+                                if (mRes.ok && mData.success) {
+                                    window.portalAccessSettings = mData.settings;
+                                    if (typeof renderPortalAccessHeaderPill === 'function') renderPortalAccessHeaderPill();
+                                }
+                            }
+                        }
+                    } catch (err) {
+                        alert('❌ Failed to update customer portal access.');
+                    } finally {
+                        togglePortalBtn.disabled = false;
                     }
                 };
             }
@@ -4395,6 +4457,116 @@ _Thank you for choosing LJS Jewellers_`
     }
 
     loadOnlinePaySettings();
+
+    // =========================================================
+    // GLOBAL CUSTOMER PORTAL ACCESS CONTROL (OFF / SELECTED / ALL)
+    // =========================================================
+    window.portalAccessSettings = { mode: 'all', allowed_customer_ids: [], blocked_customer_ids: [] };
+    const openPortalAccessControlBtn = document.getElementById('openPortalAccessControlBtn');
+    const portalAccessControlModal = document.getElementById('portalAccessControlModal');
+    const closePortalAccessControlModal = document.getElementById('closePortalAccessControlModal');
+    const btnCancelPortalAccessControl = document.getElementById('btnCancelPortalAccessControl');
+    const btnSavePortalAccessControl = document.getElementById('btnSavePortalAccessControl');
+    const portalAccessCountSummary = document.getElementById('portalAccessCountSummary');
+    let draftPortalMode = 'all';
+
+    function renderPortalAccessHeaderPill() {
+        const s = window.portalAccessSettings || { mode: 'all', allowed_customer_ids: [], blocked_customer_ids: [] };
+        const allowedCnt = (s.allowed_customer_ids || []).length;
+        const blockedCnt = (s.blocked_customer_ids || []).length;
+        if (openPortalAccessControlBtn) {
+            openPortalAccessControlBtn.classList.remove('mode-off', 'mode-trusted', 'mode-all');
+            if (s.mode === 'off') {
+                openPortalAccessControlBtn.classList.add('mode-off');
+                openPortalAccessControlBtn.textContent = '🔴 Portal: OFF';
+            } else if (s.mode === 'selected') {
+                openPortalAccessControlBtn.classList.add('mode-trusted');
+                openPortalAccessControlBtn.textContent = `🟡 Portal: Selected (${allowedCnt})`;
+            } else {
+                openPortalAccessControlBtn.classList.add('mode-all');
+                openPortalAccessControlBtn.textContent = blockedCnt > 0 ? `🟢 Portal: All (${blockedCnt} Off)` : '🟢 Portal: All ON';
+            }
+        }
+        if (portalAccessCountSummary) {
+            portalAccessCountSummary.textContent = `👥 Allowed (Whitelist): ${allowedCnt}  |  🚫 Blocked: ${blockedCnt} (Customer Khaata mein jakar kisi ko bhi ON/OFF karein)`;
+        }
+    }
+    window.renderPortalAccessHeaderPill = renderPortalAccessHeaderPill;
+
+    function highlightPortalModeButtons() {
+        document.querySelectorAll('#portalAccessControlModal .online-mode-option').forEach(btn => {
+            btn.classList.remove('active-off', 'active-trusted', 'active-all');
+            const m = btn.dataset.portalMode;
+            if (m === draftPortalMode) {
+                const cls = m === 'selected' ? 'active-trusted' : `active-${m}`;
+                btn.classList.add(cls);
+            }
+        });
+    }
+
+    async function loadPortalAccessSettings() {
+        try {
+            const res = await fetch('/api/portal-access-settings');
+            if (!res.ok) return;
+            const data = await res.json();
+            if (data && data.settings) {
+                window.portalAccessSettings = data.settings;
+                renderPortalAccessHeaderPill();
+            }
+        } catch (e) {
+            console.error('Error loading portal access settings:', e);
+        }
+    }
+
+    if (openPortalAccessControlBtn && portalAccessControlModal) {
+        openPortalAccessControlBtn.addEventListener('click', () => {
+            const s = window.portalAccessSettings || {};
+            draftPortalMode = s.mode || 'all';
+            renderPortalAccessHeaderPill();
+            highlightPortalModeButtons();
+            portalAccessControlModal.style.display = 'flex';
+        });
+    }
+    if (closePortalAccessControlModal && portalAccessControlModal) {
+        closePortalAccessControlModal.onclick = () => { portalAccessControlModal.style.display = 'none'; };
+    }
+    if (btnCancelPortalAccessControl && portalAccessControlModal) {
+        btnCancelPortalAccessControl.onclick = () => { portalAccessControlModal.style.display = 'none'; };
+    }
+    document.querySelectorAll('#portalAccessControlModal .online-mode-option').forEach(btn => {
+        btn.addEventListener('click', () => {
+            draftPortalMode = btn.dataset.portalMode || 'all';
+            highlightPortalModeButtons();
+        });
+    });
+
+    if (btnSavePortalAccessControl) {
+        btnSavePortalAccessControl.addEventListener('click', async () => {
+            btnSavePortalAccessControl.disabled = true;
+            btnSavePortalAccessControl.textContent = '⏳ Saving...';
+            try {
+                const res = await fetch('/api/portal-access-settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ mode: draftPortalMode })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) throw new Error(data.error || 'Failed');
+                window.portalAccessSettings = data.settings;
+                renderPortalAccessHeaderPill();
+                if (portalAccessControlModal) portalAccessControlModal.style.display = 'none';
+                const label = draftPortalMode === 'all' ? '🟢 Sabke Liye ON' : (draftPortalMode === 'selected' ? '🟡 Sirf Selected Customers (Whitelist)' : '🔴 OFF (Sabke Liye Band)');
+                alert(`✅ Customer Portal Access Updated: ${label}`);
+            } catch (err) {
+                alert('❌ Failed to save portal access settings.');
+            } finally {
+                btnSavePortalAccessControl.disabled = false;
+                btnSavePortalAccessControl.textContent = '💾 Save Portal Control';
+            }
+        });
+    }
+
+    loadPortalAccessSettings();
 
     // Auto-switch to tab if specified in URL Hash or Query Param (e.g. admin.html#billing or ?tab=billing)
     const initialUrlHash = (window.location.hash || '').toLowerCase();

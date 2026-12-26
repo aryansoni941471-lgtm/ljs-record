@@ -120,6 +120,11 @@
                         🔴 Online Pay: OFF
                     </button>
 
+                    <!-- Global Customer Portal Access Control Switch -->
+                    <button type="button" id="openPortalAccessControlBtn" class="hdr-pay-pill mode-all" title="Control who can open Customer Portal">
+                        🟢 Portal: All ON
+                    </button>
+
                     <a href="/" class="hdr-pill-web">
                         🏠 Website
                     </a>
@@ -1101,6 +1106,54 @@
             <div style="margin-top: 1rem; display: flex; justify-content: flex-end; gap: 0.65rem;">
                 <button type="button" id="btnCancelOnlinePayControl" class="btn" style="background: #f1f5f9; color: #334155; padding: 9px 16px; border: 1px solid #cbd5e1; border-radius: 10px; font-weight: 700; cursor: pointer;">Cancel</button>
                 <button type="button" id="btnSaveOnlinePayControl" class="btn" style="background: var(--navy-header); color: #fff; padding: 9px 20px; border: none; border-radius: 10px; font-weight: 800; cursor: pointer;">💾 Save Online Pay Control</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Global Customer Portal Access Control (OFF / Selected / All) -->
+    <div id="portalAccessControlModal" class="modal">
+        <div class="modal-content" style="max-width: 620px; border-top: 4px solid #0284c7; background: linear-gradient(to bottom, #ffffff, #fffdf8);">
+            <span class="close-modal" id="closePortalAccessControlModal">&times;</span>
+            <h2 style="font-size: 1.2rem; font-weight: 800; color: var(--navy-header); margin: 0 0 0.25rem; display: flex; align-items: center; gap: 0.5rem;">
+                <span>🌐</span> Customer Portal Access Control
+            </h2>
+            <p style="margin: 0 0 1rem; font-size: 0.82rem; color: #64748b;">
+                Decide karein ki kaun-kaun Customer Portal open aur login kar sakta hai.
+            </p>
+
+            <div class="online-pay-mode-list">
+                <button type="button" class="online-mode-option" data-portal-mode="off">
+                    <span class="om-icon">🔴</span>
+                    <span class="om-text">
+                        <strong>Portal OFF (Sabke Liye Band)</strong>
+                        <small>Koi bhi customer portal login nahi kar payega aur logged-in customers turant logout ho jayenge.</small>
+                    </span>
+                </button>
+
+                <button type="button" class="online-mode-option" data-portal-mode="selected">
+                    <span class="om-icon">🟡</span>
+                    <span class="om-text">
+                        <strong>Sirf Selected Customers (Whitelist Only)</strong>
+                        <small>Sirf unhi customers ko portal access milega jinke Customer Khaata mein aapne "Portal: ON" kiya hai.</small>
+                    </span>
+                </button>
+
+                <button type="button" class="online-mode-option active-all" data-portal-mode="all">
+                    <span class="om-icon">🟢</span>
+                    <span class="om-text">
+                        <strong>Sabke Liye ON <span style="background:#dcfce7; color:#15803d; padding:1px 7px; border-radius:999px; font-size:0.7rem;">Default</span></strong>
+                        <small>Sabhi customers portal khol sakte hain, sirf woh band rahenge jinhe aapne individually "Portal: OFF" kiya hai.</small>
+                    </span>
+                </button>
+            </div>
+
+            <div id="portalAccessCountSummary" style="margin-top: 0.85rem; padding: 0.7rem 0.9rem; background: #fbf8f1; border: 1px solid #eadfcd; border-radius: 10px; font-size: 0.8rem; font-weight: 700; color: #334155;">
+                👥 Allowed (Whitelist): 0 &nbsp;|&nbsp; 🚫 Blocked: 0 (Customer Khaata mein jakar kisi ko bhi ON/OFF karein)
+            </div>
+
+            <div style="margin-top: 1rem; display: flex; justify-content: flex-end; gap: 0.65rem;">
+                <button type="button" id="btnCancelPortalAccessControl" class="btn" style="background: #f1f5f9; color: #334155; padding: 9px 16px; border: 1px solid #cbd5e1; border-radius: 10px; font-weight: 700; cursor: pointer;">Cancel</button>
+                <button type="button" id="btnSavePortalAccessControl" class="btn" style="background: var(--navy-header); color: #fff; padding: 9px 20px; border: none; border-radius: 10px; font-weight: 800; cursor: pointer;">💾 Save Portal Control</button>
             </div>
         </div>
     </div>

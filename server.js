@@ -3111,10 +3111,11 @@ app.post('/api/portal/login', (req, res) => {
                 db.run('UPDATE customers SET password = ? WHERE id = ?', [newHash, customer.id]);
             }
 
-            if (customer.portal_active === 0) {
+            const portalSettings = await getPortalAccessSettings();
+            if (!isCustomerPortalAllowed(portalSettings, customer)) {
                 return res.status(403).json({
                     active: false,
-                    error: 'Your Portal Access has been deactivated by LJS Jewellers.'
+                    error: getPortalBlockedMessage(portalSettings)
                 });
             }
 
@@ -3193,15 +3194,16 @@ app.post('/api/portal/verify-otp', (req, res) => {
     }
 
     const customerId = verification.customerId;
-    db.get('SELECT * FROM customers WHERE id = ?', [customerId], (err, customer) => {
+    db.get('SELECT * FROM customers WHERE id = ?', [customerId], async (err, customer) => {
         if (err || !customer) {
             return res.status(404).json({ error: 'Customer record not found. Please log in again.' });
         }
 
-        if (customer.portal_active === 0) {
+        const portalSettings = await getPortalAccessSettings();
+        if (!isCustomerPortalAllowed(portalSettings, customer)) {
             return res.status(403).json({
                 active: false,
-                error: 'Your Portal Access has been deactivated by LJS Jewellers.'
+                error: getPortalBlockedMessage(portalSettings)
             });
         }
 
@@ -3290,24 +3292,41 @@ app.post('/api/portal/resend-otp', (req, res) => {
     });
 });
 
-// PUT Toggle Customer Portal Access (Activate/Deactivate)
-app.put('/api/customers/:id/portal-status', (req, res) => {
-    const { id } = req.params;
-    const { portal_active } = req.body;
+// PUT Toggle Customer Portal Access (Activate/Deactivate - legacy endpoint kept in sync)
+app.put('/api/customers/:id/portal-status', async (req, res) => {
+    const cid = Number(req.params.id);
+    const { portal_active } = req.body || {};
     const status = (portal_active === 1 || portal_active === true) ? 1 : 0;
-    db.run('UPDATE customers SET portal_active = ? WHERE id = ?', [status, id], function(err) {
-        if (err) return res.status(500).json({ error: err.message });
-        res.json({ success: true, portal_active: status });
-    });
+    try {
+        await dbRunPromise('UPDATE customers SET portal_active = ? WHERE id = ?', [status, cid]);
+    } catch (e) {}
+    try {
+        const current = await getPortalAccessSettings();
+        let allowedList = [...(current.allowed_customer_ids || [])];
+        let blockedList = [...(current.blocked_customer_ids || [])];
+        if (status === 1) {
+            if (!allowedList.includes(cid)) allowedList.push(cid);
+            blockedList = blockedList.filter(x => Number(x) !== cid);
+        } else {
+            allowedList = allowedList.filter(x => Number(x) !== cid);
+            if (!blockedList.includes(cid)) blockedList.push(cid);
+        }
+        await savePortalAccessSettings({
+            ...current,
+            allowed_customer_ids: allowedList,
+            blocked_customer_ids: blockedList
+        });
+    } catch (e) {}
+    res.json({ success: true, portal_active: status });
 });
 
-// GET Customer Portal Profile Refresh (keeps Email / DOB / Name synced for existing sessions)
+// GET Customer Portal Profile Refresh (keeps Email / DOB / Name synced & enforces Portal Access Control)
 app.get('/api/portal/profile', (req, res) => {
     const { customer_id, phone } = req.query;
     if (!customer_id) {
         return res.status(400).json({ success: false, error: 'Customer ID required.' });
     }
-    db.get('SELECT * FROM customers WHERE id = ?', [customer_id], (err, customer) => {
+    db.get('SELECT * FROM customers WHERE id = ?', [customer_id], async (err, customer) => {
         if (err || !customer) {
             return res.status(404).json({ success: false, error: 'Customer not found.' });
         }
@@ -3315,6 +3334,14 @@ app.get('/api/portal/profile', (req, res) => {
         const dbPhone = String(customer.phone || '').replace(/[^0-9]/g, '');
         if (reqPhone && dbPhone && reqPhone !== dbPhone && !dbPhone.endsWith(reqPhone) && !reqPhone.endsWith(dbPhone)) {
             return res.status(403).json({ success: false, error: 'Unauthorized.' });
+        }
+        const portalSettings = await getPortalAccessSettings();
+        if (!isCustomerPortalAllowed(portalSettings, customer)) {
+            return res.status(403).json({
+                success: false,
+                active: false,
+                error: getPortalBlockedMessage(portalSettings)
+            });
         }
         res.json({
             success: true,
@@ -3356,8 +3383,9 @@ app.post('/api/portal/change-password', authRateLimit, (req, res) => {
             return res.status(403).json({ success: false, error: 'Unauthorized account mismatch.' });
         }
 
-        if (customer.portal_active === 0) {
-            return res.status(403).json({ success: false, error: 'Your Portal Access is deactivated.' });
+        const portalSettings = await getPortalAccessSettings();
+        if (!isCustomerPortalAllowed(portalSettings, customer)) {
+            return res.status(403).json({ success: false, active: false, error: getPortalBlockedMessage(portalSettings) });
         }
 
         if (!verifyPassword(current_password, customer.password)) {
@@ -3536,6 +3564,140 @@ app.get('/api/portal/online-pay-access', async (req, res) => {
         max_online_amount: settings.max_online_amount || 0,
         upi_id: allowed ? settings.upi_id : null
     });
+});
+
+// -------------------------------------------------------------
+// CUSTOMER PORTAL ACCESS CONTROL (OFF / SELECTED ONLY / ALL)
+// -------------------------------------------------------------
+let cachedPortalAccessSettings = {
+    mode: 'all', // 'off' (Everyone Blocked), 'selected' (Whitelist Only), 'all' (Everyone ON except blocked)
+    allowed_customer_ids: [],
+    blocked_customer_ids: [],
+    updated_at: null
+};
+
+async function getPortalAccessSettings() {
+    try {
+        const rows = await dbAllPromise(`SELECT key, value FROM settings WHERE key IN ('portal_access_settings_json')`, []);
+        if (rows && rows.length > 0 && rows[0].value) {
+            const parsed = JSON.parse(rows[0].value);
+            cachedPortalAccessSettings = Object.assign({}, cachedPortalAccessSettings, parsed, {
+                mode: ['off', 'selected', 'all'].includes(parsed.mode) ? parsed.mode : 'all',
+                allowed_customer_ids: Array.isArray(parsed.allowed_customer_ids)
+                    ? parsed.allowed_customer_ids.map(x => Number(x)).filter(n => !isNaN(n))
+                    : [],
+                blocked_customer_ids: Array.isArray(parsed.blocked_customer_ids)
+                    ? parsed.blocked_customer_ids.map(x => Number(x)).filter(n => !isNaN(n))
+                    : []
+            });
+        }
+    } catch (e) {}
+    return cachedPortalAccessSettings;
+}
+
+async function savePortalAccessSettings(nextObj) {
+    const clean = {
+        mode: ['off', 'selected', 'all'].includes(nextObj.mode) ? nextObj.mode : 'all',
+        allowed_customer_ids: Array.isArray(nextObj.allowed_customer_ids)
+            ? [...new Set(nextObj.allowed_customer_ids.map(x => Number(x)).filter(n => !isNaN(n)))]
+            : [],
+        blocked_customer_ids: Array.isArray(nextObj.blocked_customer_ids)
+            ? [...new Set(nextObj.blocked_customer_ids.map(x => Number(x)).filter(n => !isNaN(n)))]
+            : [],
+        updated_at: new Date().toISOString()
+    };
+    const jsonVal = JSON.stringify(clean);
+    await dbRunPromise(
+        `INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = ?`,
+        ['portal_access_settings_json', jsonVal, jsonVal]
+    );
+    cachedPortalAccessSettings = clean;
+    return clean;
+}
+
+function isCustomerPortalAllowed(settings, customer) {
+    if (!customer) return false;
+    const cid = Number(customer.id);
+    if (!settings) return customer.portal_active !== 0;
+    if (settings.mode === 'off') return false;
+    if (settings.mode === 'selected') {
+        return Array.isArray(settings.allowed_customer_ids) && settings.allowed_customer_ids.includes(cid);
+    }
+    // mode === 'all'
+    if (Array.isArray(settings.blocked_customer_ids) && settings.blocked_customer_ids.includes(cid)) {
+        return false;
+    }
+    if (customer.portal_active === 0) return false;
+    return true;
+}
+
+function getPortalBlockedMessage(settings) {
+    if (settings && settings.mode === 'off') {
+        return '🔒 Customer Portal abhi LJS Jewellers dwara temporary band kiya gaya hai. Kripya dukan se sampark karein.';
+    }
+    return '🔒 Aapka Portal Access abhi LJS Jewellers dwara band hai. Access chalu karwane ke liye dukan se sampark karein.';
+}
+
+// GET /api/portal-access-settings (Admin UI)
+app.get('/api/portal-access-settings', async (req, res) => {
+    const settings = await getPortalAccessSettings();
+    res.json({ success: true, settings });
+});
+
+// POST /api/portal-access-settings (Admin updates global mode)
+app.post('/api/portal-access-settings', async (req, res) => {
+    try {
+        const current = await getPortalAccessSettings();
+        const b = req.body || {};
+        const saved = await savePortalAccessSettings({
+            mode: b.mode !== undefined ? b.mode : current.mode,
+            allowed_customer_ids: Array.isArray(b.allowed_customer_ids) ? b.allowed_customer_ids : current.allowed_customer_ids,
+            blocked_customer_ids: Array.isArray(b.blocked_customer_ids) ? b.blocked_customer_ids : current.blocked_customer_ids
+        });
+        res.json({ success: true, settings: saved });
+    } catch (err) {
+        console.error('Error saving portal access settings:', err);
+        res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+// POST /api/customers/:id/portal-access (Toggle individual customer Portal Access ON/OFF)
+app.post('/api/customers/:id/portal-access', async (req, res) => {
+    try {
+        const cid = Number(req.params.id);
+        if (!cid || isNaN(cid)) {
+            return res.status(400).json({ success: false, error: 'Valid Customer ID required.' });
+        }
+        const current = await getPortalAccessSettings();
+        const wantAllow = Boolean(req.body && req.body.allowed);
+        let allowedList = [...(current.allowed_customer_ids || [])];
+        let blockedList = [...(current.blocked_customer_ids || [])];
+        if (wantAllow) {
+            if (!allowedList.includes(cid)) allowedList.push(cid);
+            blockedList = blockedList.filter(x => Number(x) !== cid);
+        } else {
+            allowedList = allowedList.filter(x => Number(x) !== cid);
+            if (!blockedList.includes(cid)) blockedList.push(cid);
+        }
+        const saved = await savePortalAccessSettings({
+            ...current,
+            allowed_customer_ids: allowedList,
+            blocked_customer_ids: blockedList
+        });
+        // Best-effort sync with legacy customers.portal_active column
+        try {
+            await dbRunPromise('UPDATE customers SET portal_active = ? WHERE id = ?', [wantAllow ? 1 : 0, cid]);
+        } catch (e) {}
+        res.json({
+            success: true,
+            customer_id: cid,
+            allowed: wantAllow,
+            settings: saved
+        });
+    } catch (err) {
+        console.error('Error toggling customer portal access:', err);
+        res.status(500).json({ success: false, error: err.message });
+    }
 });
 
 // -------------------------------------------------------------
