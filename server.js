@@ -2143,18 +2143,28 @@ app.get('/api/reports/dashboard', async (req, res) => {
         `, [isoSixMonthsAgo]);
         data.overdueAccounts = overdueRows;
 
-        // 4. Total Interest Collected (Released Items Interest + Ledger Collected Interest)
+        // 4. Total Interest Collected (Permanent Interest Ledger + ONLY legacy Released pawns not in ledger)
+        // Prevents double-counting interest when a pawn is released via Online Payment / Manual Payment / Release button
+        const ledgerEntries = await dbAll(`SELECT * FROM interest_ledger ORDER BY payment_date DESC`, []);
+        const ledgerPawnIds = new Set();
+        let ledgerTotal = 0;
+        ledgerEntries.forEach(r => {
+            if (r.pawn_id !== null && r.pawn_id !== undefined && r.pawn_id !== '') {
+                ledgerPawnIds.add(Number(r.pawn_id));
+            }
+            ledgerTotal += parseFloat(r.interest_amount || 0);
+        });
+
         const releasedPawns = await dbAll(`SELECT * FROM pawn_records WHERE status = 'Released'`, []);
         let releasedInterestTotal = 0;
         releasedPawns.forEach(p => {
-            const interest = calculateInterest(p.amount, p.interest_rate, p.date_added, 'Released', p.release_date);
-            releasedInterestTotal += interest;
+            if (!ledgerPawnIds.has(Number(p.id))) {
+                const interest = calculateInterest(p.amount, p.interest_rate, p.date_added, 'Released', p.release_date);
+                releasedInterestTotal += interest;
+            }
         });
 
-        const ledgerRows = await dbAll(`SELECT SUM(interest_amount) as total FROM interest_ledger`, []);
-        const ledgerTotal = parseFloat((ledgerRows[0] && ledgerRows[0].total) || 0);
-
-        data.totalInterestCollected = Math.round(releasedInterestTotal + ledgerTotal);
+        data.totalInterestCollected = Math.round(ledgerTotal + releasedInterestTotal);
 
         // 5. Gold & Silver Rates (prefer synced Daily Rates /g; fallback to settings)
         const rateRows = await dbAll(`SELECT key, value FROM settings WHERE key IN ('gold_rate', 'silver_rate', 'daily_rates_json')`, []);
