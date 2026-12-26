@@ -299,6 +299,21 @@
         </div>
     </div>
 
+    <!-- Clear Logs PIN Confirmation Modal -->
+    <div id="clearPinModal" class="gate-overlay" style="display:none;">
+        <div class="gate-card" style="border-color:#dc2626;">
+            <div style="font-size:2.2rem;">🔐</div>
+            <h2 style="color:#dc2626;">Clear Audit Log History</h2>
+            <p>Purani saari history clear karne ke liye <strong>Master Admin Owner PIN</strong> enter karein. Clear hone ka record khud bhi audit log mein save rahega.</p>
+            <input type="password" id="clearPinInput" class="field" placeholder="Enter Master Admin PIN" style="text-align:center; font-weight:800; letter-spacing:0.15em; font-size:1rem;">
+            <div id="clearPinErr" class="gate-err"></div>
+            <div style="display:flex; gap:0.65rem; margin-top:0.85rem;">
+                <button type="button" id="clearPinCancelBtn" class="btn" style="flex:1; justify-content:center;">Cancel</button>
+                <button type="button" id="clearPinConfirmBtn" class="btn btn-danger" style="flex:1; justify-content:center; font-weight:800;">🗑️ Verify &amp; Clear</button>
+            </div>
+        </div>
+    </div>
+
     <header class="topbar">
         <div class="brand">
             <div class="brand-icon">🕵️</div>
@@ -389,6 +404,13 @@
 
     <script>
         let currentLogs = [];
+        let adminToken = '';
+
+        function getAuthHeaders(extra) {
+            const h = Object.assign({}, extra || {});
+            if (adminToken) h['Authorization'] = `Bearer ${adminToken}`;
+            return h;
+        }
 
         function formatIst(iso) {
             try {
@@ -449,8 +471,16 @@
                 search: (document.getElementById('filterSearch').value || '').trim()
             });
             try {
-                const res = await fetch('/api/audit-logs?' + q.toString());
+                const res = await fetch('/api/audit-logs?' + q.toString(), {
+                    headers: getAuthHeaders()
+                });
                 const data = await res.json();
+                if (res.status === 401 || res.status === 403) {
+                    adminToken = '';
+                    document.getElementById('ownerGate').style.display = 'flex';
+                    document.getElementById('gateErr').textContent = data.error || 'Admin Owner PIN required.';
+                    return;
+                }
                 if (!res.ok || !data.success) throw new Error(data.error || 'Failed to load logs');
                 currentLogs = data.logs || [];
                 const st = data.stats || {};
@@ -493,6 +523,7 @@
                         body: JSON.stringify({ token: sess.token })
                     });
                     if (vr.ok) {
+                        adminToken = sess.token;
                         document.getElementById('ownerGate').style.display = 'none';
                         loadLogs();
                         return;
@@ -515,6 +546,7 @@
                 });
                 const data = await res.json();
                 if (res.ok && data.success && data.role === 'admin') {
+                    adminToken = data.token;
                     localStorage.setItem('ljs_admin_session', JSON.stringify({ token: data.token, role: 'admin', expiresAt: data.expiresAt }));
                     localStorage.setItem('user_role', 'admin');
                     document.getElementById('ownerGate').style.display = 'none';
@@ -538,15 +570,55 @@
         document.getElementById('filterSearch').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadLogs(); });
         document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
 
-        document.getElementById('clearLogsBtn').addEventListener('click', async () => {
-            if (!confirm('⚠️ Kya aap purane saare Audit Logs clear karna chahte hain? (Clear hone ka event khud bhi log mein save rahega.)')) return;
+        const clearPinModal = document.getElementById('clearPinModal');
+        const clearPinInput = document.getElementById('clearPinInput');
+        const clearPinErr = document.getElementById('clearPinErr');
+        const clearPinCancelBtn = document.getElementById('clearPinCancelBtn');
+        const clearPinConfirmBtn = document.getElementById('clearPinConfirmBtn');
+
+        document.getElementById('clearLogsBtn').addEventListener('click', () => {
+            clearPinInput.value = '';
+            clearPinErr.textContent = '';
+            clearPinModal.style.display = 'flex';
+            setTimeout(() => clearPinInput.focus(), 50);
+        });
+
+        clearPinCancelBtn.addEventListener('click', () => {
+            clearPinModal.style.display = 'none';
+        });
+
+        clearPinInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') clearPinConfirmBtn.click();
+        });
+
+        clearPinConfirmBtn.addEventListener('click', async () => {
+            const pin = (clearPinInput.value || '').trim();
+            clearPinErr.textContent = '';
+            if (!pin) {
+                clearPinErr.textContent = 'Kripya Master Admin Owner PIN daalein.';
+                return;
+            }
+            clearPinConfirmBtn.disabled = true;
+            clearPinConfirmBtn.textContent = '⏳ Verifying...';
             try {
-                const res = await fetch('/api/audit-logs/clear', { method: 'POST', headers: { 'X-Actor-Role': 'admin' } });
+                const res = await fetch('/api/audit-logs/clear', {
+                    method: 'POST',
+                    headers: getAuthHeaders({ 'Content-Type': 'application/json', 'X-Actor-Role': 'admin' }),
+                    body: JSON.stringify({ pin })
+                });
                 const data = await res.json();
-                if (res.ok && data.success) loadLogs();
-                else alert('Failed to clear logs.');
+                if (res.ok && data.success) {
+                    clearPinModal.style.display = 'none';
+                    loadLogs();
+                    alert('✅ Audit Log history clear kar di gayi hai (PIN Verified).');
+                } else {
+                    clearPinErr.textContent = data.error || '❌ Galat Master Admin PIN!';
+                }
             } catch (e) {
-                alert('Error clearing logs.');
+                clearPinErr.textContent = 'Server error while clearing logs.';
+            } finally {
+                clearPinConfirmBtn.disabled = false;
+                clearPinConfirmBtn.textContent = '🗑️ Verify & Clear';
             }
         });
 

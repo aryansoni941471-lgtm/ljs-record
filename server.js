@@ -600,8 +600,28 @@ app.use((req, res, next) => {
     next();
 });
 
-// GET /api/audit-logs (Admin Owner Security Activity Log)
+function getAdminTokenFromReq(req) {
+    const authHdr = String(req.headers['authorization'] || '');
+    if (authHdr.toLowerCase().startsWith('bearer ')) {
+        return authHdr.slice(7).trim();
+    }
+    return String(req.headers['x-admin-token'] || '').trim();
+}
+
+function verifyAdminOwnerReq(req) {
+    const token = getAdminTokenFromReq(req);
+    const verified = verifyAuthToken(token);
+    return !!(verified && verified.role === 'admin');
+}
+
+// GET /api/audit-logs (STRICTLY Admin Owner Only)
 app.get('/api/audit-logs', async (req, res) => {
+    if (!verifyAdminOwnerReq(req)) {
+        return res.status(403).json({
+            success: false,
+            error: '🔒 Access Denied: Security Activity & Audit Log sirf Admin Owner ke liye hai.'
+        });
+    }
     try {
         const all = await getAuditLogsFromDB();
         const limit = Math.min(Math.max(parseInt(req.query.limit || '200', 10) || 200, 1), AUDIT_LOGS_MAX);
@@ -642,17 +662,31 @@ app.get('/api/audit-logs', async (req, res) => {
     }
 });
 
-// POST /api/audit-logs/clear (Owner clears old logs — keeps a record of the clear event itself!)
+// POST /api/audit-logs/clear (Owner Token + Master Admin PIN REQUIRED!)
 app.post('/api/audit-logs/clear', async (req, res) => {
+    if (!verifyAdminOwnerReq(req)) {
+        return res.status(403).json({
+            success: false,
+            error: '🔒 Sirf Admin Owner hi Audit Log clear kar sakte hain.'
+        });
+    }
+    const submittedPin = String((req.body && req.body.pin) || '').trim();
+    const adminPass = String(process.env.ADMIN_PASS || '121965').trim();
+    if (!submittedPin || submittedPin !== adminPass) {
+        return res.status(401).json({
+            success: false,
+            error: '❌ Galat Master Admin PIN! Audit Log history clear nahi ki gayi.'
+        });
+    }
     try {
         const entry = {
             id: Date.now() + '-' + Math.floor(Math.random() * 1000),
             ts: new Date().toISOString(),
             actor: 'admin',
             category: 'Security',
-            action: 'Audit Log Cleared by Admin Owner',
+            action: 'Audit Log Cleared by Admin Owner (PIN Verified)',
             severity: 'critical',
-            details: 'Previous activity logs were cleared',
+            details: 'Previous activity logs were cleared after Master PIN verification',
             method: 'POST',
             path: '/api/audit-logs/clear',
             ip: getClientIp(req)
